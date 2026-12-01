@@ -16,20 +16,21 @@ export default function QuantityPicker({
 }) {
   const [draft, setDraft] = useState(String(value));
   useEffect(() => setDraft(String(value)), [value, min, step, max]);
-  const locked = disabled || max < min;
+  const validRange = Number.isSafeInteger(min) && Number.isSafeInteger(max) && Number.isSafeInteger(step) && step > 0 && max >= min;
+  const locked = disabled || !validRange;
   const change = (next) => {
     if (!locked) {
       const n = clampCartQuantity(next, max, min, step);
       setDraft(String(n));
       onChange(n);
-    };
+    }
   };
   const buttonClass = 'grid shrink-0 cursor-pointer place-items-center text-mute transition hover:bg-raise hover:text-fg disabled:cursor-not-allowed disabled:opacity-30';
 
   return (
     <div className='min-w-0'>
       {!compact
-        && <p className='mb-1.5 text-[11px] font-medium text-mute'>{label}{unit ? ` (${unit})` : ''} · Tối thiểu {min.toLocaleString('vi-VN')} · Bước {step.toLocaleString('vi-VN')} · Tối đa {max.toLocaleString('vi-VN')}</p>}
+        && <p className='mb-1.5 text-[11px] font-medium text-mute'>{label}{unit ? ` (${unit})` : ''} · Tối thiểu {min.toLocaleString('vi-VN')} · Bước {step.toLocaleString('vi-VN')} · Tối đa {Number.isFinite(max) ? max.toLocaleString('vi-VN') : '—'}</p>}
       <div
         className={`flex items-stretch overflow-hidden rounded-lg border border-line bg-bg focus-within:border-lime ${compact ? 'h-9' : 'h-12'}`}
       >
@@ -49,6 +50,7 @@ export default function QuantityPicker({
           max={max}
           step={step}
           aria-label={label}
+          aria-invalid={draft !== '' && !validAmount(Number(draft), { min, step, max })}
           value={draft}
           disabled={locked}
           onChange={e => {
@@ -83,12 +85,26 @@ export default function QuantityPicker({
           <IconPlus size={16} />
         </button>
       </div>
-      {!compact && max >= min
+      {!compact && validRange && max > min && (max - min) / step <= 1000 && (
+        <input
+          type='range'
+          aria-label={`${label} — thanh trượt`}
+          min={min}
+          max={max}
+          step={step}
+          value={clampCartQuantity(value, max, min, step)}
+          disabled={locked}
+          onChange={(event) => change(event.target.value)}
+          className='mt-3 w-full cursor-pointer accent-lime'
+        />
+      )}
+      {!compact && validRange && max >= min
         && <div className='mt-2 grid grid-cols-2 gap-1.5 sm:grid-cols-4'>
           {[...new Set([min, Math.min(max, min + step), Math.min(max, min + 4 * step), max])].map(n => (
             <button
               key={n}
               type='button'
+              aria-pressed={value === n}
               disabled={locked}
               onClick={() => change(n)}
               className={`min-h-8 rounded-lg border px-1 text-[11px] font-bold tabular-nums ${value === n ? 'border-lime bg-lime text-bg' : 'border-line bg-raise text-mute'}`}

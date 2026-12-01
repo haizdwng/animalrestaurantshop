@@ -3,47 +3,67 @@ import * as api from '@/shared/library/api';
 
 const INITIAL = { tabs: null, loading: false, error: '', ready: null, readyMessage: '' };
 
-export default function useShop(enabled, skipReady = false) {
+export default function useShop(enabled, skipReady = false, identity = null) {
   const [shop, setShop] = useState(INITIAL);
-  const request = useRef(0);
+  const version = useRef(0);
+  const active = useRef(false);
+  const inFlight = useRef(null);
   const skipReadyRef = useRef(skipReady);
   skipReadyRef.current = skipReady;
 
-  const load = useCallback(async () => {
-    const requestId = ++request.current;
-    setShop((current) => ({ ...current, loading: true, error: '' }));
-    if (!skipReadyRef.current) {
-      try {
-        const ready = await api.checkShopReady();
-        if (requestId !== request.current) return;
-        if (ready?.success !== true) {
-          setShop({ ...INITIAL, ready: false, readyMessage: ready?.message || 'Cửa hàng hiện chưa sẵn sàng' });
-          return;
+  const load = useCallback(() => {
+    if (!active.current) return Promise.resolve(null);
+    if (inFlight.current) return inFlight.current;
+    const id = version.current;
+    const valid = () => active.current && id === version.current;
+    setShop((previous) => ({ ...previous, loading: true, error: '' }));
+
+    const operation = (async () => {
+      if (!skipReadyRef.current) {
+        try {
+          await api.checkShopReady();
+        } catch (error) {
+          if (!valid()) return null;
+          if (error.code === 'UNAUTHORIZED' || error.code === 'STALE_SESSION') return null;
+          if (error.code === 'API_ERROR' && error.status === 200 && error.message === 'Hãy sao lưu dữ liệu trước khi vào cửa hàng') {
+            setShop({ ...INITIAL, ready: false, readyMessage: error.message });
+          } else {
+            setShop((previous) => ({ ...previous, loading: false, error: error.message }));
+          };
+          return null;
         };
-      } catch (error) {
-        if (requestId === request.current) setShop({ ...INITIAL, ready: false, readyMessage: error?.message || 'Không thể kiểm tra trạng thái cửa hàng' });
-        return;
       };
-    };
-    try {
-      const response = await api.getShop();
-      if (requestId === request.current) setShop({ tabs: response.tabs, loading: false, error: '', ready: true, readyMessage: '' });
-    } catch (error) {
-      if (requestId === request.current) setShop((current) => ({ ...current, loading: false, error: error?.message || 'Không tải được cửa hàng', ready: current.ready ?? true }));
-    };
+      if (!valid()) return null;
+      try {
+        const response = await api.getShop();
+        if (!valid()) return null;
+        setShop({ tabs: response.tabs, loading: false, error: '', ready: true, readyMessage: '' });
+        return response;
+      } catch (error) {
+        if (valid()) setShop((previous) => ({ ...previous, loading: false, error: error.message || 'Không tải được cửa hàng' }));
+        return null;
+      };
+    })().finally(() => {
+      if (id !== version.current) return;
+      inFlight.current = null;
+      if (active.current) setShop((previous) => ({ ...previous, loading: false }));
+    });
+    inFlight.current = operation;
+    return operation;
   }, []);
 
-  const applyPurchase = useCallback(async () => load(), [load]);
-
   useEffect(() => {
-    if (!enabled) {
-      request.current += 1;
-      setShop(INITIAL);
-      return;
+    version.current += 1;
+    active.current = enabled;
+    inFlight.current = null;
+    setShop({ ...INITIAL, loading: enabled });
+    if (enabled) load();
+    return () => {
+      active.current = false;
+      version.current += 1;
+      inFlight.current = null;
     };
-    load();
-    return () => { request.current += 1; };
-  }, [enabled, load]);
+  }, [enabled, identity, skipReady, load]);
 
-  return { shop, load, applyPurchase };
+  return { shop, load, applyPurchase: load };
 };

@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import Editor from '@monaco-editor/react';
-import { IconFileUpload, IconRefresh, IconLock } from '@tabler/icons-react';
+import { IconFileUpload, IconRefresh, IconLock, IconCopy } from '@tabler/icons-react';
 import { Button, Dialog, ErrorState, Skeleton, Tabs, toast, toastError } from '@/shared/components/ui';
+import { copyText } from '@/shared/library/clipboard';
 import CatalogIcon from '@/shared/components/ui/CatalogIcon';
 import Head from '@/features/administration/Head';
 import useRemoteResource from '@/shared/hooks/useRemoteResource';
@@ -13,12 +14,11 @@ import * as api from '@/shared/library/api';
 const VIEW_HEIGHT = 'h-[clamp(22rem,62dvh,48rem)] min-h-72';
 
 const VIEW_OPTIONS = {
-  ariaLabel: '',
   readOnly: true,
   domReadOnly: true,
   automaticLayout: true,
   minimap: { enabled: false },
-  fontFamily: 'JetBrains Mono',
+  fontFamily: "'JetBrains Mono', ui-monospace, monospace",
   fontSize: 12,
   lineHeight: 20,
   lineNumbers: 'off',
@@ -45,11 +45,12 @@ function ViewSkeleton() {
 function DataSkeleton() {
   return (
     <div aria-busy='true' className='space-y-4'>
-      <div className='flex min-w-0 gap-1 overflow-hidden rounded-xl border border-line bg-panel p-1'>{Array.from({ length: 16 }, (_, i) => <Skeleton key={i} className='h-10 w-28 shrink-0 rounded-lg' />)}</div>
+      <div className='flex min-w-0 gap-1 overflow-hidden rounded-xl border border-line bg-panel p-1'>{Array.from({ length: 16 }, (_, i) => <Skeleton key={i} className='h-11 w-28 shrink-0 rounded-lg' />)}</div>
       <section className='ui-card min-w-0 overflow-hidden'>
-        <div className='flex min-h-11.5 items-center gap-2 border-b border-line px-3 py-2.5'>
+        <div className='flex min-h-[46px] items-center gap-2 border-b border-line px-3 py-2.5'>
           <Skeleton className='size-4 shrink-0' />
           <Skeleton className='h-3 w-40 max-w-full' />
+          <Skeleton className='ml-auto h-8 w-24 shrink-0' />
         </div>
         <ViewSkeleton />
       </section>
@@ -63,10 +64,13 @@ function DataViewer({ doc }) {
   return (
     <section className='ui-card min-w-0 overflow-hidden'>
       <div
-        className='flex min-h-11.5 min-w-0 items-center gap-2 border-b border-line px-3 py-2.5 text-xs text-mute'
+        className='flex min-h-[46px] min-w-0 items-center gap-2 border-b border-line px-3 py-2.5 text-xs text-mute'
       >
         <IconLock size={16} className='shrink-0' />
-        <span className='min-w-0 truncate'>{doc.name || doc.key} · Chỉ đọc</span>
+        <span className='min-w-0 flex-1 truncate'>{doc.name || doc.key} · Chỉ đọc</span>
+        <Button variant='quiet' size='sm' className='shrink-0' onClick={() => copyText(value, 'Đã sao chép dữ liệu JSON')}>
+          <IconCopy size={15} /> Sao chép
+        </Button>
       </div>
       <div className={VIEW_HEIGHT}>
         <Editor
@@ -74,7 +78,7 @@ function DataViewer({ doc }) {
           value={value}
           language='json'
           theme='vs-dark'
-          options={VIEW_OPTIONS}
+          options={{ ...VIEW_OPTIONS, ariaLabel: `${doc.name || doc.key} — dữ liệu chỉ đọc` }}
           loading={<ViewSkeleton />}
         />
       </div>
@@ -206,6 +210,7 @@ export default function AdminData() {
       <Dialog
         open={!!file}
         title='Cập nhật toàn bộ dữ liệu từ file'
+        closeDisabled={uploading}
         onClose={() => {
           if (!uploading) setFile(null);
         }}

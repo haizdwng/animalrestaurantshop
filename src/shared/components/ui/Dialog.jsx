@@ -1,79 +1,140 @@
-import { useEffect, useId, useRef } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { IconX } from '@tabler/icons-react';
 
 const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
-const dialogStack = [];
-let overflowBeforeDialogs = null;
+const stack = [];
+let originalOverflow = '';
+let originalInert = false;
+let root = null;
 
-export default function Dialog({ open, title, onClose, children, size = 'md' }) {
+function syncLayers() {
+  stack.forEach((entry, index) => {
+    entry.setLevel(index);
+    if (entry.layer) entry.layer.inert = index !== stack.length - 1;
+  });
+};
+
+const focusables = (panel) => [...(panel?.querySelectorAll(FOCUSABLE) || [])].filter((element) => {
+  return element.getClientRects().length > 0 && !element.closest('[inert]') && element.tabIndex >= 0;
+});
+
+export default function Dialog({ open, title, onClose, children, size = 'md', closeDisabled = false }) {
   const titleId = useId();
-  const dialogId = useRef(Symbol('dialog'));
+  const layer = useRef(null);
   const panel = useRef(null);
-  const lastOnClose = useRef(onClose);
-  lastOnClose.current = onClose;
+  const down = useRef(false);
+  const [level, setLevel] = useState(0);
+  const latest = useRef({ onClose, closeDisabled });
+  latest.current = { onClose, closeDisabled };
   const sizes = { md: 'sm:max-w-lg', lg: 'sm:max-w-2xl', full: 'sm:max-w-5xl' };
 
+  const close = () => {
+    if (!latest.current.closeDisabled) latest.current.onClose?.();
+  };
+
   useEffect(() => {
-    if (!open) return undefined;
-    const id = dialogId.current;
-    const previouslyFocused = document.activeElement;
-    const body = document.body;
-    if (dialogStack.length === 0) overflowBeforeDialogs = body.style.overflow;
-    dialogStack.push(id);
-    body.style.overflow = 'hidden';
-    panel.current?.focus({ preventScroll: true });
+    if (!open) return;
+    const previous = document.activeElement;
+    const entry = { layer: layer.current, panel: panel.current, setLevel };
+    if (stack.length === 0) {
+      originalOverflow = document.body.style.overflow;
+      root = document.getElementById('root');
+      originalInert = Boolean(root?.inert);
+      if (root) root.inert = true;
+      document.body.style.overflow = 'hidden';
+    };
+    stack.push(entry);
+    syncLayers();
+
+    const initial = panel.current?.querySelector('[autofocus]');
+    if (initial instanceof HTMLElement) initial.focus({ preventScroll: true });
+    else if (!panel.current?.contains(document.activeElement)) panel.current?.focus({ preventScroll: true });
 
     const onKeyDown = (event) => {
-      if (dialogStack.at(-1) !== id) return;
+      if (stack.at(-1) !== entry || document.querySelector('[data-floating-menu]')) return;
       if (event.key === 'Escape') {
         event.preventDefault();
         event.stopPropagation();
-        lastOnClose.current?.();
+        close();
         return;
       };
       if (event.key !== 'Tab') return;
-      const focusable = [...(panel.current?.querySelectorAll(FOCUSABLE) || [])].filter((element) => element.getClientRects().length > 0);
-      if (focusable.length === 0) return event.preventDefault();
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
-      if (event.shiftKey && (document.activeElement === first || document.activeElement === panel.current)) {
+      const elements = focusables(panel.current);
+      if (!elements.length) {
+        event.preventDefault();
+        return;
+      };
+      const first = elements[0];
+      const last = elements.at(-1);
+      const active = document.activeElement;
+      if (event.shiftKey && (active === first || !elements.includes(active))) {
         event.preventDefault();
         last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
+      } else if (!event.shiftKey && (active === last || !elements.includes(active))) {
         event.preventDefault();
         first.focus();
       };
     };
+
     document.addEventListener('keydown', onKeyDown, true);
     return () => {
       document.removeEventListener('keydown', onKeyDown, true);
-      const wasTopmost = dialogStack.at(-1) === id;
-      const position = dialogStack.lastIndexOf(id);
-      if (position >= 0) dialogStack.splice(position, 1);
-      if (dialogStack.length === 0) {
-        body.style.overflow = overflowBeforeDialogs ?? '';
-        overflowBeforeDialogs = null;
+      const wasTop = stack.at(-1) === entry;
+      const index = stack.indexOf(entry);
+      if (index !== -1) stack.splice(index, 1);
+      syncLayers();
+      if (!stack.length) {
+        document.body.style.overflow = originalOverflow;
+        if (root) root.inert = originalInert;
+        root = null;
       };
-      if (wasTopmost && previouslyFocused instanceof HTMLElement && previouslyFocused.isConnected) previouslyFocused.focus({ preventScroll: true });
+      if (wasTop) {
+        const top = stack.at(-1)?.panel;
+        if (previous instanceof HTMLElement && previous.isConnected && !previous.closest('[inert]') && (!top || top.contains(previous))) {
+          previous.focus({ preventScroll: true });
+        } else top?.focus({ preventScroll: true });
+      };
     };
   }, [open]);
 
   if (!open) return null;
   return createPortal(
-    <div className='fixed inset-0 z-50 flex animate-fade items-end justify-center bg-black/75 backdrop-blur-sm sm:items-center sm:p-5'
-      onPointerDown={(event) => { if (event.target === event.currentTarget && dialogStack.at(-1) === dialogId.current) lastOnClose.current?.(); }}>
-      <section ref={panel} tabIndex={-1} role='dialog' aria-modal='true' aria-labelledby={titleId}
-        className={`ui-card relative flex max-h-[94dvh] w-full min-w-0 animate-pop flex-col rounded-b-none shadow-(--ui-shadow) outline-none sm:max-h-[min(90dvh,52rem)] sm:rounded-2xl ${sizes[size] || sizes.md}`}>
-        <span aria-hidden className='mx-auto mt-2 h-1 w-10 shrink-0 rounded-full bg-line sm:hidden' />
-        <header className='flex shrink-0 items-start justify-between gap-4 border-b border-line/70 px-5 py-4'>
-          <h2 id={titleId} className='min-w-0 flex-1 text-base font-extrabold leading-tight tracking-tight'>{title}</h2>
-          <button type='button' aria-label='Đóng cửa sổ' onClick={() => lastOnClose.current?.()}
-            className='-my-1 -mr-1 grid size-9 shrink-0 cursor-pointer place-items-center rounded-lg text-mute hover:bg-raise hover:text-fg focus-visible:outline-2 focus-visible:outline-lime'>
+    <div
+      ref={layer}
+      className='fixed inset-0 flex animate-fade items-end justify-center bg-black/75 backdrop-blur-sm sm:items-center sm:p-5'
+      style={{ zIndex: 50 + level }}
+      onPointerDown={(event) => { down.current = event.target === event.currentTarget; }}
+      onPointerUp={(event) => {
+        if (down.current && event.target === event.currentTarget) close();
+        down.current = false;
+      }}
+      onPointerCancel={() => { down.current = false; }}
+    >
+      <section
+        ref={panel}
+        tabIndex={-1}
+        role='dialog'
+        aria-modal='true'
+        aria-labelledby={titleId}
+        className={`ui-card relative flex max-h-[calc(100dvh-env(safe-area-inset-top)-.75rem)] w-full min-w-0 animate-pop flex-col rounded-b-none shadow-(--ui-shadow) outline-none sm:max-h-[min(90dvh,52rem)] sm:rounded-2xl ${sizes[size] || sizes.md}`}
+      >
+        <span aria-hidden='true' className='mx-auto mt-2 h-1 w-10 shrink-0 rounded-full bg-line sm:hidden' />
+        <header className='flex shrink-0 items-center justify-between gap-3 border-b border-line/70 px-4 py-3 sm:px-5 sm:py-4'>
+          <h2 id={titleId} className='min-w-0 flex-1 wrap-break-word text-base font-extrabold leading-tight'>{title || 'Thông tin'}</h2>
+          <button
+            type='button'
+            disabled={closeDisabled}
+            aria-label='Đóng cửa sổ'
+            onClick={close}
+            className='grid size-10 shrink-0 cursor-pointer place-items-center rounded-lg text-mute hover:bg-raise hover:text-fg focus-visible:outline-2 focus-visible:outline-lime disabled:opacity-50'
+          >
             <IconX size={19} />
           </button>
         </header>
-        <div className='min-h-0 space-y-4 overflow-y-auto overscroll-contain px-5 py-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]'>{children}</div>
+        <div className='min-h-0 min-w-0 space-y-4 overflow-y-auto overscroll-contain px-4 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-5 sm:py-5'>
+          {children}
+        </div>
       </section>
     </div>, document.body
   );

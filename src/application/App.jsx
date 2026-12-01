@@ -1,3 +1,4 @@
+import '@/styles/upgrade.css';
 import { lazy, Suspense, useEffect, useSyncExternalStore } from 'react';
 import { Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { Toaster } from '@/shared/components/ui';
@@ -9,6 +10,7 @@ import BootScreen from '@/shared/components/layout/BootScreen';
 import useSession from '@/shared/hooks/useSession';
 import useShop from '@/shared/hooks/useShop';
 import useCheckin from '@/shared/hooks/useCheckin';
+import RouteBoundary, { PageLoading } from '@/application/RouteBoundary';
 
 const Auth = lazy(() => import('@/features/authentication/Auth'));
 const Shop = lazy(() => import('@/features/shop/Shop'));
@@ -23,12 +25,19 @@ const AUTHENTICATION_PATHS = ['/login', '/register', '/forgot'];
 
 function StartRoute() {
   const location = useLocation();
+
   return <Navigate to={getRequestedDestination(location.search)} replace />;
 };
 
 function PlayerRouteRedirect() {
   const { openid } = useParams();
+
   return <Navigate to={`/administrator/players/${encodeURIComponent(openid)}/player`} replace />;
+};
+
+function AdminPlayerRoute() {
+  const { openid } = useParams();
+  return <AdminPlayers key={openid || 'list'} />;
 };
 
 function AppContent() {
@@ -43,8 +52,9 @@ function AppContent() {
   const pathSegment = location.pathname.split('/').filter(Boolean)[0];
   const current = pathSegment || DEFAULT_TAB;
   const admin = isAdmin(user);
-  const { shop, load: loadShop, applyPurchase: updateShopAfterPurchase } = useShop(status === 'authed' && pathSegment === 'shop', admin);
-  const checkin = useCheckin(status === 'authed');
+  const identity = user ? `${user.id}:${user.openid || ''}` : null;
+  const { shop, load: loadShop, applyPurchase: updateShopAfterPurchase } = useShop(status === 'authed' && pathSegment === 'shop', admin, identity);
+  const checkin = useCheckin(status === 'authed', identity);
 
   useEffect(() => {
     const preventDuplicateSubmit = (event) => {
@@ -53,6 +63,7 @@ function AppContent() {
       event.stopImmediatePropagation();
     };
     document.addEventListener('submit', preventDuplicateSubmit, true);
+
     return () => document.removeEventListener('submit', preventDuplicateSubmit, true);
   }, []);
 
@@ -75,15 +86,17 @@ function AppContent() {
     return (
       <div>
         <Toaster />
-        <Suspense fallback={null}>
-          <Auth
-            onAuthed={(nextUser) => {
-              const destination = getRequestedDestination(location.search);
-              session.signIn(nextUser);
-              navigate(destination, { replace: true });
-            }}
-          />
-        </Suspense>
+        <RouteBoundary resetKey={location.pathname}>
+          <Suspense fallback={<PageLoading />}>
+            <Auth
+              onAuthed={(nextUser) => {
+                const destination = getRequestedDestination(location.search);
+                session.signIn(nextUser);
+                navigate(destination, { replace: true });
+              }}
+            />
+          </Suspense>
+        </RouteBoundary>
       </div>
     );
   };
@@ -106,50 +119,54 @@ function AppContent() {
         coins={user.coins}
         syncing={requestsPending}
         coinSyncing={coinSyncing}
-        onRefresh={refreshUser}
+        onRefresh={() => refreshUser({ coin: true })}
         badgeKeys={checkin.showBadge ? ['user'] : []}
       />
       <main className='mx-auto w-full max-w-6xl'>
-        <Suspense fallback={null}>
-          <Routes>
-            <Route path='/' element={<StartRoute />} />
-            <Route
-              path='/shop/:section?'
-              element={<Shop
-                user={user}
-                onUser={setUser}
-                shop={shop}
-                onReload={loadShop}
-                onRefresh={refreshUser}
-                onPurchase={updateShopAfterPurchase}
-              />}
-            />
-            <Route
-              path='/administrator'
-              element={admin ? <AdminPanel /> : <Navigate to='/shop' replace />}
-            >
-              <Route index element={<Navigate to='giftcodes' replace />} />
-              <Route path='giftcodes' element={<AdminGiftCodes />} />
-              <Route path='users' element={<AdminUsers />} />
-              <Route path='players' element={<AdminPlayers />} />
-              <Route path='players/:openid' element={<PlayerRouteRedirect />} />
-              <Route path='players/:openid/:section' element={<AdminPlayers />} />
-              <Route path='data/:section?' element={<AdminData />} />
-              <Route path='*' element={<Navigate to='/administrator/giftcodes' replace />} />
-            </Route>
-            <Route
-              path='/user'
-              element={<Account
-                user={user}
-                onUser={setUser}
-                onRefresh={refreshUser}
-                onLogout={session.logout}
-                checkin={checkin}
-              />}
-            />
-            <Route path='*' element={<Navigate to='/shop' replace />} />
-          </Routes>
-        </Suspense>
+        <RouteBoundary resetKey={location.pathname}>
+          <Suspense fallback={<PageLoading />}>
+            <Routes>
+              <Route path='/' element={<StartRoute />} />
+              <Route
+                path='/shop/:section?'
+                element={<Shop
+                  key={identity}
+                  user={user}
+                  onUser={setUser}
+                  shop={shop}
+                  onReload={loadShop}
+                  onRefresh={refreshUser}
+                  onPurchase={updateShopAfterPurchase}
+                />}
+              />
+              <Route
+                path='/administrator'
+                element={admin ? <AdminPanel /> : <Navigate to='/shop' replace />}
+              >
+                <Route index element={<Navigate to='giftcodes' replace />} />
+                <Route path='giftcodes' element={<AdminGiftCodes />} />
+                <Route path='users' element={<AdminUsers />} />
+                <Route path='players' element={<AdminPlayerRoute />} />
+                <Route path='players/:openid' element={<PlayerRouteRedirect />} />
+                <Route path='players/:openid/:section' element={<AdminPlayerRoute />} />
+                <Route path='data/:section?' element={<AdminData />} />
+                <Route path='*' element={<Navigate to='/administrator/giftcodes' replace />} />
+              </Route>
+              <Route
+                path='/user'
+                element={<Account
+                  key={identity}
+                  user={user}
+                  onUser={setUser}
+                  onRefresh={refreshUser}
+                  onLogout={session.logout}
+                  checkin={checkin}
+                />}
+              />
+              <Route path='*' element={<Navigate to='/shop' replace />} />
+            </Routes>
+          </Suspense>
+        </RouteBoundary>
       </main>
       <BottomNav
         nav={navigationItems}

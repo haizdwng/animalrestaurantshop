@@ -1,4 +1,4 @@
-import { IconBan, IconCircleCheck, IconClock, IconHourglassEmpty } from '@tabler/icons-react';
+import { IconBan, IconCircleCheck, IconClock, IconHourglassEmpty, IconInfoCircle } from '@tabler/icons-react';
 import { Badge } from '@/shared/components/ui';
 
 export const STATUS = {
@@ -9,6 +9,6 @@ export const STATUS = {
 };
 
 export default function StatusBadge({ status }) {
-  const { Icon, tone, label } = STATUS[status] || STATUS.pending;
+  const { Icon, tone, label } = STATUS[status] || { Icon: IconInfoCircle, tone: 'neutral', label: 'Không rõ trạng thái' };
   return <Badge Icon={Icon} tone={tone}>{label}</Badge>;
 };

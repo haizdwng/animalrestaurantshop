@@ -4,8 +4,6 @@ import { IconDotsVertical } from '@tabler/icons-react';
 import useRequestPending from '@/shared/hooks/useRequestPending';
 import { getPendingRequestCount } from '@/shared/library/api/client';
 
-const ROW_HEIGHT = 40;
-
 export default function Menu({ items = [], label = 'Tùy chọn', disabled = false }) {
   const button = useRef(null);
   const menu = useRef(null);
@@ -15,56 +13,92 @@ export default function Menu({ items = [], label = 'Tùy chọn', disabled = fal
   const shown = items.filter((item) => !item.hidden);
   const open = Boolean(position);
 
+  const close = (restoreFocus = false) => {
+    setPosition(null);
+    if (restoreFocus) button.current?.focus({ preventScroll: true });
+  };
+
   useEffect(() => {
     if (!open) return;
-    const close = () => setPosition(null);
+    const enabled = () => [...(menu.current?.querySelectorAll('button:not([disabled])') || [])];
+    enabled()[0]?.focus({ preventScroll: true });
+
+    const outside = (event) => {
+      if (!menu.current?.contains(event.target) && !button.current?.contains(event.target)) close();
+    };
+    const scroll = (event) => {
+      if (!menu.current?.contains(event.target)) close();
+    };
+    const resize = () => close();
     const keyboard = (event) => {
       if (event.key === 'Escape') {
         event.preventDefault();
-        close();
-        button.current?.focus();
-      } else if (event.key === 'Tab') close();
-      else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-        const active = [...(menu.current?.querySelectorAll('button:not([disabled])') || [])];
-        if (!active.length) return;
-        event.preventDefault();
-        const index = active.indexOf(document.activeElement);
-        active[(index + (event.key === 'ArrowDown' ? 1 : active.length - 1)) % active.length].focus();
+        event.stopPropagation();
+        close(true);
+        return;
       };
+      if (event.key === 'Tab') {
+        close(true);
+        return;
+      };
+      const actions = enabled();
+      if (!actions.length) return;
+      const index = actions.indexOf(document.activeElement);
+      let next;
+      if (event.key === 'ArrowDown') next = (index + 1) % actions.length;
+      else if (event.key === 'ArrowUp') next = (index - 1 + actions.length) % actions.length;
+      else if (event.key === 'Home') next = 0;
+      else if (event.key === 'End') next = actions.length - 1;
+      else return;
+      event.preventDefault();
+      actions[next]?.focus({ preventScroll: true });
     };
-    window.addEventListener('scroll', close, true);
-    window.addEventListener('resize', close);
-    document.addEventListener('keydown', keyboard);
+
+    document.addEventListener('pointerdown', outside, true);
+    document.addEventListener('keydown', keyboard, true);
+    window.addEventListener('scroll', scroll, true);
+    window.addEventListener('resize', resize);
     return () => {
-      window.removeEventListener('scroll', close, true);
-      window.removeEventListener('resize', close);
-      document.removeEventListener('keydown', keyboard);
+      document.removeEventListener('pointerdown', outside, true);
+      document.removeEventListener('keydown', keyboard, true);
+      window.removeEventListener('scroll', scroll, true);
+      window.removeEventListener('resize', resize);
     };
   }, [open]);
 
-  useEffect(() => { if (disabled) setPosition(null); }, [disabled]);
+  useEffect(() => {
+    if (disabled || !shown.length) setPosition(null);
+  }, [disabled, shown.length]);
 
   const toggle = () => {
-    if (disabled || !shown.length) return;
-    if (open) return setPosition(null);
-    const rectangle = button.current.getBoundingClientRect();
-    const width = 216;
-    const maxHeight = Math.min(window.innerHeight - 24, shown.length * ROW_HEIGHT + 12);
-    const top = rectangle.bottom + maxHeight + 8 < window.innerHeight ? rectangle.bottom + 6 : Math.max(12, rectangle.top - maxHeight - 6);
-    setPosition({ top, left: Math.max(12, Math.min(rectangle.right - width, window.innerWidth - width - 12)) });
-    requestAnimationFrame(() => menu.current?.querySelector('button:not([disabled])')?.focus({ preventScroll: true }));
+    if (disabled || !shown.length || !button.current) return;
+    if (open) return close(true);
+    const rect = button.current.getBoundingClientRect();
+    const width = Math.min(240, window.innerWidth - 24);
+    const height = Math.min(window.innerHeight - 24, shown.length * 44 + 12);
+    const top = rect.bottom + height + 8 < window.innerHeight ? rect.bottom + 6 : Math.max(12, rect.top - height - 6);
+    const left = Math.max(12, Math.min(rect.right - width, window.innerWidth - width - 12));
+    setPosition({ top, left, width, maxHeight: Math.min(height, window.innerHeight - top - 12) });
   };
 
   if (!shown.length) return null;
-  return <>
-    <button ref={button} type='button' onClick={toggle} disabled={disabled} aria-label={label} aria-haspopup='menu' aria-expanded={open} aria-controls={open ? menuId : undefined}
-      className={`grid size-9 shrink-0 cursor-pointer place-items-center rounded-lg text-mute transition-colors hover:bg-raise hover:text-fg focus-visible:outline-2 focus-visible:outline-lime disabled:cursor-not-allowed disabled:opacity-50 ${open ? 'bg-raise text-fg' : ''}`}>
-      <IconDotsVertical size={19} />
-    </button>
-    {open && createPortal(
-      <div className='fixed inset-0 z-50' onPointerDown={(event) => { if (event.target === event.currentTarget) setPosition(null); }}>
-        <div id={menuId} ref={menu} role='menu' aria-label={label} style={position}
-          className='fixed z-10 max-h-[calc(100dvh-24px)] w-54 overflow-auto rounded-xl border border-line bg-panel p-1.5 shadow-(--ui-shadow) animate-pop'>
+  return (
+    <>
+      <button
+        ref={button}
+        type='button'
+        onClick={toggle}
+        disabled={disabled}
+        aria-label={label}
+        aria-haspopup='menu'
+        aria-expanded={open}
+        aria-controls={open ? menuId : undefined}
+        className={`grid size-10 shrink-0 cursor-pointer place-items-center rounded-lg text-mute hover:bg-raise hover:text-fg focus-visible:outline-2 focus-visible:outline-lime disabled:opacity-50 ${open ? 'bg-raise text-fg' : ''}`}
+      >
+        <IconDotsVertical size={19} />
+      </button>
+      {open && createPortal(
+        <div id={menuId} ref={menu} role='menu' aria-label={label} data-floating-menu='' style={position} className='fixed z-[90] overflow-auto overscroll-contain rounded-xl border border-line bg-panel p-1.5 shadow-(--ui-shadow) animate-pop'>
           {shown.map(({ id, label: itemLabel, Icon, onClick, danger, disabled: itemDisabled, requestAction = false }, index) => (
             <button
               key={id ?? index}
@@ -72,21 +106,19 @@ export default function Menu({ items = [], label = 'Tùy chọn', disabled = fal
               role='menuitem'
               disabled={itemDisabled || (requestAction && requestPending)}
               data-request-action={requestAction ? '' : undefined}
-              className={`flex min-h-10 w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 text-left text-xs font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-45 ${danger ? 'text-bad hover:bg-bad/10' : 'text-fg hover:bg-raise'}`}
-              onClick={(event) => {
-                if (requestAction && getPendingRequestCount() > 0) {
-                  event.preventDefault();
-                  return;
-                };
-                setPosition(null);
+              className={`flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 text-left text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-45 ${danger ? 'text-bad hover:bg-bad/10' : 'text-fg hover:bg-raise'}`}
+              onClick={() => {
+                if (requestAction && getPendingRequestCount() > 0) return;
+                close(true);
                 onClick?.();
               }}
             >
-              {Icon && <Icon size={16} className='shrink-0' />} {itemLabel}
+              {Icon && <Icon size={16} className='shrink-0' />}
+              <span className='min-w-0 wrap-break-word'>{itemLabel}</span>
             </button>
           ))}
-        </div>
-      </div>, document.body
-    )}
-  </>;
+        </div>, document.body
+      )}
+    </>
+  );
 };

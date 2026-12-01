@@ -115,6 +115,7 @@ export default function Shop({ user, onUser, shop, onReload, onRefresh, onPurcha
   const canPurchase = cartReady && entries.length > 0 && entries.length <= 5000
     && entries.every((entry) => !entry.invalid)
     && Number.isSafeInteger(total)
+    && Number.isSafeInteger(user.coins)
     && total <= user.coins
     && !requestPending;
 
@@ -132,7 +133,7 @@ export default function Shop({ user, onUser, shop, onReload, onRefresh, onPurcha
     };
   };
   const toggleCategoryCart = () => {
-    if (!current || !shop.tabs || shop.ready !== true || buying || !eligible.length) return;
+    if (!current || !shop.tabs || !cartReady || buying || !eligible.length) return;
 
     if (allCategoryAdded) {
       setCart(removeCategoryFromCart(cart, current.id));
@@ -157,6 +158,7 @@ export default function Shop({ user, onUser, shop, onReload, onRefresh, onPurcha
   };
   const updateAmount = (id, amount) => {
     if (buying) return;
+    // Permit lowering quantities even while stale cart entries are invalid; checkout remains guarded.
     setCart((currentCart) => currentCart.map((entry) => cartLineId(entry) === id ? { ...entry, amount } : entry));
   };
   const editEntry = (entry) => {
@@ -182,7 +184,6 @@ export default function Shop({ user, onUser, shop, onReload, onRefresh, onPurcha
     try {
       const response = await api.buy(cartPayload(fresh));
       if (Number.isSafeInteger(response.coin)) onUser({
-        ...user,
         coin: response.coin,
         coins: response.coin
       });
@@ -218,13 +219,8 @@ export default function Shop({ user, onUser, shop, onReload, onRefresh, onPurcha
         </div>
       </div>
     );
-    if (!shop.tabs) return shop.error
-      ? <ErrorState
-        message={shop.error}
-        onRetry={onReload}
-        loading={shop.loading}
-      />
-      : <ShopSkeleton />;
+    if (shop.error) return <ErrorState message={shop.error} onRetry={onReload} loading={shop.loading} />;
+    if (!shop.tabs) return <ShopSkeleton />;
 
     return (
       <>
@@ -248,7 +244,7 @@ export default function Shop({ user, onUser, shop, onReload, onRefresh, onPurcha
             size='sm'
             variant={allCategoryAdded ? 'ghost' : 'solid'}
             className={allCategoryAdded ? 'text-bad!' : ''}
-            disabled={shop.ready !== true || buying || !eligible.length}
+            disabled={!cartReady || buying || !eligible.length}
             onClick={toggleCategoryCart}
           >
             {allCategoryAdded ? <IconTrash size={15} /> : <IconShoppingCart size={15} />}
@@ -264,7 +260,7 @@ export default function Shop({ user, onUser, shop, onReload, onRefresh, onPurcha
           />
           : <ul
             key={tabId}
-            className='grid animate-fade gap-2 transition-opacity sm:grid-cols-2 xl:grid-cols-3'
+            className='grid animate-fade gap-3 transition-opacity grid-cols-[repeat(auto-fill,minmax(min(100%,17rem),1fr))]'
           >
             {productRows.map((product, index) => (
               <ProductItem
@@ -366,4 +362,4 @@ export default function Shop({ user, onUser, shop, onReload, onRefresh, onPurcha
       />
     </div>
   );
-};
+}

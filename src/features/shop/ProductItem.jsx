@@ -12,59 +12,42 @@ export default function ProductItem({ p, poor, cartQuantity = 0, onBuy, maxQuant
   let StatusIcon = IconLock;
   if (status.kind === 'owned') StatusIcon = IconCheck;
   else if (['upcoming', 'ended'].includes(status.kind)) StatusIcon = IconClock;
-
-  let ActionIcon = StatusIcon;
-  if (grouped) ActionIcon = IconChevronRight;
-  else if (available) ActionIcon = IconPlus;
-
-  let summary = null;
-  if (!available) {
-    summary = (
-      <span
-        title={status.message}
-        className={`flex max-w-28 items-center gap-1 text-right text-[10px] font-semibold ${status.kind === 'owned' ? 'text-ok' : 'text-mute'}`}
-      >
-        <StatusIcon size={14} className='shrink-0' />
-        <span className='wrap-break-word'>{status.label}</span>
-      </span>
-    );
-  } else if (cartQuantity > 0) {
-    summary = <Badge Icon={IconShoppingCart} tone='accent'>{formatNumber(cartQuantity)} trong giỏ</Badge>;
-  } else if (grouped) {
-    summary = <span className='text-[11px] font-semibold text-mute'>Chọn loại</span>;
-  } else if (hasValidPrice(p)) {
-    summary = (
-      <span className={`flex items-center gap-1 text-xs font-extrabold tabular-nums ${poor ? 'text-mute' : 'text-coin'}`}>
-        <Coin size={15} /> {formatNumber(p.price)}
-      </span>
-    );
-  };
+  const ActionIcon = grouped ? IconChevronRight : available ? IconPlus : StatusIcon;
+  const name = p.name || p.key;
 
   return (
-    <li>
+    <li className='min-w-0'>
       <button
         type='button'
         onClick={onBuy}
-        className='ui-panel group flex min-h-20 w-full cursor-pointer items-center gap-3 p-3 text-left transition-colors hover:border-mute/70 hover:bg-raise focus-visible:outline-2 focus-visible:outline-lime'
+        title={name}
+        className='ui-panel group flex min-h-32 w-full min-w-0 cursor-pointer flex-col gap-3 p-3 text-left transition-colors hover:border-mute/70 hover:bg-raise focus-visible:outline-2 focus-visible:outline-lime'
       >
-        <Tile p={p} />
-        <span className='min-w-0 flex-1'>
-          <span className='line-clamp-2 text-[13px] leading-snug font-bold'>{p.name || p.key}</span>
-          <span className='mt-0.5 block truncate font-mono text-[10px] text-mute'>{p.key}</span>
-          {p.description?.trim()
-            && <span className='mt-1 block line-clamp-2 text-[11px] text-mute'>{p.description}</span>}
-          {owned && !(status.kind === 'owned' && p.owned === true)
-            && <span className='mt-1 block truncate text-[11px] text-mute'>
-              {owned}
-              {typeof p.owned === 'number' && p.unit ? ` ${p.unit}` : ''}
-            </span>}
+        <span className='flex min-w-0 flex-1 items-start gap-3'>
+          <Tile p={p} />
+          <span className='min-w-0 flex-1'>
+            <span className='line-clamp-2 break-words text-sm font-bold leading-snug'>{name}</span>
+            <span className='mt-1 block truncate font-mono text-[10px] text-mute'>{p.key}</span>
+            {typeof p.description === 'string' && p.description.trim() && <span className='mt-1 block line-clamp-1 text-[11px] text-mute'>{p.description}</span>}
+            {owned && !(status.kind === 'owned' && p.owned === true) && (
+              <span className='mt-1 block break-words text-[11px] text-mute'>
+                {owned}{typeof p.owned === 'number' && p.unit ? ` ${p.unit}` : ''}
+              </span>
+            )}
+          </span>
         </span>
-        <span className='flex shrink-0 flex-col items-end gap-1.5'>
-          {summary}
-          <span
-            aria-hidden
-            className='grid size-7 place-items-center rounded-lg bg-raise text-mute transition-colors group-hover:bg-line group-hover:text-fg'
-          >
+        <span className='flex w-full min-w-0 items-center justify-between gap-2 border-t border-line/70 pt-2'>
+          <span className='flex min-w-0 flex-wrap items-center gap-1.5'>
+            {!available ? (
+              <span title={status.message} className={`flex items-center gap-1 text-xs font-semibold ${status.kind === 'owned' ? 'text-ok' : 'text-mute'}`}>
+                <StatusIcon size={14} className='shrink-0' />{status.label}
+              </span>
+            ) : grouped ? <span className='text-xs font-semibold text-mute'>Chọn loại</span> : hasValidPrice(p) && (
+              <span className={`flex items-center gap-1 text-xs font-bold tabular-nums ${poor ? 'text-mute' : 'text-coin'}`}><Coin size={15} />{formatNumber(p.price)}</span>
+            )}
+            {cartQuantity > 0 && <Badge Icon={IconShoppingCart} tone='accent'>{formatNumber(cartQuantity)} trong giỏ</Badge>}
+          </span>
+          <span aria-hidden='true' className='grid size-8 shrink-0 place-items-center rounded-lg bg-raise text-mute group-hover:bg-line group-hover:text-fg'>
             <ActionIcon size={16} />
           </span>
         </span>

@@ -6,14 +6,14 @@ export default function Field({ label, right, error, hint, className = '', type 
   const id = props.id || `input-${generatedId}`;
   const [visible, setVisible] = useState(false);
   const password = type === 'password';
-  const description = [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(' ') || undefined;
+  const description = [props['aria-describedby'], hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(' ') || undefined;
 
   return (
     <div className={`min-w-0 ${className}`}>
-      {label && (
-        <div className='mb-1.5 flex items-center justify-between gap-2'>
-          <label htmlFor={id} className='text-xs font-semibold text-fg'>{label}</label>
-          {hint && <span id={`${id}-hint`} className='text-[11px] text-mute'>{hint}</span>}
+      {(label || hint) && (
+        <div className='mb-1.5 flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1'>
+          {label && <label htmlFor={id} className='text-xs font-semibold text-fg'>{label}</label>}
+          {hint && <span id={`${id}-hint`} className='min-w-0 wrap-break-word text-[11px] text-mute'>{hint}</span>}
         </div>
       )}
       <div className={`ui-control flex min-w-0 items-center overflow-hidden ${error ? 'border-bad! focus-within:shadow-none' : ''}`}>
@@ -22,20 +22,25 @@ export default function Field({ label, right, error, hint, className = '', type 
           id={id}
           name={props.name || id}
           type={password && visible ? 'text' : type}
-          autoComplete={props.autoComplete}
-          aria-invalid={Boolean(error)}
+          aria-invalid={Boolean(error) || props['aria-invalid'] || undefined}
           aria-describedby={description}
-          className='min-h-10 min-w-0 flex-1 bg-transparent px-3 py-2.5 text-sm leading-snug outline-none placeholder:text-mute/60'
+          className='min-h-11 min-w-0 flex-1 bg-transparent px-3 py-2.5 text-sm leading-snug outline-none placeholder:text-mute/60'
         />
         {password && (
-          <button type='button' onClick={() => setVisible((previous) => !previous)} aria-label={visible ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'} aria-pressed={visible}
-            className='grid size-10 shrink-0 cursor-pointer place-items-center text-mute hover:bg-raise hover:text-fg'>
+          <button
+            type='button'
+            disabled={props.disabled}
+            onClick={() => setVisible((previous) => !previous)}
+            aria-label={visible ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
+            aria-pressed={visible}
+            className='grid size-11 shrink-0 cursor-pointer place-items-center text-mute hover:bg-raise hover:text-fg disabled:opacity-50'
+          >
             {visible ? <IconEyeOff size={17} /> : <IconEye size={17} />}
           </button>
         )}
         {right}
       </div>
-      {error && <p role='alert' id={`${id}-error`} className='mt-1.5 text-xs text-bad'>{error}</p>}
+      {error && <p role='alert' id={`${id}-error`} className='mt-1.5 wrap-break-word text-xs text-bad'>{error}</p>}
     </div>
   );
 };

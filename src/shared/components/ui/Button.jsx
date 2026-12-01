@@ -8,15 +8,22 @@ const VARIANTS = {
   ghost: 'border border-line bg-raise text-fg hover:border-mute hover:bg-panel',
   quiet: 'border border-transparent text-mute hover:bg-raise hover:text-fg'
 };
-const SIZES = { sm: 'min-h-8 px-3 text-xs', md: 'min-h-11 px-4 text-sm' };
 
-export default function Button({ variant = 'solid', size = 'md', className = '', loading = false, requestAction, children, onClick, type = 'button', disabled = false, ...props }) {
+const SIZES = {
+  sm: 'min-h-8 px-3 text-xs',
+  md: 'min-h-11 px-4 text-sm'
+};
+
+export default function Button({
+  variant = 'solid', size = 'md', className = '', loading = false,
+  requestAction, children, onClick, type = 'button', disabled = false, ...props
+}) {
   const requestPending = useRequestPending();
   const sendsRequest = requestAction ?? (type === 'submit');
   const inactive = Boolean(disabled || loading || (sendsRequest && requestPending));
 
   const handleClick = (event) => {
-    if (sendsRequest && getPendingRequestCount() > 0) {
+    if (inactive || (sendsRequest && getPendingRequestCount() > 0)) {
       event.preventDefault();
       event.stopPropagation();
       return;
@@ -32,10 +39,17 @@ export default function Button({ variant = 'solid', size = 'md', className = '',
       disabled={inactive}
       aria-busy={loading || undefined}
       data-request-action={sendsRequest ? '' : undefined}
-      className={`inline-flex min-w-0 cursor-pointer items-center justify-center gap-2 rounded-lg font-bold leading-tight transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime disabled:cursor-not-allowed disabled:opacity-50 ${SIZES[size] || SIZES.md} ${VARIANTS[variant] || VARIANTS.solid} ${className}`}
+      className={`relative inline-flex min-w-0 cursor-pointer items-center justify-center rounded-lg font-bold leading-tight transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime disabled:cursor-not-allowed disabled:opacity-50 ${SIZES[size] || SIZES.md} ${VARIANTS[variant] || VARIANTS.solid} ${className}`}
     >
-      {loading ? <IconLoader2 size={16} className='shrink-0 animate-spin' aria-hidden /> : children}
-      {loading && <span className='sr-only'>Đang xử lý</span>}
+      <span className={`inline-flex min-w-0 max-w-full items-center justify-center gap-2 ${loading ? 'opacity-0' : ''}`}>
+        {children}
+      </span>
+      {loading && (
+        <span className='pointer-events-none absolute inset-0 grid place-items-center'>
+          <IconLoader2 size={17} className='animate-spin' aria-hidden='true' />
+          <span className='sr-only'>Đang xử lý</span>
+        </span>
+      )}
     </button>
   );
 };
