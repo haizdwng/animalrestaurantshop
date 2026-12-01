@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { initials } from '@/features/shop/shopUtilities';
 import { API_BASE_URL } from '@/shared/configuration/environment';
+import { Skeleton } from '@/shared/components/ui';
 
 const FAILED = new Map();
 const RETRY_AFTER = 5 * 60 * 1000;
@@ -23,29 +24,34 @@ function rememberFailure(src) {
   if (FAILED.size > CACHE_LIMIT) FAILED.delete(FAILED.keys().next().value);
 };
 
-export default function Tile({ p, size = 'md' }) {
-  const large = size === 'lg';
-  const [failed, setFailed] = useState('');
-  const src = imageUrl(p?.image);
-  const unavailable = failed === src || (FAILED.get(src) || 0) > Date.now();
-
+function TileImage({ src, label }) {
+  const [status, setStatus] = useState(() => src && (FAILED.get(src) || 0) <= Date.now() ? 'loading' : 'error');
   return (
-    <span className={`relative grid shrink-0 place-items-center overflow-hidden rounded-xl border border-line bg-raise text-mute ${large ? 'size-16' : 'size-12'}`}>
-      <span className={`font-extrabold tracking-tight ${large ? 'text-xl' : 'text-sm'}`}>{initials(p?.name || p?.key) || '?'}</span>
-      {src && !unavailable && (
+    <>
+      {status === 'loading' && <Skeleton className='absolute inset-0 rounded-none' />}
+      {status === 'error' && <span className='max-w-full truncate px-1 font-extrabold tracking-tight'>{label}</span>}
+      {status !== 'error' && (
         <img
-          key={src}
           src={src}
           alt=''
           loading='lazy'
           decoding='async'
-          className='absolute inset-0 size-full bg-raise object-contain p-0.5'
-          onError={() => {
-            rememberFailure(src);
-            setFailed(src);
-          }}
+          draggable={false}
+          className={`absolute inset-0 size-full object-contain p-0.5 ${status === 'loading' ? 'opacity-0' : 'opacity-100'}`}
+          onLoad={() => { FAILED.delete(src); setStatus('ready'); }}
+          onError={() => { rememberFailure(src); setStatus('error'); }}
         />
       )}
+    </>
+  );
+};
+
+export default function Tile({ p, size = 'md' }) {
+  const src = imageUrl(p?.image);
+  const label = initials(p?.name || p?.key) || '?';
+  return (
+    <span className={`relative grid shrink-0 place-items-center overflow-hidden rounded-xl border border-line bg-raise text-mute ${size === 'lg' ? 'size-16 text-xl' : 'size-12 text-sm'}`}>
+      <TileImage key={src} src={src} label={label} />
     </span>
   );
 };

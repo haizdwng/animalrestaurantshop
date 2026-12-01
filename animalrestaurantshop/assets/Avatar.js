@@ -1,7 +1,7 @@
-import { Bt as Tabs, Ft as Skeleton, K as updateAvatar, Kt as toast, Lt as Spinner, Qt as IconX, Yt as Button, cn as require_jsx_runtime, en as IconRefresh, hn as __toESM, mn as require_react, on as createReactComponent, pn as require_react_dom } from "./index.js";
+import { Bt as Tabs, Ft as Skeleton, K as updateAvatar, Kt as toast, Lt as Spinner, Qt as getSessionGeneration, Wt as Dialog, Yt as Button, Zt as getPendingRequestCount, _n as __toESM, cn as createReactComponent, en as IconX, gn as require_react, hn as require_react_dom, nn as IconRefresh, qt as toastError, un as require_jsx_runtime } from "./index.js";
 import { t as IconCheck } from "./IconCheck.js";
 import { t as IconTrash } from "./IconTrash.js";
-import { n as IconCopy } from "./clipboard.js";
+import { r as IconCopy } from "./clipboard.js";
 /**
 * @license @tabler/icons-react v3.54.0 - MIT
 *
@@ -447,7 +447,6 @@ var IconZoomOut = /* @__PURE__ */ createReactComponent("outline", "zoom-out", "Z
 ]);
 // src/features/avatar/manifest.js
 var import_react = /* @__PURE__ */ __toESM(require_react(), 1);
-var import_react_dom = /* @__PURE__ */ __toESM(require_react_dom(), 1);
 var ROLE_SLUGS = [
 	"adao",
 	"ahua",
@@ -633,19 +632,48 @@ function doesPointHitCloseButton(item, worldPoint, userInterfaceScale, images) {
 	return !!closeButtonPosition && Math.hypot(worldPoint.x - closeButtonPosition.x, worldPoint.y - closeButtonPosition.y) <= 21 * userInterfaceScale;
 }
 // src/features/avatar/imageLoading.js
-var attempt = (url, cors) => new Promise((resolve, reject) => {
-	const image = new Image();
-	if (cors) image.crossOrigin = "anonymous";
-	image.onload = () => resolve(image);
-	image.onerror = reject;
-	image.src = url;
-});
+var MAX_ENTRIES = 96;
+var TIMEOUT = 15e3;
+var RETRY_DELAY = 6e4;
+var cache = /* @__PURE__ */ new Map();
+function load(url) {
+	return new Promise((resolve, reject) => {
+		const image = new Image();
+		const finish = (error) => {
+			clearTimeout(timer);
+			image.onload = null;
+			image.onerror = null;
+			if (error) reject(error);
+			else resolve(image);
+		};
+		const timer = setTimeout(() => finish(/* @__PURE__ */ new Error("Tải ảnh quá thời gian")), TIMEOUT);
+		image.crossOrigin = "anonymous";
+		image.onload = () => image.naturalWidth ? finish() : finish(/* @__PURE__ */ new Error("Ảnh không hợp lệ"));
+		image.onerror = () => finish(/* @__PURE__ */ new Error("Không tải được ảnh"));
+		image.src = url;
+	});
+}
 function loadImage(url) {
-	return attempt(url, true).catch(() => attempt(url, false));
+	const existing = cache.get(url);
+	if (existing && (!existing.failedAt || Date.now() - existing.failedAt < RETRY_DELAY)) {
+		cache.delete(url);
+		cache.set(url, existing);
+		return existing.promise;
+	}
+	const entry = {
+		failedAt: 0,
+		promise: null
+	};
+	entry.promise = load(url).catch((error) => {
+		entry.failedAt = Date.now();
+		throw error;
+	});
+	cache.set(url, entry);
+	while (cache.size > MAX_ENTRIES) cache.delete(cache.keys().next().value);
+	return entry.promise;
 }
 async function preloadImages(urls) {
-	const uniqueUrls = [...new Set(urls)];
-	const results = await Promise.allSettled(uniqueUrls.map(async (url) => [url, await loadImage(url)]));
+	const results = await Promise.allSettled([...new Set(urls)].map(async (url) => [url, await loadImage(url)]));
 	return new Map(results.filter((result) => result.status === "fulfilled").map((result) => result.value));
 }
 var areAllImagesLoaded = (urls, images) => urls.every((url) => images?.has(url));
@@ -1182,6 +1210,7 @@ function AvatarStage({ doc, selectedId, dispatch, tool, brush, eraserSize }) {
 	});
 }
 // src/features/avatar/DrawingTools.jsx
+var import_react_dom = /* @__PURE__ */ __toESM(require_react_dom(), 1);
 var TOOLS = [
 	[
 		"select",
@@ -1419,13 +1448,14 @@ function DrawingTools({ tool, onTool, brush, onBrush, eraserSize, onEraserSize, 
 	}), document.body)] });
 }
 // src/features/avatar/AvatarToolbar.jsx
+var MAX_CODE_LENGTH = 16777216;
 function IconBtn({ label, Icon, ...props }) {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 		type: "button",
 		...props,
 		title: label,
 		"aria-label": label,
-		className: "grid h-9 w-full cursor-pointer place-items-center rounded-lg border border-line bg-raise text-fg transition hover:border-mute focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-line disabled:active:scale-100",
+		className: "grid h-9 w-full cursor-pointer place-items-center rounded-lg border border-line bg-raise text-fg transition hover:border-mute focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime active:scale-95 disabled:cursor-not-allowed disabled:opacity-40",
 		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { size: 17 })
 	});
 }
@@ -1438,61 +1468,83 @@ function encodeBase64(value) {
 function decodeBase64(value) {
 	const binary = atob(value.trim());
 	const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
-	return JSON.parse(new TextDecoder().decode(bytes));
+	return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
 }
 function isEditableTarget(target) {
 	return target instanceof HTMLElement && (target.isContentEditable || target.closest("input, textarea, select, [contenteditable=\"true\"]"));
 }
-function AvatarToolbar({ selected, canUndo, canRedo, dispatch, doc, tool, onTool, brush, onBrush, eraserSize, onEraserSize }) {
+function AvatarToolbar({ selected, canUndo, canRedo, dispatch, doc, tool, onTool, brush, onBrush, eraserSize, onEraserSize, disabled = false }) {
 	const id = selected?.id;
+	const mounted = (0, import_react.useRef)(false);
+	const locked = (0, import_react.useRef)(disabled);
+	locked.current = disabled;
+	(0, import_react.useEffect)(() => {
+		mounted.current = true;
+		return () => {
+			mounted.current = false;
+		};
+	}, []);
 	const copyDesign = async () => {
+		if (locked.current) return;
 		try {
 			const encoded = encodeBase64({
 				version: 1,
 				...doc
 			});
+			if (encoded.length > MAX_CODE_LENGTH) throw new Error("Thiết kế vượt giới hạn sao chép");
 			await navigator.clipboard.writeText(encoded);
 			toast("Đã sao chép mã thiết kế");
-		} catch {
-			toast("Không thể sao chép mã thiết kế", "err");
+		} catch (error) {
+			toast(error.message || "Không thể sao chép mã thiết kế", "err");
 		}
 	};
 	const pasteDesign = async () => {
+		if (locked.current) return;
 		try {
-			const data = decodeBase64(await navigator.clipboard.readText());
+			const encoded = await navigator.clipboard.readText();
+			if (!encoded || encoded.length > MAX_CODE_LENGTH) throw new Error("Mã thiết kế không hợp lệ hoặc quá lớn");
+			const data = decodeBase64(encoded);
 			if (!data || data.version !== 1) throw new Error("Mã thiết kế không hợp lệ");
 			if (!Number.isInteger(data.background) || !Number.isInteger(data.role) || !Number.isInteger(data.emoji) || !Array.isArray(data.items)) throw new Error("Dữ liệu thiết kế không hợp lệ");
+			if (!mounted.current || locked.current) return;
 			dispatch({
 				type: "load",
 				doc: data
 			});
 			toast("Đã dán thiết kế thành công");
 		} catch (error) {
-			toast(error.name === "NotAllowedError" ? "Không có quyền truy cập bộ nhớ tạm" : error.message === "Mã thiết kế không hợp lệ" || error.message === "Dữ liệu thiết kế không hợp lệ" ? error.message : "Bộ nhớ tạm không chứa mã thiết kế hợp lệ", "err");
+			if (mounted.current) toast(error.name === "NotAllowedError" ? "Không có quyền truy cập bộ nhớ tạm" : "Không thể đọc mã thiết kế hợp lệ", "err");
 		}
 	};
 	(0, import_react.useEffect)(() => {
+		if (disabled) return;
 		const handleKeyDown = (event) => {
-			if (!event.ctrlKey || event.altKey || event.metaKey || isEditableTarget(event.target)) return;
+			if (locked.current || event.defaultPrevented || event.altKey || isEditableTarget(event.target)) return;
+			const editor = document.querySelector("[data-avatar-editor]");
+			if (!editor || editor.inert || !editor.closest("[role=\"dialog\"]")?.contains(event.target)) return;
 			const key = event.key.toLowerCase();
-			if (key === "c") {
-				if (window.getSelection()?.toString()) return;
+			if (event.ctrlKey || event.metaKey) {
+				if (key === "c" && !window.getSelection()?.toString()) {
+					event.preventDefault();
+					copyDesign();
+				} else if (key === "v") {
+					event.preventDefault();
+					pasteDesign();
+				} else if (key === "z" || key === "y") {
+					event.preventDefault();
+					dispatch({ type: key === "y" || event.shiftKey ? "redo" : "undo" });
+				}
+			} else if ((key === "delete" || key === "backspace") && id) {
 				event.preventDefault();
-				copyDesign();
-			}
-			if (key === "v") {
-				event.preventDefault();
-				pasteDesign();
-			}
-			if (key === "z" || key === "y") {
-				event.preventDefault();
-				dispatch({ type: key === "y" || event.shiftKey ? "redo" : "undo" });
+				dispatch({
+					type: "remove",
+					id
+				});
 			}
 		};
 		const handleWheel = (event) => {
-			if (!event.ctrlKey || isEditableTarget(event.target)) return;
+			if (locked.current || !selected || !event.ctrlKey || isEditableTarget(event.target) || !event.target.closest?.("[data-avatar-editor]")) return;
 			event.preventDefault();
-			if (!selected) return;
 			const direction = event.deltaY < 0 ? 1 : -1;
 			const nextScale = selected.scale + direction * SCALE.step;
 			if (nextScale < SCALE.min || nextScale > SCALE.max) return;
@@ -1509,11 +1561,11 @@ function AvatarToolbar({ selected, canUndo, canRedo, dispatch, doc, tool, onTool
 			window.removeEventListener("wheel", handleWheel);
 		};
 	}, [
+		disabled,
 		selected,
 		id,
 		dispatch,
-		copyDesign,
-		pasteDesign
+		doc
 	]);
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 		role: "toolbar",
@@ -1533,19 +1585,19 @@ function AvatarToolbar({ selected, canUndo, canRedo, dispatch, doc, tool, onTool
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(IconBtn, {
 				label: "Hoàn tác",
 				Icon: IconArrowBackUp,
-				disabled: !canUndo,
+				disabled: disabled || !canUndo,
 				onClick: () => dispatch({ type: "undo" })
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(IconBtn, {
 				label: "Làm lại",
 				Icon: IconArrowForwardUp,
-				disabled: !canRedo,
+				disabled: disabled || !canRedo,
 				onClick: () => dispatch({ type: "redo" })
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(IconBtn, {
 				label: "Phóng to",
 				Icon: IconZoomIn,
-				disabled: !selected || selected.scale >= SCALE.max,
+				disabled: disabled || !selected || selected.scale >= SCALE.max,
 				onClick: () => dispatch({
 					type: "adjust",
 					id,
@@ -1555,7 +1607,7 @@ function AvatarToolbar({ selected, canUndo, canRedo, dispatch, doc, tool, onTool
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(IconBtn, {
 				label: "Thu nhỏ",
 				Icon: IconZoomOut,
-				disabled: !selected || selected.scale <= SCALE.min,
+				disabled: disabled || !selected || selected.scale <= SCALE.min,
 				onClick: () => dispatch({
 					type: "adjust",
 					id,
@@ -1565,7 +1617,7 @@ function AvatarToolbar({ selected, canUndo, canRedo, dispatch, doc, tool, onTool
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(IconBtn, {
 				label: "Xoay",
 				Icon: IconRotateClockwise2,
-				disabled: !selected,
+				disabled: disabled || !selected,
 				onClick: () => dispatch({
 					type: "adjust",
 					id,
@@ -1575,7 +1627,7 @@ function AvatarToolbar({ selected, canUndo, canRedo, dispatch, doc, tool, onTool
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(IconBtn, {
 				label: "Xóa phụ kiện đang chọn",
 				Icon: IconTrash,
-				disabled: !selected,
+				disabled: disabled || !selected,
 				onClick: () => dispatch({
 					type: "remove",
 					id
@@ -1584,21 +1636,25 @@ function AvatarToolbar({ selected, canUndo, canRedo, dispatch, doc, tool, onTool
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(IconBtn, {
 				label: "Ngẫu nhiên",
 				Icon: IconDice5,
+				disabled,
 				onClick: () => dispatch({ type: "random" })
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(IconBtn, {
 				label: "Làm lại từ đầu",
 				Icon: IconRefresh,
+				disabled,
 				onClick: () => dispatch({ type: "reset" })
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(IconBtn, {
 				label: "Sao chép thiết kế",
 				Icon: IconCopy,
+				disabled,
 				onClick: copyDesign
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(IconBtn, {
 				label: "Dán thiết kế",
 				Icon: IconClipboard,
+				disabled,
 				onClick: pasteDesign
 			})
 		]
@@ -1884,24 +1940,6 @@ function useAvatarEditor() {
 	};
 }
 // src/features/avatar/Avatar.jsx
-function useShortcuts(dispatch, selectedId) {
-	(0, import_react.useEffect)(() => {
-		const onKey = (event) => {
-			if (event.target.closest?.("input, textarea, select, [contenteditable]")) return;
-			const key = event.key.toLowerCase();
-			if (event.metaKey && !event.altKey && key === "z") dispatch({ type: event.shiftKey ? "redo" : "undo" });
-			else if (event.metaKey && !event.altKey && key === "y") dispatch({ type: "redo" });
-			else if ((key === "delete" || key === "backspace") && selectedId && !event.ctrlKey && !event.metaKey) dispatch({
-				type: "remove",
-				id: selectedId
-			});
-			else return;
-			event.preventDefault();
-		};
-		window.addEventListener("keydown", onKey);
-		return () => window.removeEventListener("keydown", onKey);
-	}, [dispatch, selectedId]);
-}
 function Avatar({ onUser, onClose }) {
 	const { doc, selected, selectedId, canUndo, canRedo, dispatch } = useAvatarEditor();
 	const [tab, setTab] = (0, import_react.useState)(() => doc.photo ? "itemA" : "role");
@@ -1912,70 +1950,19 @@ function Avatar({ onUser, onClose }) {
 		color: "#d4ff3a"
 	});
 	const [eraserSize, setEraserSize] = (0, import_react.useState)(32);
-	const [busy, setBusy] = (0, import_react.useState)(false);
-	const [uploading, setUploading] = (0, import_react.useState)(false);
+	const [busy, setBusy] = (0, import_react.useState)("");
 	const [progress, setProgress] = (0, import_react.useState)(0);
 	const [progressMessage, setProgressMessage] = (0, import_react.useState)("");
-	const progressRef = (0, import_react.useRef)({
-		current: 0,
-		target: 0
-	});
-	const closeButton = (0, import_react.useRef)(null);
-	const modalRef = (0, import_react.useRef)(null);
-	const titleId = (0, import_react.useId)();
-	const locked = busy || uploading;
-	const lockedRef = (0, import_react.useRef)(locked);
-	const onCloseRef = (0, import_react.useRef)(onClose);
-	lockedRef.current = locked;
-	onCloseRef.current = onClose;
-	useShortcuts(dispatch, selectedId);
-	(0, import_react.useEffect)(() => {
-		const previousOverflow = document.body.style.overflow;
-		const focusedBeforeOpen = document.activeElement;
-		document.body.style.overflow = "hidden";
-		closeButton.current?.focus();
-		const onKey = (event) => {
-			if (event.key === "Escape") {
-				event.stopPropagation();
-				if (!lockedRef.current) onCloseRef.current();
-				return;
-			}
-			if (event.key !== "Tab") return;
-			const candidates = [...modalRef.current?.querySelectorAll("button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex]:not([tabindex=\"-1\"])") || []].filter((element) => element.getClientRects().length > 0);
-			if (!candidates.length) return;
-			const first = candidates[0];
-			const last = candidates[candidates.length - 1];
-			const active = document.activeElement;
-			if (event.shiftKey && (active === first || !modalRef.current?.contains(active))) {
-				event.preventDefault();
-				last.focus();
-			} else if (!event.shiftKey && (active === last || !modalRef.current?.contains(active))) {
-				event.preventDefault();
-				first.focus();
-			}
-		};
-		document.addEventListener("keydown", onKey, true);
-		return () => {
-			document.body.style.overflow = previousOverflow;
-			document.removeEventListener("keydown", onKey, true);
-			focusedBeforeOpen?.focus?.();
-		};
-	}, []);
-	(0, import_react.useEffect)(() => {
-		if (!busy) return;
-		const interval = setInterval(() => {
-			const state = progressRef.current;
-			if (state.current < state.target) {
-				state.current = Math.min(state.current + 1, state.target);
-				setProgress(state.current);
-			}
-		}, 40);
-		return () => clearInterval(interval);
-	}, [busy]);
+	const running = (0, import_react.useRef)(false);
+	const locked = Boolean(busy);
 	const itemKey = (0, import_react.useMemo)(() => doc.items.map((item) => item.src).join("|"), [doc.items]);
+	const guardedDispatch = (action) => {
+		if (!running.current) dispatch(action);
+	};
 	const uploadPhoto = async (file) => {
-		if (locked) return;
-		setUploading(true);
+		if (running.current) return;
+		running.current = true;
+		setBusy("photo");
 		try {
 			const photo = await prepareAvatarPhoto(file);
 			dispatch({
@@ -1986,55 +1973,43 @@ function Avatar({ onUser, onClose }) {
 			setTool("select");
 			toast("Đã chọn ảnh · bạn có thể tiếp tục thêm phụ kiện");
 		} catch (error) {
-			toast(error.message || "Không xử lý được ảnh", "err");
+			toastError(error);
 		} finally {
-			setUploading(false);
+			running.current = false;
+			setBusy("");
 		}
 	};
-	const waitForProgress = () => new Promise((resolve) => {
-		const interval = setInterval(() => {
-			if (progressRef.current.current >= 100) {
-				clearInterval(interval);
-				resolve();
-			}
-		}, 20);
-	});
-	const run = async (task) => {
-		if (locked) return;
-		setBusy(true);
-		progressRef.current = {
-			current: 0,
-			target: 0
-		};
+	const run = async (mode, task) => {
+		if (running.current || mode === "upload" && getPendingRequestCount() > 0) return;
+		const session = getSessionGeneration();
+		running.current = true;
+		setBusy(mode);
 		setProgress(0);
 		setProgressMessage("Đang chuẩn bị ảnh");
 		try {
-			await task(await renderAvatarToBlob(doc, 512));
+			const blob = await renderAvatarToBlob(doc, 512);
+			if (session !== getSessionGeneration()) return;
+			await task(blob);
 		} catch (error) {
-			if (error.code !== "UNAUTHORIZED") toast(error.message || "Có lỗi xảy ra", "err");
+			toastError(error);
 		} finally {
-			setBusy(false);
+			running.current = false;
+			setBusy("");
 			setProgress(0);
 			setProgressMessage("");
-			progressRef.current = {
-				current: 0,
-				target: 0
-			};
 		}
 	};
-	const useAsAvatar = () => run(async (blob) => {
+	const useAsAvatar = () => run("upload", async (blob) => {
 		const response = await updateAvatar(blob, (value, message) => {
-			progressRef.current.target = Math.max(progressRef.current.target, Math.min(100, value));
-			setProgressMessage(message);
+			if (Number.isFinite(value)) setProgress((previous) => Math.max(previous, Math.min(100, value)));
+			if (typeof message === "string") setProgressMessage(message);
 		});
-		progressRef.current.target = 100;
-		setProgressMessage("Hoàn tất");
-		await waitForProgress();
 		if (response.user) onUser(response.user);
 		toast(response.message || "Đã đổi ảnh đại diện");
+		if (response.refreshFailed) toast("Ảnh đã lưu nhưng chưa tải được hồ sơ mới. Hãy cập nhật lại tài khoản.", "info");
 		onClose();
 	});
-	const download = () => run((blob) => {
+	const download = () => run("download", (blob) => {
 		const url = URL.createObjectURL(blob);
 		const anchor = document.createElement("a");
 		anchor.href = url;
@@ -2044,156 +2019,120 @@ function Avatar({ onUser, onClose }) {
 	});
 	const selectTool = (nextTool) => {
 		setTool(nextTool);
-		if (nextTool !== "select") dispatch({
+		if (nextTool !== "select") guardedDispatch({
 			type: "select",
 			id: null
 		});
 	};
-	const close = () => {
-		if (!locked) onClose();
-	};
-	return (0, import_react_dom.createPortal)(/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-		className: "fixed inset-0 z-50 flex animate-fade items-center justify-center bg-black/75 backdrop-blur-sm sm:p-3",
-		onMouseDown: (event) => event.target === event.currentTarget && close(),
+	const footer = /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [busy === "upload" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: "mb-3 space-y-1.5",
+		"aria-live": "polite",
+		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "flex items-center justify-between gap-3 text-xs",
+			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+				className: "min-w-0 wrap-break-word text-mute",
+				children: progressMessage
+			}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+				className: "shrink-0 font-semibold tabular-nums",
+				children: [progress, "%"]
+			})]
+		}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+			className: "h-1.5 overflow-hidden rounded-full bg-bg",
+			role: "progressbar",
+			"aria-label": "Tiến trình cập nhật ảnh",
+			"aria-valuenow": progress,
+			"aria-valuemin": 0,
+			"aria-valuemax": 100,
+			children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "h-full rounded-full bg-lime transition-[width] duration-300 ease-out",
+				style: { width: `${progress}%` }
+			})
+		})]
+	}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: "flex flex-wrap items-center justify-end gap-2",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
+				variant: "ghost",
+				size: "sm",
+				disabled: locked,
+				onClick: onClose,
+				children: "Hủy"
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button, {
+				variant: "ghost",
+				size: "sm",
+				loading: busy === "download",
+				disabled: locked,
+				onClick: download,
+				title: "Tải ảnh PNG về máy",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(IconDownload, { size: 17 }), " Tải về"]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button, {
+				size: "sm",
+				requestAction: true,
+				loading: busy === "upload",
+				disabled: locked,
+				onClick: useAsAvatar,
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(IconUserCheck, { size: 17 }), " Đặt làm ảnh đại diện"]
+			})
+		]
+	})] });
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Dialog, {
+		open: true,
+		title: "Chỉnh sửa ảnh đại diện",
+		size: "full",
+		fullHeight: true,
+		closeDisabled: locked,
+		onClose,
+		bodyClassName: "lg:overflow-hidden",
+		footer,
 		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			ref: modalRef,
-			role: "dialog",
-			"aria-modal": "true",
-			"aria-labelledby": titleId,
-			className: "flex h-dvh w-full max-w-5xl animate-pop flex-col overflow-hidden border border-line bg-panel shadow-2xl shadow-black/60 sm:h-[min(94dvh,900px)] sm:rounded-2xl",
-			children: [
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", {
-					className: "flex shrink-0 items-center justify-between gap-3 border-b border-line px-4 py-3 sm:px-5",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-						id: titleId,
-						className: "min-w-0 text-sm font-extrabold sm:text-base",
-						children: "Chỉnh sửa ảnh đại diện"
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-						type: "button",
-						ref: closeButton,
-						onClick: close,
-						disabled: locked,
-						"aria-label": "Đóng trình chỉnh sửa ảnh đại diện",
-						className: "grid size-9 shrink-0 cursor-pointer place-items-center rounded-lg text-mute transition hover:bg-raise hover:text-fg focus-visible:outline-2 focus-visible:outline-lime disabled:opacity-40",
-						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(IconX, { size: 19 })
-					})]
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					className: "min-h-0 flex-1 overflow-y-auto overscroll-contain lg:overflow-hidden",
-					children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: `flex min-h-full flex-col gap-4 p-3 sm:p-4 lg:grid lg:h-full lg:min-h-0 lg:grid-cols-[minmax(0,355px)_minmax(0,1fr)] ${locked ? "pointer-events-none opacity-65" : ""}`,
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("aside", {
-							className: "min-w-0 space-y-3 rounded-xl border border-line bg-bg p-3 sm:p-4 lg:min-h-0 lg:overflow-y-auto",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								className: "mx-auto w-full max-w-[min(52dvh,15rem)] sm:max-w-[min(52dvh,20rem)] lg:max-w-full",
-								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AvatarStage, {
-									doc,
-									selectedId,
-									dispatch,
-									tool,
-									brush,
-									eraserSize
-								})
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AvatarToolbar, {
-								doc,
-								selected,
-								canUndo,
-								canRedo,
-								dispatch,
-								tool,
-								onTool: selectTool,
-								brush,
-								onBrush: setBrush,
-								eraserSize,
-								onEraserSize: setEraserSize
-							})]
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("section", {
-							className: "flex min-h-76 min-w-0 flex-1 flex-col rounded-xl border border-line bg-panel p-3 lg:min-h-0 lg:overflow-hidden",
-							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AssetPicker_default, {
-								tab,
-								onTab: setTab,
-								role: doc.role,
-								emoji: doc.emoji,
-								background: doc.background,
-								photo: doc.photo,
-								itemKey,
-								dispatch,
-								onPhoto: uploadPhoto,
-								uploading,
-								disabled: locked
-							})
-						})]
+			"data-avatar-editor": "",
+			inert: locked || void 0,
+			className: `flex min-h-full flex-col gap-4 p-3 sm:p-4 lg:grid lg:h-full lg:min-h-0 lg:grid-cols-[minmax(0,355px)_minmax(0,1fr)] ${locked ? "opacity-65" : ""}`,
+			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("aside", {
+				className: "min-w-0 space-y-3 rounded-xl border border-line bg-bg p-3 sm:p-4 lg:min-h-0 lg:overflow-y-auto",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "mx-auto w-full max-w-[min(52dvh,15rem)] sm:max-w-[min(52dvh,20rem)] lg:max-w-full",
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AvatarStage, {
+						doc,
+						selectedId,
+						dispatch: guardedDispatch,
+						tool,
+						brush,
+						eraserSize
 					})
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("footer", {
-					className: "shrink-0 border-t border-line bg-panel px-4 py-3 pb-[max(.75rem,env(safe-area-inset-bottom))] sm:px-5",
-					children: [busy && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "mb-3 space-y-1.5",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex items-center justify-between gap-3 text-xs",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: "truncate text-mute",
-								children: progressMessage
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-								className: "shrink-0 font-semibold tabular-nums",
-								children: [progress, "%"]
-							})]
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "h-1.5 overflow-hidden rounded-full bg-bg",
-							role: "progressbar",
-							"aria-valuenow": progress,
-							"aria-valuemin": 0,
-							"aria-valuemax": 100,
-							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								className: "h-full rounded-full bg-lime transition-[width] duration-300 ease-out",
-								style: { width: `${progress}%` }
-							})
-						})]
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "flex items-center justify-end gap-2",
-						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
-								variant: "ghost",
-								size: "sm",
-								disabled: locked,
-								onClick: close,
-								children: "Hủy"
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button, {
-								variant: "ghost",
-								size: "sm",
-								disabled: locked,
-								onClick: download,
-								title: "Tải ảnh PNG về máy",
-								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(IconDownload, { size: 17 }),
-									" ",
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "hidden sm:inline",
-										children: "Tải về"
-									})
-								]
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button, {
-								size: "sm",
-								requestAction: true,
-								loading: busy,
-								disabled: locked,
-								onClick: useAsAvatar,
-								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(IconUserCheck, { size: 17 }),
-									" ",
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "truncate",
-										children: "Đặt làm ảnh đại diện"
-									})
-								]
-							})
-						]
-					})]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AvatarToolbar, {
+					disabled: locked,
+					doc,
+					selected,
+					canUndo,
+					canRedo,
+					dispatch: guardedDispatch,
+					tool,
+					onTool: selectTool,
+					brush,
+					onBrush: setBrush,
+					eraserSize,
+					onEraserSize: setEraserSize
+				})]
+			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("section", {
+				className: "flex min-h-76 min-w-0 flex-1 flex-col rounded-xl border border-line bg-panel p-3 lg:min-h-0 lg:overflow-hidden",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AssetPicker_default, {
+					tab,
+					onTab: setTab,
+					role: doc.role,
+					emoji: doc.emoji,
+					background: doc.background,
+					photo: doc.photo,
+					itemKey,
+					dispatch: guardedDispatch,
+					onPhoto: uploadPhoto,
+					uploading: busy === "photo",
+					disabled: locked
 				})
-			]
+			})]
 		})
-	}), document.body);
+	});
 }
 export { Avatar as default };

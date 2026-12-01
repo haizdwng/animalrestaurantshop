@@ -1,10 +1,17 @@
 const DEFAULT_DESTINATION = '/shop';
-const AUTHENTICATION_PATH = /^\/(?:login|register|forgot)(?:\/|$)/i;
+const ALLOWED = new Set(['shop', 'user', 'administrator']);
 
 export function getSafeDestination(destination) {
   if (typeof destination !== 'string' || !destination.startsWith('/') || destination.startsWith('//')) return DEFAULT_DESTINATION;
   if (destination.includes('\\') || /[\u0000-\u001f\u007f]/.test(destination)) return DEFAULT_DESTINATION;
-  if (AUTHENTICATION_PATH.test(destination.split(/[?#]/, 1)[0])) return DEFAULT_DESTINATION;
+  const pathname = destination.split(/[?#]/, 1)[0];
+  let segments;
+  try {
+    segments = pathname.split('/').slice(1).map(decodeURIComponent);
+  } catch {
+    return DEFAULT_DESTINATION;
+  };
+  if (!ALLOWED.has(segments[0]) || segments.some((part) => part === '.' || part === '..' || /[\/\\\u0000-\u001f\u007f]/.test(part))) return DEFAULT_DESTINATION;
   return destination;
 };
 

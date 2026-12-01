@@ -1,4 +1,4 @@
-const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/Auth.js","assets/IconArrowRight.js","assets/validate.js","assets/StrengthBar.js","assets/Shop.js","assets/IconTrash.js","assets/usePaginatedData.js","assets/PaymentDialog.js","assets/clipboard.js","assets/Tile.js","assets/IconCheck.js","assets/IconLock.js","assets/IconPlus.js","assets/CatalogIcon.js","assets/Account.js","assets/IconStarFilled.js","assets/IconUser.js","assets/IconUserPlus.js","assets/useRemoteResource.js","assets/IconGift.js","assets/AdminPanel.js","assets/config.js","assets/GiftCodes.js","assets/Head.js","assets/Users.js","assets/Players.js","assets/Data.js"])))=>i.map(i=>d[i]);
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/Auth.js","assets/IconArrowRight.js","assets/validate.js","assets/StrengthBar.js","assets/Shop.js","assets/IconTrash.js","assets/usePaginatedData.js","assets/PaymentDialog.js","assets/clipboard.js","assets/Tile.js","assets/IconCheck.js","assets/IconPlus.js","assets/CatalogIcon.js","assets/Account.js","assets/IconStarFilled.js","assets/IconUser.js","assets/IconUserPlus.js","assets/useRemoteResource.js","assets/IconGift.js","assets/AdminPanel.js","assets/config.js","assets/GiftCodes.js","assets/Head.js","assets/Users.js","assets/Players.js","assets/Data.js"])))=>i.map(i=>d[i]);
 // \0rolldown/runtime.js
 var __create = Object.create;
 var __defProp = Object.defineProperty;
@@ -14189,6 +14189,9 @@ var require_disable_devtool_min = /* @__PURE__ */ __commonJSMin(((exports, modul
 		return A && R(A), R;
 	});
 }));
+// src/styles/upgrade.css
+var import_client = require_client();
+var import_disable_devtool_min = /* @__PURE__ */ __toESM(require_disable_devtool_min(), 1);
 // node_modules/react/cjs/react-jsx-runtime.production.js
 /**
 * @license React
@@ -14228,8 +14231,6 @@ var require_jsx_runtime = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	module.exports = require_react_jsx_runtime_production();
 }));
 // src/shared/components/ui/Badge.jsx
-var import_client = require_client();
-var import_disable_devtool_min = /* @__PURE__ */ __toESM(require_disable_devtool_min(), 1);
 var import_jsx_runtime = require_jsx_runtime();
 var TONES = {
 	neutral: "border-line bg-raise text-fg",
@@ -14240,11 +14241,14 @@ var TONES = {
 };
 function Badge({ tone = "neutral", Icon, children, className = "" }) {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-		className: `inline-flex max-w-full items-center gap-1 rounded-md border px-2 py-0.5 text-[10px] font-bold whitespace-nowrap ${TONES[tone] || TONES.neutral} ${className}`,
+		className: `inline-flex max-w-full min-w-0 items-center gap-1 rounded-md border px-2 py-1 text-[10px] font-bold leading-snug ${TONES[tone] || TONES.neutral} ${className}`,
 		children: [Icon && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, {
 			size: 12,
 			className: "shrink-0"
-		}), children]
+		}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+			className: "min-w-0 wrap-break-word",
+			children
+		})]
 	});
 }
 // node_modules/@tabler/icons-react/dist/esm/defaultAttributes.mjs
@@ -14679,190 +14683,204 @@ var REQUEST_TIMEOUT = DEFAULT_REQUEST_TIMEOUT;
 // src/shared/library/api/client.js
 var TOKEN_KEY = "token";
 var UNAUTHORIZED = "UNAUTHORIZED";
+var listeners = /* @__PURE__ */ new Set();
+var controllers = /* @__PURE__ */ new Set();
 var activeRequests = 0;
 var activeCoinRequests = 0;
 var requestQueue = Promise.resolve();
 var onUnauthorized = () => {};
-var unauthorizedNotified = false;
-var requestListeners = /* @__PURE__ */ new Set();
-function notifyRequestListeners() {
-	for (const listener of requestListeners) listener();
+var generation = 0;
+var ApiError = class extends Error {
+	constructor(message, details = {}) {
+		super(message);
+		this.name = "ApiError";
+		this.code = details.code;
+		this.status = details.status;
+		this.field = details.field;
+		this.retryAt = details.retryAt;
+		this.details = details;
+	}
+};
+var getToken = () => localStorage.getItem(TOKEN_KEY) || "";
+var hasToken = () => Boolean(getToken());
+var getSessionGeneration = () => generation;
+function invalidateSession() {
+	generation += 1;
+	for (const controller of controllers) controller.abort();
+}
+function setToken(token) {
+	if (typeof token !== "string" || !token) throw new ApiError("Token không hợp lệ");
+	localStorage.setItem(TOKEN_KEY, token);
+	invalidateSession();
+}
+function clearToken() {
+	localStorage.removeItem(TOKEN_KEY);
+	invalidateSession();
 }
 function subscribeToRequests(listener) {
-	requestListeners.add(listener);
-	return () => requestListeners.delete(listener);
+	listeners.add(listener);
+	return () => listeners.delete(listener);
 }
 var getPendingRequestCount = () => activeRequests;
 var getPendingCoinRequestCount = () => activeCoinRequests;
+var setUnauthorizedHandler = (handler) => {
+	onUnauthorized = handler;
+};
+function notify() {
+	for (const listener of listeners) listener();
+}
 function trackRequest(coin) {
 	activeRequests += 1;
 	if (coin) activeCoinRequests += 1;
-	notifyRequestListeners();
-	let finished = false;
+	notify();
 	return () => {
-		if (finished) return;
-		finished = true;
 		activeRequests -= 1;
 		if (coin) activeCoinRequests -= 1;
-		notifyRequestListeners();
+		notify();
 	};
 }
-function enqueueRequest(task, { track = true, coin = false } = {}) {
+function enqueueRequest(task, { track, coin }) {
 	const finish = track ? trackRequest(coin) : () => {};
 	const operation = requestQueue.then(task);
 	requestQueue = operation.catch(() => {});
 	return operation.finally(finish);
 }
-var getToken = () => localStorage.getItem(TOKEN_KEY) || "";
-var setToken = (token) => {
-	localStorage.setItem(TOKEN_KEY, token);
-	unauthorizedNotified = false;
-};
-var hasToken = () => Boolean(getToken());
-var clearToken = () => localStorage.removeItem(TOKEN_KEY);
-var ApiError = class extends Error {
-	constructor(message, details = {}) {
-		super(message);
-		this.name = "ApiError";
-		Object.assign(this, details);
-	}
-};
-var setUnauthorizedHandler = (handler) => {
-	onUnauthorized = handler;
-};
-function makeApiError(payload, httpStatus, auth) {
+function sessionMatches(snapshot) {
+	return snapshot.generation === generation && snapshot.token === getToken();
+}
+function assertSession(snapshot) {
+	if (!sessionMatches(snapshot)) throw new ApiError("Phiên làm việc đã thay đổi", { code: "STALE_SESSION" });
+}
+function makeApiError(payload, status, snapshot) {
 	const data = payload && typeof payload === "object" ? payload : {};
-	const unauthorized = httpStatus === 401 || data.code === UNAUTHORIZED;
+	const unauthorized = status === 401 || data.code === UNAUTHORIZED;
 	const code = unauthorized ? UNAUTHORIZED : data.code || "API_ERROR";
-	const error = new ApiError(data.message || `Yêu cầu thất bại (${httpStatus})`, {
+	const error = new ApiError(typeof data.message === "string" ? data.message : `Yêu cầu thất bại (${status})`, {
 		...data,
 		code,
-		status: httpStatus
+		status
 	});
-	if (auth && unauthorized) {
+	if (snapshot.auth && unauthorized) {
+		assertSession(snapshot);
 		clearToken();
-		if (!unauthorizedNotified) {
-			unauthorizedNotified = true;
-			onUnauthorized(error);
-		}
+		onUnauthorized(error);
 	}
 	return error;
 }
-function networkError(error) {
-	if (error instanceof ApiError) return error;
-	if (error?.name === "AbortError") return new ApiError("Máy chủ phản hồi quá lâu — hãy thử lại", { code: "TIMEOUT" });
-	return new ApiError("Không kết nối được máy chủ — hãy kiểm tra kết nối mạng", { code: "NETWORK" });
-}
-async function readJson(response, auth) {
+async function readJson(response, snapshot) {
 	if (response.status === 204) return { success: true };
 	let data;
 	try {
 		data = await response.json();
-	} catch {
+	} catch (error) {
+		if (error?.name === "AbortError") throw error;
 		throw makeApiError({
 			code: "INVALID_RESPONSE",
 			message: "Máy chủ phản hồi không hợp lệ"
-		}, response.status, auth);
+		}, response.status, snapshot);
 	}
+	assertSession(snapshot);
 	if (!data || typeof data !== "object" || Array.isArray(data)) throw makeApiError({
 		code: "INVALID_RESPONSE",
 		message: "Máy chủ phản hồi không hợp lệ"
-	}, response.status, auth);
-	if (!response.ok || data.success !== true) throw makeApiError(data, response.status, auth);
-	if (data.token) setToken(data.token);
+	}, response.status, snapshot);
+	if (!response.ok || data.success !== true) throw makeApiError(data, response.status, snapshot);
 	return data;
 }
-async function readStream(response, onProgress, auth) {
-	if (response.status === 204) return { success: true };
-	if (!response.ok) {
-		let data;
-		try {
-			data = await response.json();
-		} catch {
-			data = {
-				code: "HTTP_ERROR",
-				message: `Máy chủ xử lý yêu cầu thất bại (${response.status})`
-			};
-		}
-		throw makeApiError(data, response.status, auth);
-	}
-	if (!response.body) throw makeApiError({
-		code: "INVALID_RESPONSE",
-		message: "Máy chủ không hỗ trợ truyền dữ liệu streaming"
-	}, response.status, auth);
+async function readStream(response, snapshot, onProgress) {
+	if (!response.ok) return readJson(response, snapshot);
+	if (!response.body) throw new ApiError("Máy chủ không hỗ trợ truyền dữ liệu streaming", { code: "INVALID_RESPONSE" });
 	const reader = response.body.getReader();
 	const decoder = new TextDecoder();
 	let buffer = "";
 	let result = null;
-	function processLine(line) {
+	let completed = false;
+	const processLine = (line) => {
 		if (!line.trim()) return;
+		assertSession(snapshot);
 		let event;
 		try {
 			event = JSON.parse(line);
 		} catch {
-			throw makeApiError({
-				code: "INVALID_RESPONSE",
-				message: "Máy chủ trả về dữ liệu streaming không hợp lệ"
-			}, response.status, auth);
+			throw new ApiError("Máy chủ trả về dữ liệu streaming không hợp lệ", { code: "INVALID_RESPONSE" });
 		}
-		if (!event || typeof event !== "object") throw makeApiError({
-			code: "INVALID_RESPONSE",
-			message: "Máy chủ trả về dữ liệu streaming không hợp lệ"
-		}, response.status, auth);
-		switch (event.type) {
-			case "progress":
-				onProgress?.(event.progress, event.message, event);
-				break;
-			case "error": throw makeApiError(event, response.status, auth);
-			case "success": result = {
-				...event,
-				success: true
-			};
-		}
-	}
+		if (!event || typeof event !== "object" || Array.isArray(event)) throw new ApiError("Dữ liệu streaming không hợp lệ", { code: "INVALID_RESPONSE" });
+		if (event.type === "error") throw makeApiError(event, response.status, snapshot);
+		if (result) throw new ApiError("Máy chủ trả thêm dữ liệu sau kết quả cuối", { code: "INVALID_RESPONSE" });
+		if (event.type === "progress") onProgress?.(event.progress, event.message, event);
+		else if (event.type === "success") result = {
+			...event,
+			success: true
+		};
+		else throw new ApiError("Sự kiện streaming không hợp lệ", { code: "INVALID_RESPONSE" });
+	};
 	try {
 		while (true) {
 			const { done, value } = await reader.read();
+			assertSession(snapshot);
 			buffer += decoder.decode(value || /* @__PURE__ */ new Uint8Array(), { stream: !done });
 			const lines = buffer.split("\n");
 			buffer = lines.pop() || "";
 			for (const line of lines) processLine(line);
+			if (buffer.length > 1048576) throw new ApiError("Dữ liệu streaming vượt giới hạn", { code: "INVALID_RESPONSE" });
 			if (done) break;
 		}
 		if (buffer.trim()) processLine(buffer);
-		if (!result) throw makeApiError({
-			code: "INVALID_RESPONSE",
-			message: "Máy chủ kết thúc xử lý mà không trả kết quả"
-		}, response.status, auth);
-		if (result.token) setToken(result.token);
+		if (!result) throw new ApiError("Máy chủ kết thúc xử lý mà không trả kết quả", { code: "INVALID_RESPONSE" });
+		completed = true;
 		return result;
 	} finally {
+		if (!completed) reader.cancel().catch(() => {});
 		reader.releaseLock();
 	}
 }
-async function executeRequest(method, path, body, parser, { auth = true, track = true, coin = false, contentEncoding, timeout = REQUEST_TIMEOUT } = {}) {
+async function executeRequest(method, path, body, parser, options = {}) {
+	const { auth = true, track = true, coin = false, contentEncoding, timeout = REQUEST_TIMEOUT, signal } = options;
+	const snapshot = {
+		auth,
+		token: getToken(),
+		generation
+	};
+	const isForm = body instanceof FormData;
+	const isBinary = body instanceof Uint8Array;
+	const payload = body === void 0 || isForm || isBinary ? body : JSON.stringify(body);
 	return enqueueRequest(async () => {
+		assertSession(snapshot);
+		if (signal?.aborted) throw new ApiError("Đã hủy yêu cầu", { code: "ABORTED" });
+		if (auth && !snapshot.token) throw new ApiError("Bạn chưa đăng nhập", { code: UNAUTHORIZED });
 		const controller = new AbortController();
-		const timer = setTimeout(() => controller.abort(), timeout);
-		const isForm = body instanceof FormData;
-		const isBinary = body instanceof Uint8Array;
+		controllers.add(controller);
+		const abort = () => controller.abort();
+		signal?.addEventListener("abort", abort, { once: true });
+		if (signal?.aborted) abort();
+		const timer = setTimeout(abort, timeout);
 		try {
-			const token = getToken();
-			return await parser(await fetch(API_BASE_URL + path, {
+			const response = await fetch(API_BASE_URL + path, {
 				method,
 				cache: "no-store",
 				headers: {
 					...!isForm && body !== void 0 && { "Content-Type": "application/json" },
 					...contentEncoding && { "Content-Encoding": contentEncoding },
-					...token && { token }
+					...auth && snapshot.token && { token: snapshot.token }
 				},
-				body: body === void 0 ? void 0 : isForm || isBinary ? body : JSON.stringify(body),
+				body: payload,
 				signal: controller.signal
-			}), auth);
+			});
+			assertSession(snapshot);
+			const result = await parser(response, snapshot);
+			assertSession(snapshot);
+			return result;
 		} catch (error) {
-			throw networkError(error);
+			if (error instanceof ApiError && error.code === UNAUTHORIZED) throw error;
+			assertSession(snapshot);
+			if (signal?.aborted) throw new ApiError("Đã hủy yêu cầu", { code: "ABORTED" });
+			if (error instanceof ApiError) throw error;
+			if (controller.signal.aborted || error?.name === "AbortError" || error?.name === "TimeoutError") throw new ApiError("Máy chủ phản hồi quá lâu — hãy kiểm tra kết quả trước khi thử lại", { code: "TIMEOUT" });
+			throw new ApiError("Không kết nối được máy chủ — hãy kiểm tra kết nối mạng", { code: "NETWORK" });
 		} finally {
 			clearTimeout(timer);
+			controllers.delete(controller);
+			signal?.removeEventListener("abort", abort);
 		}
 	}, {
 		track,
@@ -14873,7 +14891,7 @@ function call(method, path, body, options = {}) {
 	return executeRequest(method, path, body, readJson, options);
 }
 function callStream(method, path, body, onProgress, options = {}) {
-	return executeRequest(method, path, body, (response, auth) => readStream(response, onProgress, auth), options);
+	return executeRequest(method, path, body, (response, snapshot) => readStream(response, snapshot, onProgress), options);
 }
 var enc = encodeURIComponent;
 // src/shared/hooks/useRequestPending.js
@@ -14888,15 +14906,15 @@ var VARIANTS = {
 	quiet: "border border-transparent text-mute hover:bg-raise hover:text-fg"
 };
 var SIZES = {
-	sm: "min-h-8 px-3 text-xs",
+	sm: "min-h-9 px-3 text-xs",
 	md: "min-h-11 px-4 text-sm"
 };
-function Button({ variant = "solid", size = "md", className = "", loading = false, requestAction, children, onClick, type = "button", disabled = false, ...props }) {
+function Button({ variant = "solid", size = "md", className = "", loading = false, requestAction, children, onClick, type = "button", disabled = false, block = false, ...props }) {
 	const requestPending = useRequestPending();
 	const sendsRequest = requestAction ?? type === "submit";
 	const inactive = Boolean(disabled || loading || sendsRequest && requestPending);
 	const handleClick = (event) => {
-		if (sendsRequest && getPendingRequestCount() > 0) {
+		if (inactive || sendsRequest && getPendingRequestCount() > 0) {
 			event.preventDefault();
 			event.stopPropagation();
 			return;
@@ -14910,14 +14928,20 @@ function Button({ variant = "solid", size = "md", className = "", loading = fals
 		disabled: inactive,
 		"aria-busy": loading || void 0,
 		"data-request-action": sendsRequest ? "" : void 0,
-		className: `inline-flex min-w-0 cursor-pointer items-center justify-center gap-2 rounded-lg font-bold leading-tight transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime disabled:cursor-not-allowed disabled:opacity-50 ${SIZES[size] || SIZES.md} ${VARIANTS[variant] || VARIANTS.solid} ${className}`,
-		children: [loading ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(IconLoader2, {
-			size: 16,
-			className: "shrink-0 animate-spin",
-			"aria-hidden": true
-		}) : children, loading && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-			className: "sr-only",
-			children: "Đang xử lý"
+		className: `relative inline-flex min-w-0 max-w-full cursor-pointer items-center justify-center rounded-lg font-bold leading-tight transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime disabled:cursor-not-allowed disabled:opacity-50 ${block ? "w-full" : ""} ${SIZES[size] || SIZES.md} ${VARIANTS[variant] || VARIANTS.solid} ${className}`,
+		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+			className: `inline-flex min-w-0 max-w-full items-center justify-center gap-2 [&>svg]:shrink-0 ${loading ? "opacity-0" : ""}`,
+			children
+		}), loading && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+			className: "pointer-events-none absolute inset-0 grid place-items-center",
+			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(IconLoader2, {
+				size: 17,
+				className: "animate-spin",
+				"aria-hidden": "true"
+			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+				className: "sr-only",
+				children: "Đang xử lý"
+			})]
 		})]
 	});
 }
@@ -14927,110 +14951,127 @@ function Field({ label, right, error, hint, className = "", type = "text", ...pr
 	const id = props.id || `input-${generatedId}`;
 	const [visible, setVisible] = (0, import_react.useState)(false);
 	const password = type === "password";
-	const description = [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(" ") || void 0;
+	const description = [
+		props["aria-describedby"],
+		hint && `${id}-hint`,
+		error && `${id}-error`
+	].filter(Boolean).join(" ") || void 0;
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 		className: `min-w-0 ${className}`,
 		children: [
-			label && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "mb-1.5 flex items-center justify-between gap-2",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+			(label || hint) && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "mb-1.5 flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1",
+				children: [label && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
 					htmlFor: id,
 					className: "text-xs font-semibold text-fg",
 					children: label
 				}), hint && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 					id: `${id}-hint`,
-					className: "text-[11px] text-mute",
+					className: "min-w-0 wrap-break-word text-[11px] text-mute",
 					children: hint
 				})]
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: `ui-control flex min-w-0 items-center overflow-hidden ${error ? "border-bad! focus-within:shadow-none" : ""}`,
+				className: `ui-control flex min-w-0 items-center ${error ? "border-bad! focus-within:shadow-none" : ""}`,
+				"data-field-disabled": props.disabled || void 0,
 				children: [
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
 						...props,
 						id,
 						name: props.name || id,
 						type: password && visible ? "text" : type,
-						autoComplete: props.autoComplete,
-						"aria-invalid": Boolean(error),
+						"aria-invalid": Boolean(error) || props["aria-invalid"] || void 0,
 						"aria-describedby": description,
-						className: "min-h-10 min-w-0 flex-1 bg-transparent px-3 py-2.5 text-sm leading-snug outline-none placeholder:text-mute/60"
+						className: "min-h-11 w-0 min-w-0 flex-1 rounded-lg bg-transparent px-3 py-2.5 text-sm leading-snug outline-none placeholder:text-mute/60"
 					}),
 					password && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 						type: "button",
+						disabled: props.disabled,
 						onClick: () => setVisible((previous) => !previous),
 						"aria-label": visible ? "Ẩn mật khẩu" : "Hiện mật khẩu",
 						"aria-pressed": visible,
-						className: "grid size-10 shrink-0 cursor-pointer place-items-center text-mute hover:bg-raise hover:text-fg",
+						className: "grid size-11 shrink-0 cursor-pointer place-items-center rounded-r-lg text-mute hover:bg-raise hover:text-fg disabled:opacity-50",
 						children: visible ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(IconEyeOff, { size: 17 }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(IconEye, { size: 17 })
 					}),
-					right
+					right && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "flex max-w-[55%] min-w-0 shrink-0 items-center",
+						children: right
+					})
 				]
 			}),
 			error && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 				role: "alert",
 				id: `${id}-error`,
-				className: "mt-1.5 text-xs text-bad",
+				className: "mt-1.5 wrap-break-word text-xs text-bad",
 				children: error
 			})
 		]
 	});
 }
 // src/shared/components/ui/Toast.jsx
+var import_react_dom = /* @__PURE__ */ __toESM(require_react_dom(), 1);
 var TYPES = {
 	ok: {
 		Icon: IconCircleCheck,
 		icon: "text-ok",
-		bar: "bg-ok"
+		bar: "bg-ok",
+		duration: 4500
 	},
 	err: {
 		Icon: IconAlertTriangle,
 		icon: "text-bad",
-		bar: "bg-bad"
+		bar: "bg-bad",
+		duration: 6e3
 	},
 	info: {
 		Icon: IconInfoCircle,
 		icon: "text-lime",
-		bar: "bg-lime"
+		bar: "bg-lime",
+		duration: 6500
 	}
 };
-var DURATIONS = {
-	ok: 4500,
-	err: 6e3,
-	info: 6500
-};
 var counter = 0;
-var dispatch = null;
+var items = [];
+var subscribers = /* @__PURE__ */ new Set();
+var subscribe = (listener) => {
+	subscribers.add(listener);
+	return () => subscribers.delete(listener);
+};
+var getSnapshot = () => items;
+function publish(next) {
+	items = next;
+	for (const listener of subscribers) listener();
+}
 function toast(message, kind = "ok") {
 	if (!message) return;
-	dispatch?.({
+	const type = Object.hasOwn(TYPES, kind) ? kind : "info";
+	const text = String(message);
+	const now = Date.now();
+	const current = items.filter((item) => item.expires > now);
+	if (current.some((item) => item.message === text && item.kind === type)) return;
+	publish([...current.slice(-3), {
 		id: ++counter,
-		message: String(message),
-		kind: TYPES[kind] ? kind : "info",
-		createdAt: Date.now()
-	});
+		message: text,
+		kind: type,
+		expires: now + TYPES[type].duration
+	}]);
 }
 function toastError(error) {
-	if (error?.code !== "UNAUTHORIZED") toast(error?.message || "Đã xảy ra lỗi", "err");
+	if (!["UNAUTHORIZED", "STALE_SESSION"].includes(error?.code)) toast(error?.message || "Đã xảy ra lỗi", "err");
 }
 function Toaster() {
-	const [items, setItems] = (0, import_react.useState)([]);
+	const visible = (0, import_react.useSyncExternalStore)(subscribe, getSnapshot, getSnapshot);
 	(0, import_react.useEffect)(() => {
-		const publisher = (item) => setItems((existing) => [...existing.slice(-3), item]);
-		dispatch = publisher;
-		return () => {
-			if (dispatch === publisher) dispatch = null;
-		};
-	}, []);
-	(0, import_react.useEffect)(() => {
-		const timers = items.map((item) => setTimeout(() => setItems((existing) => existing.filter((entry) => entry.id !== item.id)), Math.max(0, DURATIONS[item.kind] - (Date.now() - item.createdAt))));
-		return () => timers.forEach(clearTimeout);
-	}, [items.map((item) => item.id).join(",")]);
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+		if (!visible.length) return;
+		const next = Math.min(...visible.map((item) => item.expires));
+		const timer = setTimeout(() => publish(items.filter((item) => item.expires > Date.now())), Math.max(1, next - Date.now()));
+		return () => clearTimeout(timer);
+	}, [visible]);
+	return (0, import_react_dom.createPortal)(/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+		className: "pointer-events-none fixed inset-x-0 top-0 z-[100] flex flex-col items-center gap-2 p-3 pt-[max(.75rem,env(safe-area-inset-top))] sm:items-end sm:p-5",
 		"aria-live": "polite",
 		"aria-atomic": "false",
-		className: "pointer-events-none fixed inset-x-0 top-0 z-70 flex flex-col items-center gap-2 p-3 pt-[max(.75rem,env(safe-area-inset-top))] sm:items-end sm:p-5",
-		children: items.map((item) => {
+		children: visible.map((item) => {
 			const type = TYPES[item.kind];
 			const Icon = type.Icon;
 			return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -15048,165 +15089,228 @@ function Toaster() {
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 						type: "button",
 						"aria-label": "Đóng thông báo",
-						onClick: () => setItems((entries) => entries.filter((entry) => entry.id !== item.id)),
-						className: "grid size-7 shrink-0 cursor-pointer place-items-center rounded-lg text-mute hover:bg-raise hover:text-fg",
+						onClick: () => publish(items.filter((entry) => entry.id !== item.id)),
+						className: "grid size-8 shrink-0 cursor-pointer place-items-center rounded-lg text-mute hover:bg-raise hover:text-fg",
 						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(IconX, { size: 15 })
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-						"aria-hidden": true,
+						"aria-hidden": "true",
 						className: `absolute inset-x-0 bottom-0 h-0.5 origin-left animate-toast-bar ${type.bar}`,
-						style: { animationDuration: `${DURATIONS[item.kind]}ms` }
+						style: { animationDuration: `${Math.max(1, item.expires - Date.now())}ms` }
 					})
 				]
 			}, item.id);
 		})
-	});
+	}), document.body);
 }
 // src/shared/components/ui/OtpButton.jsx
 var COOLDOWN_MS = 6e4;
-function OtpButton({ send, target, onSent, check }) {
-	const [cooldown, setCooldown] = (0, import_react.useState)({
-		target: "",
-		until: 0
-	});
-	const [now, setNow] = (0, import_react.useState)(Date.now());
+var cooldowns = /* @__PURE__ */ new Map();
+function OtpButton({ send, target, onSent, check, requestKey = target }) {
+	const [now, setNow] = (0, import_react.useState)(Date.now);
 	const [busy, setBusy] = (0, import_react.useState)(false);
 	const busyRef = (0, import_react.useRef)(false);
-	const currentTarget = (0, import_react.useRef)(target);
-	currentTarget.current = target;
+	const mounted = (0, import_react.useRef)(true);
+	const latest = (0, import_react.useRef)({
+		target,
+		requestKey,
+		onSent
+	});
+	latest.current = {
+		target,
+		requestKey,
+		onSent
+	};
 	const requestPending = useRequestPending();
-	const left = cooldown.target === target ? Math.max(0, Math.ceil((cooldown.until - now) / 1e3)) : 0;
+	const key = String(target || "").trim();
+	const left = Math.max(0, Math.ceil(((cooldowns.get(key) || 0) - now) / 1e3));
 	(0, import_react.useEffect)(() => {
-		if (left <= 0) return;
+		mounted.current = true;
+		return () => {
+			mounted.current = false;
+		};
+	}, []);
+	(0, import_react.useEffect)(() => {
+		setNow(Date.now());
+	}, [key]);
+	(0, import_react.useEffect)(() => {
+		if (!left) return;
 		const timer = setTimeout(() => setNow(Date.now()), 1e3);
 		return () => clearTimeout(timer);
 	}, [left, now]);
 	const sendCode = async () => {
-		if (busyRef.current || getPendingRequestCount() > 0 || left > 0) return;
+		if (!key || busyRef.current || getPendingRequestCount() > 0 || (cooldowns.get(key) || 0) > Date.now()) return;
 		if (check && !check()) return;
-		const requestedTarget = target.trim();
-		if (!requestedTarget) return;
 		busyRef.current = true;
 		setBusy(true);
 		try {
 			const response = await send();
-			if (currentTarget.current !== target) return;
-			const serverTime = response.resendAt ? new Date(response.resendAt).getTime() : NaN;
-			setCooldown({
-				target: requestedTarget,
-				until: Number.isFinite(serverTime) && serverTime > Date.now() ? serverTime : Date.now() + COOLDOWN_MS
-			});
+			const serverTime = new Date(response.resendAt).getTime();
+			cooldowns.set(key, Number.isFinite(serverTime) && serverTime > Date.now() ? serverTime : Date.now() + COOLDOWN_MS);
+			if (!mounted.current) return;
 			setNow(Date.now());
-			toast(response.message || "Đã gửi mã xác thực", "info");
-			onSent?.();
+			if (latest.current.requestKey === requestKey && latest.current.target === target) {
+				toast(response.message || "Đã gửi mã xác thực", "info");
+				latest.current.onSent?.();
+			} else toast("Mã đã gửi cho thông tin trước khi chỉnh sửa. Hãy kiểm tra lại thông tin.", "info");
 		} catch (error) {
-			if (error.retryAt) {
-				const retryTime = new Date(error.retryAt).getTime();
-				if (Number.isFinite(retryTime)) setCooldown({
-					target: requestedTarget,
-					until: retryTime
-				});
+			const retryTime = new Date(error.retryAt).getTime();
+			if (Number.isFinite(retryTime) && retryTime > Date.now()) cooldowns.set(key, retryTime);
+			if (mounted.current) {
 				setNow(Date.now());
+				toastError(error);
 			}
-			toast(error.message || "Không gửi được mã xác thực", "err");
 		} finally {
 			busyRef.current = false;
-			setBusy(false);
+			if (mounted.current) setBusy(false);
+			for (const [id, until] of cooldowns) if (until <= Date.now()) cooldowns.delete(id);
 		}
 	};
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 		type: "button",
 		onClick: sendCode,
-		disabled: requestPending || busy || left > 0,
+		disabled: !key || requestPending || busy || left > 0,
 		"data-request-action": "",
 		"aria-label": left > 0 ? `Gửi lại mã sau ${left} giây` : "Gửi mã xác thực",
 		"aria-busy": busy || void 0,
 		title: left > 0 ? `Có thể gửi lại sau ${left} giây` : "Gửi mã xác thực",
-		className: "m-1 inline-flex h-8 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-md bg-lime px-2.5 text-[11px] leading-none font-bold whitespace-nowrap text-bg transition-colors hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime disabled:cursor-not-allowed disabled:bg-raise disabled:text-mute sm:px-3",
+		className: "m-1 inline-flex h-9 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-md bg-lime px-2.5 text-[11px] leading-none font-bold whitespace-nowrap text-bg hover:brightness-110 disabled:cursor-not-allowed disabled:bg-raise disabled:text-mute sm:px-3",
 		children: [busy ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(IconLoader2, {
 			size: 14,
 			className: "animate-spin",
-			"aria-hidden": true
+			"aria-hidden": "true"
 		}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(IconSend, {
 			size: 14,
 			className: "shrink-0",
-			"aria-hidden": true
+			"aria-hidden": "true"
+		}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: busy ? "Đang gửi…" : left ? `${left}s` : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+			className: "sm:hidden",
+			children: "Gửi mã"
 		}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-			"aria-live": left ? "off" : void 0,
-			children: busy ? "Đang gửi…" : left ? `${left}s` : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-				className: "sm:hidden",
-				children: "Gửi mã"
-			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-				className: "hidden sm:inline",
-				children: "Gửi mã xác thực"
-			})] })
-		})]
+			className: "hidden sm:inline",
+			children: "Gửi mã xác thực"
+		})] }) })]
 	});
 }
 // src/shared/components/ui/Dialog.jsx
-var import_react_dom = /* @__PURE__ */ __toESM(require_react_dom(), 1);
-var FOCUSABLE = "a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex=\"-1\"])";
-var dialogStack = [];
-var overflowBeforeDialogs = null;
-function Dialog({ open, title, onClose, children, size = "md" }) {
+var FOCUSABLE = "a[href],button:not([disabled]),input:not([disabled]):not([type=\"hidden\"]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex=\"-1\"])";
+var stack = [];
+var originalOverflow = "";
+var originalInert = false;
+var root = null;
+function syncLayers() {
+	stack.forEach((entry, index) => {
+		entry.setLevel(index);
+		if (entry.layer) entry.layer.inert = index !== stack.length - 1;
+	});
+}
+function focusables(panel) {
+	return [...panel?.querySelectorAll(FOCUSABLE) || []].filter((element) => element.getClientRects().length > 0 && !element.closest("[inert]") && element.tabIndex >= 0);
+}
+function Dialog({ open, title, onClose, children, size = "md", closeDisabled = false, fullHeight = false, bodyClassName = "", footer = null }) {
 	const titleId = (0, import_react.useId)();
-	const dialogId = (0, import_react.useRef)(Symbol("dialog"));
+	const layer = (0, import_react.useRef)(null);
 	const panel = (0, import_react.useRef)(null);
-	const lastOnClose = (0, import_react.useRef)(onClose);
-	lastOnClose.current = onClose;
+	const down = (0, import_react.useRef)(false);
+	const [level, setLevel] = (0, import_react.useState)(0);
+	const latest = (0, import_react.useRef)({
+		onClose,
+		closeDisabled
+	});
+	latest.current = {
+		onClose,
+		closeDisabled
+	};
 	const sizes = {
 		md: "sm:max-w-lg",
 		lg: "sm:max-w-2xl",
 		full: "sm:max-w-5xl"
 	};
-	(0, import_react.useEffect)(() => {
-		if (!open) return void 0;
-		const id = dialogId.current;
-		const previouslyFocused = document.activeElement;
-		const body = document.body;
-		if (dialogStack.length === 0) overflowBeforeDialogs = body.style.overflow;
-		dialogStack.push(id);
-		body.style.overflow = "hidden";
-		panel.current?.focus({ preventScroll: true });
+	const close = () => {
+		if (!latest.current.closeDisabled) latest.current.onClose?.();
+	};
+	(0, import_react.useLayoutEffect)(() => {
+		if (!open) return;
+		const previous = document.activeElement;
+		const entry = {
+			layer: layer.current,
+			panel: panel.current,
+			setLevel
+		};
+		if (!stack.length) {
+			originalOverflow = document.body.style.overflow;
+			root = document.getElementById("root");
+			originalInert = Boolean(root?.inert);
+			if (root) root.inert = true;
+			document.body.style.overflow = "hidden";
+		}
+		stack.push(entry);
+		syncLayers();
+		if (!panel.current?.contains(document.activeElement)) panel.current?.focus({ preventScroll: true });
 		const onKeyDown = (event) => {
-			if (dialogStack.at(-1) !== id) return;
+			if (event.defaultPrevented || stack.at(-1) !== entry) return;
+			if (document.querySelector("[data-floating-menu]")) return;
 			if (event.key === "Escape") {
+				if (event.target.closest?.(".monaco-editor, .monaco-editor-overlaymessage")) return;
 				event.preventDefault();
-				event.stopPropagation();
-				lastOnClose.current?.();
+				close();
 				return;
 			}
 			if (event.key !== "Tab") return;
-			const focusable = [...panel.current?.querySelectorAll(FOCUSABLE) || []].filter((element) => element.getClientRects().length > 0);
-			if (focusable.length === 0) return event.preventDefault();
-			const first = focusable[0];
-			const last = focusable[focusable.length - 1];
-			if (event.shiftKey && (document.activeElement === first || document.activeElement === panel.current)) {
+			const elements = focusables(panel.current);
+			if (!elements.length) {
+				event.preventDefault();
+				panel.current?.focus({ preventScroll: true });
+				return;
+			}
+			const first = elements[0];
+			const last = elements.at(-1);
+			const active = document.activeElement;
+			if (event.shiftKey && (active === first || !elements.includes(active))) {
 				event.preventDefault();
 				last.focus();
-			} else if (!event.shiftKey && document.activeElement === last) {
+			} else if (!event.shiftKey && (active === last || !elements.includes(active))) {
 				event.preventDefault();
 				first.focus();
 			}
 		};
-		document.addEventListener("keydown", onKeyDown, true);
+		document.addEventListener("keydown", onKeyDown);
 		return () => {
-			document.removeEventListener("keydown", onKeyDown, true);
-			const wasTopmost = dialogStack.at(-1) === id;
-			const position = dialogStack.lastIndexOf(id);
-			if (position >= 0) dialogStack.splice(position, 1);
-			if (dialogStack.length === 0) {
-				body.style.overflow = overflowBeforeDialogs ?? "";
-				overflowBeforeDialogs = null;
+			document.removeEventListener("keydown", onKeyDown);
+			const wasTop = stack.at(-1) === entry;
+			const index = stack.indexOf(entry);
+			if (index !== -1) stack.splice(index, 1);
+			syncLayers();
+			if (!stack.length) {
+				document.body.style.overflow = originalOverflow;
+				if (root) root.inert = originalInert;
+				root = null;
 			}
-			if (wasTopmost && previouslyFocused instanceof HTMLElement && previouslyFocused.isConnected) previouslyFocused.focus({ preventScroll: true });
+			if (!wasTop) return;
+			const top = stack.at(-1)?.panel;
+			if (previous instanceof HTMLElement && previous.isConnected && !previous.closest("[inert]") && (!top || top.contains(previous))) previous.focus({ preventScroll: true });
+			else top?.focus({ preventScroll: true });
 		};
 	}, [open]);
+	(0, import_react.useEffect)(() => {
+		down.current = false;
+	}, [open]);
 	if (!open) return null;
+	const height = fullHeight ? "h-dvh max-h-dvh sm:h-[min(94dvh,900px)]" : "max-h-[calc(100dvh-env(safe-area-inset-top)-.75rem)] sm:max-h-[min(90dvh,52rem)]";
+	const body = bodyClassName || "space-y-4 px-4 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-5 sm:py-5";
 	return (0, import_react_dom.createPortal)(/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-		className: "fixed inset-0 z-50 flex animate-fade items-end justify-center bg-black/75 backdrop-blur-sm sm:items-center sm:p-5",
+		ref: layer,
+		className: "fixed inset-0 flex animate-fade items-end justify-center bg-black/75 backdrop-blur-sm sm:items-center sm:p-5",
+		style: { zIndex: 50 + level },
 		onPointerDown: (event) => {
-			if (event.target === event.currentTarget && dialogStack.at(-1) === dialogId.current) lastOnClose.current?.();
+			down.current = event.target === event.currentTarget;
+		},
+		onPointerUp: (event) => {
+			if (down.current && event.target === event.currentTarget) close();
+			down.current = false;
+		},
+		onPointerCancel: () => {
+			down.current = false;
 		},
 		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
 			ref: panel,
@@ -15214,36 +15318,40 @@ function Dialog({ open, title, onClose, children, size = "md" }) {
 			role: "dialog",
 			"aria-modal": "true",
 			"aria-labelledby": titleId,
-			className: `ui-card relative flex max-h-[94dvh] w-full min-w-0 animate-pop flex-col rounded-b-none shadow-(--ui-shadow) outline-none sm:max-h-[min(90dvh,52rem)] sm:rounded-2xl ${sizes[size] || sizes.md}`,
+			className: `ui-card relative flex w-full min-w-0 animate-pop flex-col overflow-hidden rounded-b-none shadow-(--ui-shadow) outline-none sm:rounded-2xl ${height} ${sizes[size] || sizes.md}`,
 			children: [
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-					"aria-hidden": true,
+				!fullHeight && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					"aria-hidden": "true",
 					className: "mx-auto mt-2 h-1 w-10 shrink-0 rounded-full bg-line sm:hidden"
 				}),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", {
-					className: "flex shrink-0 items-start justify-between gap-4 border-b border-line/70 px-5 py-4",
+					className: "flex shrink-0 items-center justify-between gap-3 border-b border-line/70 px-4 py-3 sm:px-5 sm:py-4",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
 						id: titleId,
-						className: "min-w-0 flex-1 text-base font-extrabold leading-tight tracking-tight",
-						children: title
+						className: "min-w-0 flex-1 wrap-break-word text-base font-extrabold leading-tight",
+						children: title || "Thông tin"
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 						type: "button",
+						disabled: closeDisabled,
 						"aria-label": "Đóng cửa sổ",
-						onClick: () => lastOnClose.current?.(),
-						className: "-my-1 -mr-1 grid size-9 shrink-0 cursor-pointer place-items-center rounded-lg text-mute hover:bg-raise hover:text-fg focus-visible:outline-2 focus-visible:outline-lime",
+						onClick: close,
+						className: "grid size-10 shrink-0 cursor-pointer place-items-center rounded-lg text-mute hover:bg-raise hover:text-fg focus-visible:outline-2 focus-visible:outline-lime disabled:opacity-50",
 						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(IconX, { size: 19 })
 					})]
 				}),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					className: "min-h-0 space-y-4 overflow-y-auto overscroll-contain px-5 py-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]",
+					className: `min-h-0 min-w-0 ${fullHeight ? "flex-1" : ""} overflow-y-auto overscroll-contain ${body}`,
 					children
+				}),
+				footer && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("footer", {
+					className: "shrink-0 border-t border-line bg-panel px-4 py-3 pb-[max(.75rem,env(safe-area-inset-bottom))] sm:px-5",
+					children: footer
 				})
 			]
 		})
 	}), document.body);
 }
 // src/shared/components/ui/Menu.jsx
-var ROW_HEIGHT = 40;
 function Menu({ items = [], label = "Tùy chọn", disabled = false }) {
 	const button = (0, import_react.useRef)(null);
 	const menu = (0, import_react.useRef)(null);
@@ -15252,46 +15360,78 @@ function Menu({ items = [], label = "Tùy chọn", disabled = false }) {
 	const requestPending = useRequestPending();
 	const shown = items.filter((item) => !item.hidden);
 	const open = Boolean(position);
+	const close = (restoreFocus = false) => {
+		setPosition(null);
+		if (restoreFocus) button.current?.focus({ preventScroll: true });
+	};
 	(0, import_react.useEffect)(() => {
 		if (!open) return;
-		const close = () => setPosition(null);
+		const enabled = () => [...menu.current?.querySelectorAll("button:not([disabled])") || []];
+		(enabled()[0] || menu.current)?.focus({ preventScroll: true });
+		const outside = (event) => {
+			if (!menu.current?.contains(event.target) && !button.current?.contains(event.target)) close();
+		};
+		const scroll = (event) => {
+			if (!menu.current?.contains(event.target)) close();
+		};
+		const resize = () => close();
 		const keyboard = (event) => {
+			if (!menu.current?.contains(document.activeElement) && document.activeElement !== button.current) return;
 			if (event.key === "Escape") {
 				event.preventDefault();
-				close();
-				button.current?.focus();
-			} else if (event.key === "Tab") close();
-			else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-				const active = [...menu.current?.querySelectorAll("button:not([disabled])") || []];
-				if (!active.length) return;
-				event.preventDefault();
-				active[(active.indexOf(document.activeElement) + (event.key === "ArrowDown" ? 1 : active.length - 1)) % active.length].focus();
+				event.stopPropagation();
+				close(true);
+				return;
 			}
+			if (event.key === "Tab") {
+				event.preventDefault();
+				close(true);
+				return;
+			}
+			const actions = enabled();
+			if (!actions.length) return;
+			const index = actions.indexOf(document.activeElement);
+			let next;
+			if (event.key === "ArrowDown") next = (index + 1) % actions.length;
+			else if (event.key === "ArrowUp") next = index < 0 ? actions.length - 1 : (index - 1 + actions.length) % actions.length;
+			else if (event.key === "Home") next = 0;
+			else if (event.key === "End") next = actions.length - 1;
+			else return;
+			event.preventDefault();
+			actions[next]?.focus({ preventScroll: true });
 		};
-		window.addEventListener("scroll", close, true);
-		window.addEventListener("resize", close);
-		document.addEventListener("keydown", keyboard);
+		document.addEventListener("pointerdown", outside, true);
+		document.addEventListener("keydown", keyboard, true);
+		window.addEventListener("scroll", scroll, true);
+		window.addEventListener("resize", resize);
 		return () => {
-			window.removeEventListener("scroll", close, true);
-			window.removeEventListener("resize", close);
-			document.removeEventListener("keydown", keyboard);
+			document.removeEventListener("pointerdown", outside, true);
+			document.removeEventListener("keydown", keyboard, true);
+			window.removeEventListener("scroll", scroll, true);
+			window.removeEventListener("resize", resize);
 		};
 	}, [open]);
 	(0, import_react.useEffect)(() => {
-		if (disabled) setPosition(null);
-	}, [disabled]);
+		if (disabled || !shown.length) setPosition(null);
+	}, [disabled, shown.length]);
 	const toggle = () => {
-		if (disabled || !shown.length) return;
-		if (open) return setPosition(null);
-		const rectangle = button.current.getBoundingClientRect();
-		const width = 216;
-		const maxHeight = Math.min(window.innerHeight - 24, shown.length * ROW_HEIGHT + 12);
-		const top = rectangle.bottom + maxHeight + 8 < window.innerHeight ? rectangle.bottom + 6 : Math.max(12, rectangle.top - maxHeight - 6);
+		if (disabled || !shown.length || !button.current) return;
+		if (open) return close(true);
+		const rect = button.current.getBoundingClientRect();
+		const width = Math.min(240, Math.max(0, window.innerWidth - 24));
+		const desired = shown.length * 44 + 12;
+		const below = Math.max(0, window.innerHeight - rect.bottom - 18);
+		const above = Math.max(0, rect.top - 18);
+		const placeBelow = below >= desired || below >= above;
+		const maxHeight = Math.min(desired, placeBelow ? below : above);
+		const top = placeBelow ? rect.bottom + 6 : rect.top - maxHeight - 6;
+		const left = Math.max(12, Math.min(rect.right - width, window.innerWidth - width - 12));
 		setPosition({
-			top,
-			left: Math.max(12, Math.min(rectangle.right - width, window.innerWidth - width - 12))
+			top: Math.max(12, top),
+			left,
+			width,
+			maxHeight
 		});
-		requestAnimationFrame(() => menu.current?.querySelector("button:not([disabled])")?.focus({ preventScroll: true }));
 	};
 	if (!shown.length) return null;
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
@@ -15303,44 +15443,36 @@ function Menu({ items = [], label = "Tùy chọn", disabled = false }) {
 		"aria-haspopup": "menu",
 		"aria-expanded": open,
 		"aria-controls": open ? menuId : void 0,
-		className: `grid size-9 shrink-0 cursor-pointer place-items-center rounded-lg text-mute transition-colors hover:bg-raise hover:text-fg focus-visible:outline-2 focus-visible:outline-lime disabled:cursor-not-allowed disabled:opacity-50 ${open ? "bg-raise text-fg" : ""}`,
+		className: `grid size-10 shrink-0 cursor-pointer place-items-center rounded-lg text-mute hover:bg-raise hover:text-fg focus-visible:outline-2 focus-visible:outline-lime disabled:opacity-50 ${open ? "bg-raise text-fg" : ""}`,
 		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(IconDotsVertical, { size: 19 })
 	}), open && (0, import_react_dom.createPortal)(/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-		className: "fixed inset-0 z-50",
-		onPointerDown: (event) => {
-			if (event.target === event.currentTarget) setPosition(null);
-		},
-		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-			id: menuId,
-			ref: menu,
-			role: "menu",
-			"aria-label": label,
-			style: position,
-			className: "fixed z-10 max-h-[calc(100dvh-24px)] w-54 overflow-auto rounded-xl border border-line bg-panel p-1.5 shadow-(--ui-shadow) animate-pop",
-			children: shown.map(({ id, label: itemLabel, Icon, onClick, danger, disabled: itemDisabled, requestAction = false }, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-				type: "button",
-				role: "menuitem",
-				disabled: itemDisabled || requestAction && requestPending,
-				"data-request-action": requestAction ? "" : void 0,
-				className: `flex min-h-10 w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 text-left text-xs font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-45 ${danger ? "text-bad hover:bg-bad/10" : "text-fg hover:bg-raise"}`,
-				onClick: (event) => {
-					if (requestAction && getPendingRequestCount() > 0) {
-						event.preventDefault();
-						return;
-					}
-					setPosition(null);
-					onClick?.();
-				},
-				children: [
-					Icon && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, {
-						size: 16,
-						className: "shrink-0"
-					}),
-					" ",
-					itemLabel
-				]
-			}, id ?? index))
-		})
+		id: menuId,
+		ref: menu,
+		tabIndex: -1,
+		role: "menu",
+		"aria-label": label,
+		"data-floating-menu": "",
+		style: position,
+		className: "fixed z-[90] overflow-auto overscroll-contain rounded-xl border border-line bg-panel p-1.5 shadow-(--ui-shadow) animate-pop",
+		children: shown.map(({ id, label: itemLabel, Icon, onClick, danger, disabled: itemDisabled, requestAction = false }, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+			type: "button",
+			role: "menuitem",
+			disabled: itemDisabled || requestAction && requestPending,
+			"data-request-action": requestAction ? "" : void 0,
+			className: `flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 text-left text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-45 ${danger ? "text-bad hover:bg-bad/10" : "text-fg hover:bg-raise"}`,
+			onClick: () => {
+				if (requestAction && getPendingRequestCount() > 0) return;
+				close(true);
+				onClick?.();
+			},
+			children: [Icon && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, {
+				size: 16,
+				className: "shrink-0"
+			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+				className: "min-w-0 wrap-break-word",
+				children: itemLabel
+			})]
+		}, id ?? index))
 	}), document.body)] });
 }
 // src/shared/components/ui/Select.jsx
@@ -15348,7 +15480,7 @@ function Select({ id, value, onChange, Icon, label, className = "", children, di
 	const generatedId = (0, import_react.useId)();
 	const selectId = id || `select-${generatedId}`;
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: `relative h-10 min-w-0 ${className}`,
+		className: `relative h-11 min-w-0 ${className}`,
 		children: [
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
 				htmlFor: selectId,
@@ -15364,7 +15496,7 @@ function Select({ id, value, onChange, Icon, label, className = "", children, di
 				value,
 				onChange: (event) => onChange(event.target.value),
 				disabled,
-				className: `ui-control h-full w-full cursor-pointer appearance-none pr-9 text-xs font-semibold outline-none disabled:cursor-not-allowed disabled:opacity-50 [&>option]:bg-panel ${Icon ? "pl-9" : "pl-3"}`,
+				className: `ui-control h-full w-full cursor-pointer appearance-none truncate pr-9 text-xs font-semibold outline-none disabled:cursor-not-allowed disabled:opacity-50 [&>option]:bg-panel ${Icon ? "pl-9" : "pl-3"}`,
 				children
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(IconSelector, {
@@ -15390,36 +15522,56 @@ function SortSelect({ sorts, value, onChange, className }) {
 // src/shared/components/ui/Tabs.jsx
 function Tabs({ tabs, value, onChange, label = "Điều hướng danh mục", equal = false }) {
 	const containerRef = (0, import_react.useRef)(null);
+	const selectedIndex = Math.max(0, tabs.findIndex(([key]) => key === value));
 	(0, import_react.useEffect)(() => {
 		if (equal) return;
 		const container = containerRef.current;
-		const selected = [...container?.children || []].find((child) => child.getAttribute("aria-selected") === "true");
+		const selected = container?.children[selectedIndex];
 		if (!container || !selected) return;
 		const target = container.scrollLeft + selected.getBoundingClientRect().left - container.getBoundingClientRect().left - (container.clientWidth - selected.clientWidth) / 2;
 		container.scrollTo({
 			left: Math.max(0, target),
 			behavior: "auto"
 		});
-	}, [value, equal]);
+	}, [
+		value,
+		equal,
+		selectedIndex,
+		tabs.length
+	]);
+	const onKeyDown = (event) => {
+		const index = [...containerRef.current?.children || []].indexOf(document.activeElement);
+		if (index < 0 || !tabs.length) return;
+		let next;
+		if (event.key === "ArrowRight") next = (index + 1) % tabs.length;
+		else if (event.key === "ArrowLeft") next = (index - 1 + tabs.length) % tabs.length;
+		else if (event.key === "Home") next = 0;
+		else if (event.key === "End") next = tabs.length - 1;
+		else return;
+		event.preventDefault();
+		containerRef.current.children[next]?.focus({ preventScroll: true });
+		onChange(tabs[next][0]);
+	};
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 		ref: containerRef,
 		role: "tablist",
 		"aria-label": label,
+		onKeyDown,
 		className: `no-scrollbar w-full min-w-0 max-w-full gap-1 rounded-xl border border-line bg-panel p-1 ${equal ? "grid grid-cols-2" : "flex overflow-x-auto overscroll-x-contain"}`,
-		children: tabs.map(([key, title, Icon]) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+		children: tabs.map(([key, title, Icon], index) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 			role: "tab",
 			type: "button",
+			tabIndex: selectedIndex === index ? 0 : -1,
 			"aria-selected": value === key,
 			onClick: () => onChange(key),
-			className: `ui-nav-item min-h-10 whitespace-nowrap ${equal ? "min-w-0 w-full shrink justify-center" : "shrink-0"} ${value === key ? "bg-raise text-fg" : ""}`,
-			children: [
-				Icon && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, {
-					size: 16,
-					className: "shrink-0"
-				}),
-				" ",
-				title
-			]
+			className: `ui-nav-item min-h-11 whitespace-nowrap ${equal ? "min-w-0 w-full shrink justify-center" : "shrink-0"} ${value === key ? "bg-raise text-fg" : ""}`,
+			children: [Icon && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, {
+				size: 16,
+				className: "shrink-0"
+			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+				className: equal ? "min-w-0 truncate" : "",
+				children: title
+			})]
 		}, key))
 	});
 }
@@ -15440,19 +15592,19 @@ function Pager({ page, pages, size, total, onPage }) {
 				total.toLocaleString("vi-VN")
 			]
 		}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			className: "flex items-center gap-2",
+			className: "flex items-center gap-1.5",
 			children: [
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
 					variant: "ghost",
 					size: "sm",
-					className: "px-2!",
+					className: "size-9! px-0!",
 					disabled: page <= 1,
 					onClick: () => onPage(page - 1),
 					"aria-label": "Trang trước",
 					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(IconChevronLeft, { size: 16 })
 				}),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-					className: "min-w-16 text-center font-bold text-fg tabular-nums",
+					className: "min-w-14 text-center font-bold text-fg tabular-nums",
 					"aria-live": "polite",
 					children: [
 						page,
@@ -15463,7 +15615,7 @@ function Pager({ page, pages, size, total, onPage }) {
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
 					variant: "ghost",
 					size: "sm",
-					className: "px-2!",
+					className: "size-9! px-0!",
 					disabled: page >= pages,
 					onClick: () => onPage(page + 1),
 					"aria-label": "Trang sau",
@@ -16259,79 +16411,33 @@ function Line({ h = "h-5", w = "w-1/2", bar = "h-3", className = "" }) {
 	});
 }
 function RowSkeleton({ kind = "list", w = "w-2/5", lead = true, trail = null }) {
-	if (kind === "friend") return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
+	const friend = kind === "friend";
+	const transaction = kind === "transaction";
+	const user = kind === "user";
+	const giftcode = kind === "giftcode";
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
 		"aria-hidden": "true",
-		className: "flex min-w-0 items-center gap-3 p-3 sm:px-4",
+		className: `flex min-w-0 items-center gap-3 ${friend ? "p-3 sm:px-4" : "px-4 py-3 sm:px-5"}`,
 		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "size-12 shrink-0 rounded-xl" }),
+			!transaction && lead && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: `${friend ? "size-12 rounded-xl" : "size-9 rounded-lg"} shrink-0` }),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 				className: "min-w-0 flex-1 space-y-1.5",
 				children: [
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "h-3 w-2/5" }),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "h-2.5 w-3/5" }),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "h-2.5 w-20" })
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex min-w-0 flex-wrap items-center gap-1.5",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: `h-3.5 ${transaction ? "w-24" : w} max-w-full` }), (transaction || user) && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "h-5 w-20 max-w-full rounded-md" })]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: `h-2.5 ${giftcode ? "w-4/5" : "w-3/5"}` }),
+					friend && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "h-2.5 w-20" }),
+					user && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "h-3 w-16 sm:hidden" })
 				]
 			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "size-9 shrink-0 rounded-lg" })
-		]
-	});
-	if (kind === "transaction") return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
-		"aria-hidden": "true",
-		className: "flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3 sm:px-5",
-		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			className: "min-w-0 flex-1 space-y-1.5",
-			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "flex min-w-0 items-center gap-2",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "h-3.5 w-24" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "h-5 w-20 rounded-md" })]
-			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: `h-2.5 ${w}` })]
-		}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "size-9 shrink-0 rounded-lg" })]
-	});
-	if (kind === "user") return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
-		"aria-hidden": "true",
-		className: "flex min-w-0 items-center gap-3 px-4 py-3 sm:px-5",
-		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "size-9 shrink-0 rounded-lg" }),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "min-w-0 flex-1 space-y-1.5",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "flex min-w-0 items-center gap-2",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: `h-3.5 max-w-36 ${w}` }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "h-4 w-16 shrink-0 rounded-full" })]
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "h-2.5 w-3/5" })]
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			(user || giftcode) && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 				className: "hidden shrink-0 items-center gap-1.5 sm:flex",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "h-3.5 w-3.5 rounded-sm" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "h-3.5 w-16" })]
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "size-9 shrink-0 rounded-lg" })
-		]
-	});
-	if (kind === "giftcode") return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
-		"aria-hidden": "true",
-		className: "flex min-w-0 items-center gap-3 px-4 py-3 sm:px-5",
-		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "size-9 shrink-0 rounded-lg" }),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "min-w-0 flex-1 space-y-1.5",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: `h-3.5 ${w}` }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "h-2.5 w-4/5" })]
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "hidden shrink-0 items-center gap-1.5 sm:flex",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "h-3.5 w-3.5 rounded-sm" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "h-3.5 w-16" })]
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "size-9 shrink-0 rounded-lg" })
-		]
-	});
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
-		"aria-hidden": "true",
-		className: "flex min-w-0 items-center gap-3 px-4 py-3 sm:px-5",
-		children: [
-			lead && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "size-9 shrink-0 rounded-lg" }),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "min-w-0 flex-1 space-y-1.5",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: `h-3.5 ${w}` }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "h-2.5 w-3/5" })]
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "size-3.5 rounded-sm" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "h-3.5 w-16" })]
 			}),
 			trail,
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "size-9 shrink-0 rounded-lg" })
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "size-10 shrink-0 rounded-lg" })
 		]
 	});
 }
@@ -16340,11 +16446,11 @@ function PagerSkeleton() {
 		"aria-hidden": "true",
 		className: "flex flex-wrap items-center justify-between gap-2 text-xs",
 		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "h-3 w-24" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			className: "flex items-center gap-2",
+			className: "flex items-center gap-1.5",
 			children: [
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "h-8 w-8 rounded-lg" }),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "h-3 w-16" }),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "h-8 w-8 rounded-lg" })
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "size-9 rounded-lg" }),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "h-3 w-14" }),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "size-9 rounded-lg" })
 			]
 		})]
 	});
@@ -16657,29 +16763,41 @@ function JsonEditor({ load, save, deps = [], extraActions = null }) {
 }
 // src/shared/components/ui/SearchInput.jsx
 function SearchInput({ value, onChange, placeholder = "Tìm kiếm…", label = "Tìm kiếm", className = "", disabled = false }) {
+	const input = (0, import_react.useRef)(null);
+	const clear = () => {
+		onChange("");
+		input.current?.focus({ preventScroll: true });
+	};
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: `ui-control flex h-10 min-w-0 items-center gap-2.5 px-3 ${className}`,
+		className: `ui-control flex h-11 min-w-0 items-center gap-2 px-3 ${className}`,
 		children: [
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(IconSearch, {
 				size: 17,
 				className: "shrink-0 text-mute"
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+				ref: input,
 				type: "search",
 				"aria-label": label,
 				value,
 				onChange: (event) => onChange(event.target.value),
+				onKeyDown: (event) => {
+					if (event.key === "Escape" && value) {
+						event.stopPropagation();
+						clear();
+					}
+				},
 				placeholder,
 				disabled,
-				className: "min-w-0 flex-1 appearance-none bg-transparent text-sm outline-none placeholder:text-mute/70 [&::-webkit-search-cancel-button]:hidden"
+				className: "w-0 min-w-0 flex-1 appearance-none bg-transparent text-sm outline-none placeholder:text-mute/70 [&::-webkit-search-cancel-button]:hidden"
 			}),
 			value && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 				type: "button",
 				"aria-label": "Xóa nội dung tìm kiếm",
 				title: "Xóa tìm kiếm",
 				disabled,
-				onClick: () => onChange(""),
-				className: "grid size-7 shrink-0 cursor-pointer place-items-center rounded-md text-mute hover:bg-raise hover:text-fg",
+				onClick: clear,
+				className: "grid size-8 shrink-0 cursor-pointer place-items-center rounded-md text-mute hover:bg-raise hover:text-fg",
 				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(IconX, { size: 16 })
 			})
 		]
@@ -17130,7 +17248,9 @@ function addCategoryToCart(cart, category, products, tabs, accountLimit = 100, n
 }
 // src/shared/library/api/normalize.js
 function normUser(user) {
-	if (!user || typeof user !== "object") return null;
+	if (!user || typeof user !== "object" || !user._id) return null;
+	const coin = user.coin == null ? NaN : Number(user.coin);
+	const star = user.star == null ? NaN : Number(user.star);
 	return {
 		...user,
 		id: user._id,
@@ -17139,8 +17259,8 @@ function normUser(user) {
 		openid: user.openid,
 		avatar: user.avatar,
 		frame: user.frame,
-		coins: Number(user.coin),
-		star: Number(user.star),
+		coins: Number.isSafeInteger(coin) && coin >= 0 ? coin : null,
+		star: Number.isFinite(star) ? star : null,
 		role: user.role,
 		invite: user.invite,
 		friendInvite: user.friendInvite,
@@ -17160,27 +17280,31 @@ function fileToAvatar(file) {
 	return file;
 }
 // src/shared/library/api/auth.js
-var getMe = async () => {
-	const response = await call("GET", "/user", void 0, {
-		auth: false,
-		coin: true
-	});
-	if (!response.user && !response.username) throw new ApiError(response.message || "Không lấy được thông tin tài khoản");
+async function getMe(options = {}) {
+	const response = await call("GET", "/user", void 0, options);
+	const user = pickUser(response);
+	if (!user?.id) throw new ApiError("Không lấy được thông tin tài khoản");
 	return {
 		...response,
-		user: pickUser(response)
+		user
 	};
-};
-async function withUser(response) {
+}
+async function withUser(response, options = {}) {
+	const session = getSessionGeneration();
 	try {
-		const { user } = await getMe();
+		const { user } = await getMe(options);
 		return {
 			...response,
 			user
 		};
-	} catch {
-		const { user: _partialUser, ...result } = response;
-		return result;
+	} catch (error) {
+		if (session !== getSessionGeneration() || error.code === "STALE_SESSION" || error.code === "UNAUTHORIZED") throw error;
+		const { user: partial, ...result } = response;
+		return {
+			...result,
+			...partial ? { user: partial } : {},
+			refreshFailed: true
+		};
 	}
 }
 async function login(username, password) {
@@ -17188,17 +17312,22 @@ async function login(username, password) {
 		username,
 		password
 	}, { auth: false });
-	if (!response.token) throw new ApiError(response.message || "Máy chủ không trả về token đăng nhập");
+	if (!response.token) throw new ApiError("Máy chủ không trả về token đăng nhập");
 	setToken(response.token);
-	const { user } = await getMe();
-	if (!user) throw new ApiError("Không lấy được thông tin tài khoản");
-	return {
-		...response,
-		user
-	};
+	const session = getSessionGeneration();
+	try {
+		const { user } = await getMe({ coin: true });
+		return {
+			...response,
+			user
+		};
+	} catch (error) {
+		if (getSessionGeneration() === session) clearToken();
+		throw error;
+	}
 }
 var signupOtp = (data) => call("POST", "/signup/otp", data, { auth: false });
-var signup = async (data) => withUser(await call("POST", "/signup", data, { auth: false }));
+var signup = (data) => call("POST", "/signup", data, { auth: false });
 var passwordOtp = (data) => call("POST", "/password/otp", data, { auth: false });
 var resetPassword = (data) => call("POST", "/password", data, { auth: false });
 var logout = () => clearToken();
@@ -17211,11 +17340,22 @@ var changeOpenid = async (openid, otp) => withUser(await call("PATCH", "/user/op
 }));
 var redeemGiftCode = async (code) => withUser(await call("POST", "/user/giftcode", { code }, { coin: true }));
 var submitInvite = async (invite) => withUser(await call("POST", "/user/invite", { invite }, { coin: true }));
-var getFriendLink = () => call("GET", "/user/links/friend");
-var getBuffetLink = () => call("GET", "/user/links/buffet");
-var checkShopReady = () => call("GET", "/user/shop/ready");
+var getFriendLink = (options = {}) => call("GET", "/user/links/friend", void 0, options);
+var getBuffetLink = (options = {}) => call("GET", "/user/links/buffet", void 0, options);
+var checkShopReady = (options = {}) => call("GET", "/user/shop/ready", void 0, options);
 async function updateAvatar(image, onProgress) {
-	const blob = typeof image === "string" ? await (await fetch(image, { cache: "no-store" })).blob() : image;
+	const session = getSessionGeneration();
+	let blob = image;
+	if (typeof image === "string") {
+		const response = await fetch(image, {
+			cache: "no-store",
+			signal: AbortSignal.timeout(15e3)
+		});
+		if (!response.ok) throw new Error("Không đọc được ảnh đại diện");
+		blob = await response.blob();
+	}
+	if (session !== getSessionGeneration()) throw new ApiError("Phiên làm việc đã thay đổi", { code: "STALE_SESSION" });
+	if (!(blob instanceof Blob) || !blob.size) throw new Error("Ảnh đại diện không hợp lệ");
 	if (blob.size > 8388608) throw new Error("Ảnh đại diện không được vượt quá 8MB");
 	if (!["image/jpeg", "image/png"].includes(blob.type)) throw new Error("Ảnh đại diện chỉ được chấp nhận định dạng JPG, JPEG hoặc PNG");
 	const form = new FormData();
@@ -17223,44 +17363,67 @@ async function updateAvatar(image, onProgress) {
 	return withUser(await callStream("PATCH", "/user/avatar", form, onProgress, { timeout: 12e4 }));
 }
 var ADMIN_MAX_QTY = 1e5;
-var getShop = async () => {
-	const response = await call("GET", "/user/shop");
+var getShop = async (options = {}) => {
+	const response = await call("GET", "/user/shop", void 0, options);
 	return {
 		...response,
 		tabs: normalizeCatalog(response.shop)
 	};
 };
-var buy = async (items) => {
-	if (!Array.isArray(items) || !items.length || items.length > 5e3 || items.some((item) => !item || Object.keys(item).length !== 2 || typeof item.type !== "string" || !item.params || typeof item.params !== "object" || Array.isArray(item.params))) throw new Error("Đơn hàng không hợp lệ");
-	return call("POST", "/user/shop", { items }, { coin: true });
-};
-var createTransaction = (coin) => call("POST", "/user/transactions", { coin });
-var getTransaction = async (code) => {
-	const r = await call("GET", `/user/transactions/${enc(code)}`);
-	const tx = r.transaction || {};
-	const status = String(tx.status ?? r.status ?? "pending").toLowerCase();
+async function buy(items) {
+	if (!Array.isArray(items) || !items.length || items.length > 5e3) throw new Error("Đơn hàng không hợp lệ");
+	for (const item of items) if (!item || Object.keys(item).length !== 2 || typeof item.type !== "string" || !item.type.trim() || !item.params || typeof item.params !== "object" || Array.isArray(item.params)) throw new Error("Đơn hàng không hợp lệ");
+	const body = { items };
+	if (new TextEncoder().encode(JSON.stringify(body)).byteLength > 1048576) throw new Error("Đơn hàng vượt giới hạn 1 MiB");
+	return call("POST", "/user/shop", body, { coin: true });
+}
+function createTransaction(coin) {
+	if (!Number.isSafeInteger(coin) || coin < 20 || !Number.isSafeInteger(coin * 100)) throw new Error(`Số xu phải là số nguyên từ 20 trở lên`);
+	return call("POST", "/user/transactions", { coin });
+}
+async function getTransaction(code, options = {}) {
+	if (typeof code !== "string" || !code.trim()) throw new Error("Mã giao dịch không hợp lệ");
+	const response = await call("GET", `/user/transactions/${enc(code)}`, void 0, {
+		...options.track === false ? { timeout: 15e3 } : {},
+		...options
+	});
+	const transaction = response.transaction;
+	if (!transaction || transaction.code !== code || typeof transaction.status !== "string" || !transaction.status.trim()) throw new Error("Thông tin giao dịch không hợp lệ");
+	const status = transaction.status.toLowerCase();
 	return {
-		...r,
+		...response,
+		status,
 		transaction: {
-			...tx,
-			expiredAt: tx.expiredAt ?? r.expiredAt
-		},
-		status
+			...transaction,
+			status
+		}
 	};
-};
+}
 var cancelTransaction = (code) => call("DELETE", `/user/transactions/${enc(code)}`);
-var getTransactions = async () => {
-	const r = await call("GET", "/user/transactions");
-	const transactions = (r.transactions || []).map((t) => ({
-		...t,
-		status: String(t.status ?? "pending").toLowerCase(),
-		expiredAt: t.expiredAt || null
-	})).slice().sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
-	return {
-		...r,
-		transactions
-	};
-};
+async function getTransactions() {
+	try {
+		const response = await call("GET", "/user/transactions");
+		if (!Array.isArray(response.transactions)) throw new Error("Danh sách giao dịch không hợp lệ");
+		const transactions = response.transactions.map((transaction) => {
+			if (!transaction || typeof transaction.code !== "string") throw new Error("Dữ liệu giao dịch không hợp lệ");
+			return {
+				...transaction,
+				status: String(transaction.status || "unknown").toLowerCase(),
+				expiredAt: transaction.expiredAt || null
+			};
+		}).sort((a, b) => (Date.parse(b.createdAt) || 0) - (Date.parse(a.createdAt) || 0));
+		return {
+			...response,
+			transactions
+		};
+	} catch (error) {
+		if (error.code === "API_ERROR" && error.status === 200 && error.message === "Không có giao dịch nào") return {
+			success: true,
+			transactions: []
+		};
+		throw error;
+	}
+}
 // src/features/administration/dataUtils.js
 var MAX_DATA_FILE_BYTES = 20971520;
 var isObject = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
@@ -17289,54 +17452,56 @@ function parseDataFile(text) {
 }
 // src/shared/library/compression/gzip.js
 async function compressJsonGZip(value) {
-	const encoded = new TextEncoder().encode(JSON.stringify(value));
-	const stream = new CompressionStream("gzip");
-	const output = new Blob([encoded]).stream().pipeThrough(stream);
-	return new Uint8Array(await new Response(output).arrayBuffer());
+	if (typeof CompressionStream !== "function") throw new Error("Trình duyệt chưa hỗ trợ nén GZIP. Hãy cập nhật trình duyệt.");
+	const json = JSON.stringify(value);
+	if (typeof json !== "string") throw new Error("Dữ liệu JSON không hợp lệ");
+	const encoded = new TextEncoder().encode(json);
+	const stream = new Blob([encoded]).stream().pipeThrough(new CompressionStream("gzip"));
+	return new Uint8Array(await new Response(stream).arrayBuffer());
 }
 // src/shared/library/api/admin.js
-var adminUsers = async () => {
-	const r = await call("GET", "/administrator/users");
-	const list = Array.isArray(r.users) ? r.users : Array.isArray(r.data) ? r.data : Array.isArray(r) ? r : Object.values(r).find(Array.isArray) || [];
+function listOf(response, key) {
+	const list = response[key];
+	if (!Array.isArray(list)) throw new ApiError("Danh sách dữ liệu không hợp lệ", { code: "INVALID_RESPONSE" });
+	return list;
+}
+async function adminUsers() {
+	const response = await call("GET", "/administrator/users");
 	return {
-		...r,
-		users: list.map(normAdminUser)
+		...response,
+		users: listOf(response, "users").map(normAdminUser)
 	};
-};
+}
 var adminCreateUser = (data) => call("POST", "/administrator/users", data);
 var adminDeleteUser = (id) => call("DELETE", `/administrator/users/${enc(id)}`);
 var adminEditUser = (id, patch) => call("PATCH", `/administrator/users/${enc(id)}`, patch);
 var adminAddCoin = (id, coin) => call("POST", `/administrator/users/${enc(id)}/coin`, { coin });
-var adminPlayers = async () => {
-	const r = await call("GET", "/administrator/players");
-	const list = Array.isArray(r) ? r : Array.isArray(r.players) ? r.players : Array.isArray(r.data) ? r.data : Object.values(r).find(Array.isArray) || [];
+async function adminPlayers() {
+	const response = await call("GET", "/administrator/players");
 	return {
-		...r,
-		players: list.map((player) => ({
-			...player,
-			openid: player.openid ?? player.openId ?? player._id ?? player.id ?? ""
-		}))
+		...response,
+		players: listOf(response, "players")
 	};
-};
+}
 var adminEditPlayer = (openid, patch) => call("PATCH", `/administrator/players/${enc(openid)}`, patch);
 var adminUpdatePlayerAvatar = (openid, avatar) => {
+	if (!(avatar instanceof Blob) || !avatar.size) throw new Error("Ảnh không hợp lệ");
 	const form = new FormData();
-	form.append("avatar", avatar, avatar?.name || "avatar");
+	form.append("avatar", avatar, avatar.name || "avatar");
 	return call("PATCH", `/administrator/players/${enc(openid)}/avatar`, form);
 };
-var adminGiftCodes = async () => {
-	const r = await call("GET", "/administrator/giftcodes");
-	const list = Array.isArray(r) ? r : Array.isArray(r.giftcodes) ? r.giftcodes : Array.isArray(r.data) ? r.data : Object.values(r).find(Array.isArray) || [];
-	const ids = (value) => (Array.isArray(value) ? value : []).map((entry) => typeof entry === "object" ? entry?._id ?? entry?.id : entry).map(String).filter(Boolean);
+async function adminGiftCodes() {
+	const response = await call("GET", "/administrator/giftcodes");
+	const ids = (value) => (Array.isArray(value) ? value : []).filter((entry) => typeof entry === "string" && entry.length > 0);
 	return {
-		...r,
-		giftcodes: list.map((item) => ({
+		...response,
+		giftcodes: listOf(response, "giftcodes").map((item) => ({
 			...item,
 			users: ids(item.users),
 			used: ids(item.used)
 		}))
 	};
-};
+}
 var adminCreateGiftCode = (data) => call("POST", "/administrator/giftcodes", data);
 var adminEditGiftCode = (code, patch) => call("PATCH", `/administrator/giftcodes/${enc(code)}`, patch);
 var adminDeleteGiftCode = (code) => call("DELETE", `/administrator/giftcodes/${enc(code)}`);
@@ -17355,16 +17520,19 @@ var adminDecryptRecordValue = (openid, type, value) => call("POST", `/administra
 	type,
 	value
 });
-var adminData = async () => {
+async function adminData() {
 	const result = await call("GET", "/administrator/data");
 	return {
 		...result,
 		data: validateDataDocuments(result.data)
 	};
-};
-var adminSaveData = async (documents) => {
-	return call("PATCH", "/administrator/data", await compressJsonGZip({ data: validateDataDocuments(documents, { upload: true }) }), { contentEncoding: "gzip" });
-};
+}
+async function adminSaveData(documents) {
+	const session = getSessionGeneration();
+	const body = await compressJsonGZip({ data: validateDataDocuments(documents, { upload: true }) });
+	if (session !== getSessionGeneration()) throw new ApiError("Phiên làm việc đã thay đổi", { code: "STALE_SESSION" });
+	return call("PATCH", "/administrator/data", body, { contentEncoding: "gzip" });
+}
 var adminAddPlayerStar = (openid, star) => call("POST", `/administrator/players/${enc(openid)}/star`, { star });
 var adminAddPlayerLike = (openid, like) => call("POST", `/administrator/players/${enc(openid)}/like`, { like });
 // src/shared/library/api/checkin.js
@@ -17379,9 +17547,35 @@ var CHECKIN_REWARDS = [
 ];
 var getCheckin = () => call("GET", "/user/checkin");
 var claimCheckin = async () => withUser(await call("POST", "/user/checkin", void 0, { coin: true }));
-// src/shared/configuration/navigation.js
+// src/shared/configuration/authNavigation.js
 var DEFAULT_DESTINATION = "/shop";
-var AUTHENTICATION_PATH = /^\/(?:login|register|forgot)(?:\/|$)/i;
+var ALLOWED = /* @__PURE__ */ new Set([
+	"shop",
+	"user",
+	"administrator"
+]);
+function getSafeDestination(destination) {
+	if (typeof destination !== "string" || !destination.startsWith("/") || destination.startsWith("//")) return DEFAULT_DESTINATION;
+	if (destination.includes("\\") || /[\u0000-\u001f\u007f]/.test(destination)) return DEFAULT_DESTINATION;
+	const pathname = destination.split(/[?#]/, 1)[0];
+	let segments;
+	try {
+		segments = pathname.split("/").slice(1).map(decodeURIComponent);
+	} catch {
+		return DEFAULT_DESTINATION;
+	}
+	if (!ALLOWED.has(segments[0]) || segments.some((part) => part === "." || part === ".." || /[\/\\\u0000-\u001f\u007f]/.test(part))) return DEFAULT_DESTINATION;
+	return destination;
+}
+function getRequestedDestination(search) {
+	const parameters = new URLSearchParams(search);
+	return getSafeDestination(parameters.get("next") || parameters.get("redirect"));
+}
+function getLoginDestination(location) {
+	const destination = location.pathname === "/" ? getRequestedDestination(location.search) : getSafeDestination(`${location.pathname}${location.search}${location.hash}`);
+	return `/login?next=${encodeURIComponent(destination)}`;
+}
+// src/shared/configuration/navigation.js
 var NAV = [[
 	"shop",
 	"Cửa hàng",
@@ -17397,44 +17591,48 @@ var ADMIN_NAV = [[
 	IconSettings
 ]];
 var DEFAULT_TAB = "shop";
-[...NAV, ...ADMIN_NAV].map((n) => n[0]);
+[...NAV, ...ADMIN_NAV].map((item) => item[0]);
 var getNavigationItemsForRole = (admin) => admin ? [
 	NAV[0],
 	...ADMIN_NAV,
 	NAV[1]
 ] : NAV;
-var getSafeDestination = (destination) => {
-	if (typeof destination !== "string" || !destination.startsWith("/") || destination.startsWith("//")) return DEFAULT_DESTINATION;
-	if (destination.includes("\\") || /[\u0000-\u001f\u007f]/.test(destination)) return DEFAULT_DESTINATION;
-	if (AUTHENTICATION_PATH.test(destination.split(/[?#]/, 1)[0])) return DEFAULT_DESTINATION;
-	return destination;
-};
-var getRequestedDestination = (search) => {
-	const parameters = new URLSearchParams(search);
-	return getSafeDestination(parameters.get("next") || parameters.get("redirect"));
-};
-var getLoginDestination = (location) => {
-	const destination = location.pathname === "/" ? getRequestedDestination(location.search) : getSafeDestination(`${location.pathname}${location.search}${location.hash}`);
-	return `/login?next=${encodeURIComponent(destination)}`;
-};
 // src/shared/library/format.js
-var formatNumber = (n) => Number(n || 0).toLocaleString("vi-VN");
-var formatVietnameseDong = (n) => `${formatNumber(n)}₫`;
-var formatShortDateTime = (t) => new Date(t).toLocaleString("vi-VN", {
+var locale = "vi-VN";
+var numberFormat = new Intl.NumberFormat(locale);
+function formatNumber(value) {
+	if (value == null || value === "") return "—";
+	const number = Number(value);
+	return Number.isFinite(number) ? numberFormat.format(number) : "—";
+}
+var formatVietnameseDong = (value) => {
+	const formatted = formatNumber(value);
+	return formatted === "—" ? formatted : `${formatted}₫`;
+};
+function formatTime(value, options) {
+	if (value == null || value === "") return "—";
+	const date = new Date(value);
+	return Number.isFinite(date.getTime()) ? date.toLocaleString(locale, options) : "—";
+}
+var formatShortDateTime = (value) => formatTime(value, {
 	day: "2-digit",
 	month: "2-digit",
 	hour: "2-digit",
 	minute: "2-digit"
 });
-var formatDateTime = (t) => t ? new Date(t).toLocaleString("vi-VN", {
+var formatDateTime = (value) => formatTime(value, {
 	day: "2-digit",
 	month: "2-digit",
 	year: "2-digit",
 	hour: "2-digit",
 	minute: "2-digit"
-}) : "—";
-var formatDate = (t) => new Date(t).toLocaleDateString("vi-VN");
-var compareByTime = (k, dir) => (a, b) => dir * ((+new Date(a[k]) || 0) - (+new Date(b[k]) || 0));
+});
+var formatDate = (value) => formatTime(value, {
+	day: "2-digit",
+	month: "2-digit",
+	year: "numeric"
+});
+var compareByTime = (key, direction) => (a, b) => direction * ((+new Date(a[key]) || 0) - (+new Date(b[key]) || 0));
 // src/shared/components/layout/AppHeader.jsx
 function AppHeader({ nav, current, onNavigate, coins, syncing, coinSyncing, onRefresh, badgeKeys = [] }) {
 	const badges = new Set(badgeKeys);
@@ -17544,55 +17742,89 @@ function BootScreen({ error, onRetry, onSwitchAccount }) {
 var EXPIRED = "Phiên đăng nhập đã hết hạn, hãy đăng nhập lại";
 function useSession() {
 	const [status, setStatus] = (0, import_react.useState)("checking");
-	const [user, setUser] = (0, import_react.useState)(null);
+	const [user, setUserState] = (0, import_react.useState)(null);
 	const [syncing, setSyncing] = (0, import_react.useState)(false);
 	const [bootError, setBootError] = (0, import_react.useState)("");
 	const mounted = (0, import_react.useRef)(false);
 	const bootRequest = (0, import_react.useRef)(0);
-	const signIn = (0, import_react.useCallback)((u) => {
-		setUser(u);
+	const active = (0, import_react.useRef)(null);
+	const refresh = (0, import_react.useRef)(null);
+	const signIn = (0, import_react.useCallback)((next) => {
+		if (!next?.id || !hasToken()) return;
+		active.current = {
+			id: String(next.id),
+			generation: getSessionGeneration()
+		};
+		setUserState(next);
+		setBootError("");
 		setStatus("authed");
 	}, []);
-	const signOut = (0, import_react.useCallback)((msg, kind = "info") => {
-		setUser(null);
+	const signOut = (0, import_react.useCallback)((message, kind = "info") => {
+		bootRequest.current += 1;
+		active.current = null;
+		refresh.current = null;
+		setUserState(null);
+		setSyncing(false);
+		setBootError("");
 		setStatus("guest");
-		if (msg) toast(msg, kind);
+		if (message) toast(message, kind);
+	}, []);
+	const setUser = (0, import_react.useCallback)((next) => {
+		const session = active.current;
+		if (!session || session.generation !== getSessionGeneration()) return;
+		setUserState((previous) => {
+			if (active.current !== session || !previous) return previous;
+			const value = typeof next === "function" ? next(previous) : next;
+			if (!value || String(value.id ?? value._id ?? previous.id) !== session.id) return previous;
+			const merged = {
+				...previous,
+				...value
+			};
+			if (Number.isSafeInteger(value.coin) && value.coins === void 0) merged.coins = value.coin;
+			if (typeof value.name === "string" && value.playerName === void 0) merged.playerName = value.name;
+			return merged;
+		});
 	}, []);
 	const logout$1 = (0, import_react.useCallback)(() => {
 		logout();
 		signOut("Đã đăng xuất");
 	}, [signOut]);
-	const boot = (0, import_react.useCallback)(() => {
-		if (!hasToken()) return setStatus("guest");
+	const boot = (0, import_react.useCallback)(async () => {
 		const id = ++bootRequest.current;
+		if (!hasToken()) return signOut();
 		setStatus("checking");
 		setBootError("");
-		getMe().then((r) => {
-			if (mounted.current && id === bootRequest.current) signIn(r.user);
-		}).catch((e) => {
+		try {
+			const response = await getMe();
+			if (mounted.current && id === bootRequest.current) signIn(response.user);
+		} catch (error) {
 			if (!mounted.current || id !== bootRequest.current) return;
-			if (e.code === "UNAUTHORIZED") {
-				logout();
-				setStatus("guest");
-				toast(EXPIRED, "err");
-			} else setBootError(e.message);
-		});
-	}, [signIn]);
+			if (error.code === "UNAUTHORIZED") signOut(EXPIRED, "err");
+			else if (error.code !== "STALE_SESSION") setBootError(error.message);
+		}
+	}, [signIn, signOut]);
 	const abandonBoot = (0, import_react.useCallback)(() => {
 		logout();
-		setBootError("");
-		setStatus("guest");
-	}, []);
+		signOut();
+	}, [signOut]);
 	(0, import_react.useEffect)(() => {
 		mounted.current = true;
 		setUnauthorizedHandler(() => signOut(EXPIRED, "err"));
 		boot();
+		const onStorage = (event) => {
+			if (event.key !== "token" && event.key !== null) return;
+			invalidateSession();
+			signOut();
+			if (hasToken()) boot();
+		};
+		window.addEventListener("storage", onStorage);
 		return () => {
 			mounted.current = false;
 			bootRequest.current += 1;
+			window.removeEventListener("storage", onStorage);
 			setUnauthorizedHandler(() => {});
 		};
-	}, [signOut, boot]);
+	}, [boot, signOut]);
 	return {
 		status,
 		user,
@@ -17603,99 +17835,121 @@ function useSession() {
 		abandonBoot,
 		signIn,
 		logout: logout$1,
-		refreshUser: (0, import_react.useCallback)(async () => {
+		refreshUser: (0, import_react.useCallback)((options = {}) => {
+			const session = active.current;
+			if (!session || session.generation !== getSessionGeneration()) return Promise.resolve(null);
+			if (refresh.current) return refresh.current;
 			setSyncing(true);
-			try {
-				const { user: u } = await getMe();
-				if (mounted.current && u) setUser((prev) => prev?.avatar && u.avatar && prev.avatar.split("?")[0] === u.avatar ? {
-					...u,
-					avatar: prev.avatar
-				} : u);
-			} catch (e) {
-				if (!mounted.current) return;
-				if (e.code === "UNAUTHORIZED") {
-					logout();
-					signOut(EXPIRED, "err");
-				} else toast(e.message, "err");
-			} finally {
+			const operation = getMe({ coin: options?.coin === true }).then(({ user: next }) => {
+				if (!mounted.current || active.current !== session) return null;
+				setUser((previous) => {
+					return previous.avatar && next.avatar && previous.avatar.split("?")[0] === next.avatar ? {
+						...next,
+						avatar: previous.avatar
+					} : next;
+				});
+				return next;
+			}).catch((error) => {
+				if (mounted.current && active.current === session) toastError(error);
+				return null;
+			}).finally(() => {
+				if (refresh.current !== operation) return;
+				refresh.current = null;
 				if (mounted.current) setSyncing(false);
-			}
-		}, [signOut])
+			});
+			refresh.current = operation;
+			return operation;
+		}, [setUser])
 	};
 }
 // src/shared/hooks/useShop.js
-var INITIAL$1 = {
+var initial = (identity, loading = false) => ({
+	identity,
 	tabs: null,
-	loading: false,
+	loading,
 	error: "",
 	ready: null,
 	readyMessage: ""
-};
-function useShop(enabled, skipReady = false) {
-	const [shop, setShop] = (0, import_react.useState)(INITIAL$1);
-	const request = (0, import_react.useRef)(0);
-	const skipReadyRef = (0, import_react.useRef)(skipReady);
-	skipReadyRef.current = skipReady;
-	const load = (0, import_react.useCallback)(async () => {
-		const requestId = ++request.current;
-		setShop((current) => ({
-			...current,
+});
+function useShop(enabled, skipReady = false, identity = null) {
+	const [shop, setShop] = (0, import_react.useState)(() => initial(identity, enabled));
+	const current = (0, import_react.useRef)(null);
+	const load = (0, import_react.useCallback)(() => {
+		const session = current.current;
+		if (!session) return Promise.resolve(null);
+		if (session.operation) return session.operation;
+		const valid = () => current.current === session;
+		setShop((previous) => ({
+			...previous,
 			loading: true,
 			error: ""
 		}));
-		if (!skipReadyRef.current) try {
-			const ready = await checkShopReady();
-			if (requestId !== request.current) return;
-			if (ready?.success !== true) {
+		const operation = (async () => {
+			try {
+				if (!session.skipReady) await checkShopReady({ signal: session.controller.signal });
+				if (!valid()) return null;
+				const response = await getShop({ signal: session.controller.signal });
+				if (!valid()) return null;
 				setShop({
-					...INITIAL$1,
-					ready: false,
-					readyMessage: ready?.message || "Cửa hàng hiện chưa sẵn sàng"
+					...initial(session.identity),
+					tabs: response.tabs,
+					ready: true
 				});
-				return;
+				return response;
+			} catch (error) {
+				if (!valid() || [
+					"UNAUTHORIZED",
+					"STALE_SESSION",
+					"ABORTED"
+				].includes(error.code)) return null;
+				if (error.code === "API_ERROR" && error.status === 200 && error.message === "Hãy sao lưu dữ liệu trước khi vào cửa hàng") setShop({
+					...initial(session.identity),
+					ready: false,
+					readyMessage: error.message
+				});
+				else setShop((previous) => ({
+					...previous,
+					loading: false,
+					error: error.message || "Không tải được cửa hàng"
+				}));
+				return null;
 			}
-		} catch (error) {
-			if (requestId === request.current) setShop({
-				...INITIAL$1,
-				ready: false,
-				readyMessage: error?.message || "Không thể kiểm tra trạng thái cửa hàng"
-			});
-			return;
-		}
-		try {
-			const response = await getShop();
-			if (requestId === request.current) setShop({
-				tabs: response.tabs,
-				loading: false,
-				error: "",
-				ready: true,
-				readyMessage: ""
-			});
-		} catch (error) {
-			if (requestId === request.current) setShop((current) => ({
-				...current,
-				loading: false,
-				error: error?.message || "Không tải được cửa hàng",
-				ready: current.ready ?? true
+		})().finally(() => {
+			if (!valid()) return;
+			session.operation = null;
+			setShop((previous) => ({
+				...previous,
+				loading: false
 			}));
-		}
+		});
+		session.operation = operation;
+		return operation;
 	}, []);
-	const applyPurchase = (0, import_react.useCallback)(async () => load(), [load]);
 	(0, import_react.useEffect)(() => {
-		if (!enabled) {
-			request.current += 1;
-			setShop(INITIAL$1);
-			return;
-		}
+		setShop(initial(identity, enabled));
+		if (!enabled) return;
+		const session = {
+			identity,
+			skipReady,
+			controller: new AbortController(),
+			operation: null
+		};
+		current.current = session;
 		load();
 		return () => {
-			request.current += 1;
+			if (current.current === session) current.current = null;
+			session.controller.abort();
 		};
-	}, [enabled, load]);
+	}, [
+		enabled,
+		identity,
+		skipReady,
+		load
+	]);
 	return {
-		shop,
+		shop: enabled && shop.identity === identity ? shop : initial(identity, enabled),
 		load,
-		applyPurchase
+		applyPurchase: load
 	};
 }
 // src/shared/hooks/useCheckin.js
@@ -17711,108 +17965,233 @@ var INITIAL = {
 	error: "",
 	loaded: false
 };
-function useCheckin(enabled = true) {
+var dateFormat = new Intl.DateTimeFormat("en-CA", {
+	timeZone: "Asia/Ho_Chi_Minh",
+	year: "numeric",
+	month: "2-digit",
+	day: "2-digit"
+});
+function normalize(payload) {
+	if (!payload || typeof payload !== "object") throw new Error("Dữ liệu điểm danh không hợp lệ");
+	const streak = Math.max(0, Math.min(7, Math.trunc(Number(payload.streak) || 0)));
+	const claimedToday = Boolean(payload.claimedToday);
+	const canClaim = !claimedToday && (payload.canClaim ?? true) === true;
+	const rewards = Array.isArray(payload.rewards) && payload.rewards.length === 7 ? payload.rewards : CHECKIN_REWARDS;
+	const nextIndex = streak >= 7 ? 0 : streak;
+	return {
+		streak,
+		claimedToday,
+		canClaim,
+		lastClaimDate: payload.lastClaimDate ?? null,
+		nextReward: Number(payload.nextReward) || rewards[nextIndex] || rewards[0],
+		rewards,
+		error: "",
+		loaded: true
+	};
+}
+function useCheckin(enabled = true, identity = null) {
 	const [state, setState] = (0, import_react.useState)(INITIAL);
-	const request = (0, import_react.useRef)(0);
-	const mounted = (0, import_react.useRef)(false);
-	const applyPayload = (0, import_react.useCallback)((payload) => {
-		if (!payload || typeof payload !== "object") return;
-		const streak = Math.max(0, Number(payload.streak) || 0);
-		const claimedToday = Boolean(payload.claimedToday);
-		const canClaim = payload.canClaim !== void 0 ? Boolean(payload.canClaim) : !claimedToday;
-		const rewards = Array.isArray(payload.rewards) && payload.rewards.length === 7 ? payload.rewards : CHECKIN_REWARDS;
-		const nextDay = claimedToday ? streak >= 7 ? 1 : streak + 1 : Math.min(Math.max(streak, 0) + 1, 7);
-		const nextReward = Number(payload.nextReward) || rewards[nextDay - 1] || rewards[0];
-		setState((current) => ({
-			...current,
-			streak,
-			claimedToday,
-			canClaim,
-			lastClaimDate: payload.lastClaimDate ?? null,
-			nextReward,
-			rewards,
-			error: "",
-			loaded: true
-		}));
-	}, []);
-	const load = (0, import_react.useCallback)(async () => {
-		const id = ++request.current;
-		setState((current) => ({
-			...current,
+	const session = (0, import_react.useRef)(null);
+	const latest = (0, import_react.useRef)(state);
+	latest.current = state;
+	const load = (0, import_react.useCallback)(() => {
+		const current = session.current;
+		if (!current || current.claiming) return Promise.resolve(null);
+		if (current.loading) return current.loading;
+		setState((previous) => ({
+			...previous,
 			loading: true,
 			error: ""
 		}));
-		try {
-			const data = await getCheckin();
-			if (!mounted.current || id !== request.current) return null;
-			applyPayload(data);
+		const operation = getCheckin().then((data) => {
+			if (session.current !== current) return null;
+			const next = normalize(data);
+			setState((previous) => ({
+				...previous,
+				...next
+			}));
+			current.day = dateFormat.format(/* @__PURE__ */ new Date());
 			return data;
-		} catch (error) {
-			if (!mounted.current || id !== request.current) return null;
-			setState((current) => ({
-				...current,
-				loading: false,
-				error: error?.message || "Không tải được tiến trình đăng nhập",
+		}).catch((error) => {
+			if (session.current === current) setState((previous) => ({
+				...previous,
+				error: error.message || "Không tải được tiến trình đăng nhập",
+				canClaim: false,
 				loaded: true
 			}));
 			return null;
-		} finally {
-			if (mounted.current && id === request.current) setState((current) => ({
-				...current,
+		}).finally(() => {
+			if (session.current !== current) return;
+			current.loading = null;
+			setState((previous) => ({
+				...previous,
 				loading: false
 			}));
-		}
-	}, [applyPayload]);
+		});
+		current.loading = operation;
+		return operation;
+	}, []);
 	const claim = (0, import_react.useCallback)(async () => {
-		if (state.claiming || !state.canClaim) return null;
-		setState((current) => ({
-			...current,
+		const current = session.current;
+		if (!current || current.loading || current.claiming || !latest.current.canClaim || getPendingRequestCount() > 0) return null;
+		current.claiming = true;
+		setState((previous) => ({
+			...previous,
 			claiming: true,
 			error: ""
 		}));
 		try {
 			const data = await claimCheckin();
-			if (!mounted.current) return null;
-			applyPayload(data.checkin ?? data);
-			setState((current) => ({
-				...current,
-				claiming: false
+			if (session.current !== current) return null;
+			const next = normalize(data.checkin ?? data);
+			latest.current = {
+				...latest.current,
+				...next
+			};
+			setState((previous) => ({
+				...previous,
+				...next
 			}));
+			current.day = dateFormat.format(/* @__PURE__ */ new Date());
 			return data;
 		} catch (error) {
-			if (!mounted.current) return null;
-			setState((current) => ({
-				...current,
-				claiming: false,
-				error: error?.message || "Không nhận được thưởng đăng nhập"
+			if (session.current !== current) return null;
+			setState((previous) => ({
+				...previous,
+				canClaim: false,
+				error: error.message || "Không nhận được thưởng đăng nhập"
 			}));
 			throw error;
+		} finally {
+			current.claiming = false;
+			if (session.current === current) setState((previous) => ({
+				...previous,
+				claiming: false
+			}));
 		}
-	}, [
-		applyPayload,
-		state.canClaim,
-		state.claiming
-	]);
+	}, []);
 	(0, import_react.useEffect)(() => {
-		mounted.current = true;
-		if (!enabled) {
-			request.current += 1;
-			setState(INITIAL);
-			return () => mounted.current = false;
-		}
-		load();
-		return () => {
-			mounted.current = false;
-			request.current += 1;
+		setState(INITIAL);
+		if (!enabled) return;
+		const current = {
+			day: dateFormat.format(/* @__PURE__ */ new Date()),
+			loading: null,
+			claiming: false
 		};
-	}, [enabled, load]);
+		session.current = current;
+		load();
+		const onFocus = () => {
+			if (document.visibilityState !== "hidden" && (current.day !== dateFormat.format(/* @__PURE__ */ new Date()) || latest.current.error)) load();
+		};
+		const timer = setInterval(onFocus, 6e4);
+		window.addEventListener("focus", onFocus);
+		document.addEventListener("visibilitychange", onFocus);
+		return () => {
+			if (session.current === current) session.current = null;
+			clearInterval(timer);
+			window.removeEventListener("focus", onFocus);
+			document.removeEventListener("visibilitychange", onFocus);
+		};
+	}, [
+		enabled,
+		identity,
+		load
+	]);
 	return {
 		...state,
 		load,
 		claim,
-		showBadge: state.loaded && state.canClaim
+		showBadge: state.loaded && state.canClaim && !state.error
 	};
 }
+// src/shared/hooks/useSessionCart.js
+var empty = (identity) => ({
+	identity,
+	items: [],
+	buying: false,
+	uncertain: false
+});
+function useSessionCart(identity) {
+	const [state, setState] = (0, import_react.useState)(() => empty(identity));
+	if (state.identity !== identity) setState(empty(identity));
+	const update = (0, import_react.useCallback)((field, value) => {
+		setState((previous) => {
+			if (!identity || previous.identity !== identity) return previous;
+			const next = typeof value === "function" ? value(previous[field]) : value;
+			return {
+				...previous,
+				[field]: next
+			};
+		});
+	}, [identity]);
+	const setCart = (0, import_react.useCallback)((value) => update("items", value), [update]);
+	const setBuying = (0, import_react.useCallback)((value) => update("buying", value), [update]);
+	const setUncertain = (0, import_react.useCallback)((value) => update("uncertain", value), [update]);
+	const visible = state.identity === identity ? state : empty(identity);
+	return {
+		cart: visible.items,
+		buying: visible.buying,
+		uncertain: visible.uncertain,
+		setCart,
+		setBuying,
+		setUncertain
+	};
+}
+// src/application/RouteBoundary.jsx
+function PageLoading() {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: "app-screen space-y-4",
+		role: "status",
+		"aria-busy": "true",
+		"aria-label": "Đang tải trang",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "h-7 w-40" }),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "h-10 w-full" }),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "grid gap-3 sm:grid-cols-2",
+				children: Array.from({ length: 6 }, (_, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "ui-card flex gap-3 p-4",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "size-12 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "min-w-0 flex-1 space-y-3",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "h-4 w-3/4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "h-3 w-1/2" })]
+					})]
+				}, index))
+			})
+		]
+	});
+}
+var RouteBoundary = class extends import_react.Component {
+	state = { failed: false };
+	static getDerivedStateFromError() {
+		return { failed: true };
+	}
+	componentDidUpdate(previous) {
+		if (previous.resetKey !== this.props.resetKey && this.state.failed) this.setState({ failed: false });
+	}
+	render() {
+		if (!this.state.failed) return this.props.children;
+		return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("section", {
+			className: "app-screen",
+			children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "ui-card space-y-4 p-6 text-center",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+						className: "ui-heading",
+						children: "Không thể mở trang"
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						className: "ui-description",
+						children: "Hãy tải lại website hoặc chuyển sang một trang khác."
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
+						onClick: () => window.location.reload(),
+						children: "Tải lại website"
+					})
+				]
+			})
+		});
+	}
+};
 // \0vite/preload-helper.js
 var scriptRel = "modulepreload";
 var assetsURL = function(dep) {
@@ -17922,13 +18301,13 @@ var __vitePreload = function preload(baseModule, deps, importerUrl) {
 };
 // src/application/App.jsx
 var Auth = (0, import_react.lazy)(() => __vitePreload(() => import("./Auth.js"), __vite__mapDeps([0,1,2,3])));
-var Shop = (0, import_react.lazy)(() => __vitePreload(() => import("./Shop.js"), __vite__mapDeps([4,5,6,7,8,9,10,11,12,13])));
-var Account = (0, import_react.lazy)(() => __vitePreload(() => import("./Account.js"), __vite__mapDeps([14,11,2,3,6,8,15,16,17,7,18,19])));
-var AdminPanel = (0, import_react.lazy)(() => __vitePreload(() => import("./AdminPanel.js"), __vite__mapDeps([20,21,16])));
-var AdminGiftCodes = (0, import_react.lazy)(() => __vitePreload(() => import("./GiftCodes.js"), __vite__mapDeps([22,19,6,12,5,21,16,23,18])));
-var AdminUsers = (0, import_react.lazy)(() => __vitePreload(() => import("./Users.js"), __vite__mapDeps([24,17,21,16,2,6,18,23,5])));
-var AdminPlayers = (0, import_react.lazy)(() => __vitePreload(() => import("./Players.js"), __vite__mapDeps([25,1,21,16,15,8,11,12,5,9,23,6,18,2])));
-var AdminData = (0, import_react.lazy)(() => __vitePreload(() => import("./Data.js"), __vite__mapDeps([26,11,13,23,18])));
+var Shop = (0, import_react.lazy)(() => __vitePreload(() => import("./Shop.js"), __vite__mapDeps([4,5,6,7,8,9,10,11,12])));
+var Account = (0, import_react.lazy)(() => __vitePreload(() => import("./Account.js"), __vite__mapDeps([13,8,2,3,6,14,15,16,7,17,18])));
+var AdminPanel = (0, import_react.lazy)(() => __vitePreload(() => import("./AdminPanel.js"), __vite__mapDeps([19,20,15])));
+var AdminGiftCodes = (0, import_react.lazy)(() => __vitePreload(() => import("./GiftCodes.js"), __vite__mapDeps([21,18,6,11,5,20,15,22,17])));
+var AdminUsers = (0, import_react.lazy)(() => __vitePreload(() => import("./Users.js"), __vite__mapDeps([23,16,20,15,2,6,17,22,5])));
+var AdminPlayers = (0, import_react.lazy)(() => __vitePreload(() => import("./Players.js"), __vite__mapDeps([24,1,20,15,14,8,11,5,9,22,6,17,2])));
+var AdminData = (0, import_react.lazy)(() => __vitePreload(() => import("./Data.js"), __vite__mapDeps([25,8,12,22,17])));
 var AUTHENTICATION_PATHS = [
 	"/login",
 	"/register",
@@ -17948,6 +18327,10 @@ function PlayerRouteRedirect() {
 		replace: true
 	});
 }
+function AdminPlayerRoute() {
+	const { openid } = useParams();
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AdminPlayers, {}, openid || "list");
+}
 function AppContent() {
 	const session = useSession();
 	const { status, user, setUser, refreshUser } = session;
@@ -17955,13 +18338,17 @@ function AppContent() {
 	const navigate = useNavigate();
 	const pendingRequestCount = (0, import_react.useSyncExternalStore)(subscribeToRequests, getPendingRequestCount, getPendingRequestCount);
 	const pendingCoinRequestCount = (0, import_react.useSyncExternalStore)(subscribeToRequests, getPendingCoinRequestCount, getPendingCoinRequestCount);
-	const requestsPending = pendingRequestCount > 0;
-	const coinSyncing = pendingCoinRequestCount > 0;
 	const pathSegment = location.pathname.split("/").filter(Boolean)[0];
 	const current = pathSegment || "shop";
 	const admin = isAdmin(user);
-	const { shop, load: loadShop, applyPurchase: updateShopAfterPurchase } = useShop(status === "authed" && pathSegment === "shop", admin);
-	const checkin = useCheckin(status === "authed");
+	const identity = status === "authed" && user ? JSON.stringify([
+		getSessionGeneration(),
+		user.id,
+		user.openid
+	]) : null;
+	const cartState = useSessionCart(identity);
+	const { shop, load: loadShop, applyPurchase: updateShopAfterPurchase } = useShop(status === "authed" && pathSegment === "shop", admin, identity);
+	const checkin = useCheckin(status === "authed", identity);
 	(0, import_react.useEffect)(() => {
 		const preventDuplicateSubmit = (event) => {
 			if (getPendingRequestCount() === 0 || event.target.closest("[data-local-submit]")) return;
@@ -17981,13 +18368,16 @@ function AppContent() {
 			to: getLoginDestination(location),
 			replace: true
 		});
-		return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Toaster, {}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_react.Suspense, {
-			fallback: null,
-			children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Auth, { onAuthed: (nextUser) => {
-				const destination = getRequestedDestination(location.search);
-				session.signIn(nextUser);
-				navigate(destination, { replace: true });
-			} })
+		return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Toaster, {}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RouteBoundary, {
+			resetKey: location.pathname,
+			children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_react.Suspense, {
+				fallback: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PageLoading, {}),
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Auth, { onAuthed: (nextUser) => {
+					const destination = getRequestedDestination(location.search);
+					session.signIn(nextUser);
+					navigate(destination, { replace: true });
+				} })
+			})
 		})] });
 	}
 	if (AUTHENTICATION_PATHS.includes(location.pathname)) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Navigate, {
@@ -18009,96 +18399,100 @@ function AppContent() {
 				current: activeTab,
 				onNavigate: (next) => navigate(`/${next}`),
 				coins: user.coins,
-				syncing: requestsPending,
-				coinSyncing,
-				onRefresh: refreshUser,
+				syncing: pendingRequestCount > 0,
+				coinSyncing: pendingCoinRequestCount > 0,
+				onRefresh: () => refreshUser({ coin: true }),
 				badgeKeys: checkin.showBadge ? ["user"] : []
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("main", {
 				className: "mx-auto w-full max-w-6xl",
-				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_react.Suspense, {
-					fallback: null,
-					children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Routes, { children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Route, {
-							path: "/",
-							element: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StartRoute, {})
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Route, {
-							path: "/shop/:section?",
-							element: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Shop, {
-								user,
-								onUser: setUser,
-								shop,
-								onReload: loadShop,
-								onRefresh: refreshUser,
-								onPurchase: updateShopAfterPurchase
-							})
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Route, {
-							path: "/administrator",
-							element: admin ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AdminPanel, {}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Navigate, {
-								to: "/shop",
-								replace: true
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RouteBoundary, {
+					resetKey: location.pathname,
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_react.Suspense, {
+						fallback: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PageLoading, {}),
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Routes, { children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Route, {
+								path: "/",
+								element: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StartRoute, {})
 							}),
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Route, {
-									index: true,
-									element: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Navigate, {
-										to: "giftcodes",
-										replace: true
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Route, {
+								path: "/shop/:section?",
+								element: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Shop, {
+									user,
+									onUser: setUser,
+									shop,
+									cartState,
+									onReload: loadShop,
+									onRefresh: refreshUser,
+									onPurchase: updateShopAfterPurchase
+								}, identity)
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Route, {
+								path: "/administrator",
+								element: admin ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AdminPanel, {}, identity) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Navigate, {
+									to: "/shop",
+									replace: true
+								}),
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Route, {
+										index: true,
+										element: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Navigate, {
+											to: "giftcodes",
+											replace: true
+										})
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Route, {
+										path: "giftcodes",
+										element: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AdminGiftCodes, {})
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Route, {
+										path: "users",
+										element: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AdminUsers, {})
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Route, {
+										path: "players",
+										element: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AdminPlayerRoute, {})
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Route, {
+										path: "players/:openid",
+										element: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PlayerRouteRedirect, {})
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Route, {
+										path: "players/:openid/:section",
+										element: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AdminPlayerRoute, {})
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Route, {
+										path: "data/:section?",
+										element: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AdminData, {})
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Route, {
+										path: "*",
+										element: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Navigate, {
+											to: "/administrator/giftcodes",
+											replace: true
+										})
 									})
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Route, {
-									path: "giftcodes",
-									element: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AdminGiftCodes, {})
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Route, {
-									path: "users",
-									element: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AdminUsers, {})
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Route, {
-									path: "players",
-									element: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AdminPlayers, {})
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Route, {
-									path: "players/:openid",
-									element: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PlayerRouteRedirect, {})
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Route, {
-									path: "players/:openid/:section",
-									element: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AdminPlayers, {})
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Route, {
-									path: "data/:section?",
-									element: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AdminData, {})
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Route, {
-									path: "*",
-									element: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Navigate, {
-										to: "/administrator/giftcodes",
-										replace: true
-									})
+								]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Route, {
+								path: "/user",
+								element: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Account, {
+									user,
+									onUser: setUser,
+									onRefresh: refreshUser,
+									onLogout: session.logout,
+									checkin
+								}, identity)
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Route, {
+								path: "*",
+								element: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Navigate, {
+									to: "/shop",
+									replace: true
 								})
-							]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Route, {
-							path: "/user",
-							element: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Account, {
-								user,
-								onUser: setUser,
-								onRefresh: refreshUser,
-								onLogout: session.logout,
-								checkin
 							})
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Route, {
-							path: "*",
-							element: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Navigate, {
-								to: "/shop",
-								replace: true
-							})
-						})
-					] })
+						] })
+					})
 				})
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(BottomNav, {
@@ -18116,4 +18510,4 @@ function App() {
 // src/main.jsx
 (0, import_disable_devtool_min.default)({ md5: "b750a6e2b3d860ae46efcc050e03db3b" });
 (0, import_client.createRoot)(document.getElementById("root")).render(/* @__PURE__ */ (0, import_jsx_runtime.jsx)(HashRouter, { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(App, {}) }));
-export { fileToAvatar as $, IconSearch as $t, adminUpdatePlayerAvatar as A, SearchInput as At, changeOpenid as B, Tabs as Bt, adminGiftCodes as C, putInCart as Ct, adminRecord as D, validAmount as Dt, adminPlayers as E, subtotalFor as Et, createTransaction as F, Skeleton as Ft, submitInvite as G, OtpButton as Gt, getFriendLink as H, SortSelect as Ht, getTransaction as I, ErrorState as It, login as J, Field as Jt, updateAvatar as K, toast as Kt, getTransactions as L, Spinner as Lt, MAX_DATA_FILE_BYTES as M, Line as Mt, parseDataFile as N, PagerSkeleton as Nt, adminSaveData as O, Coin as Ot, cancelTransaction as P, RowSkeleton as Pt, signupOtp as Q, IconX as Qt, ADMIN_MAX_QTY as R, Ft as Rt, adminEncryptRecordValue as S, purchasedQuantity as St, adminPlayerFriends as T, resolveCart as Tt, openidOtp as U, Menu as Ut, getBuffetLink as V, Select as Vt, redeemGiftCode as W, Dialog as Wt, resetPassword as X, useRequestPending as Xt, passwordOtp as Y, Button as Yt, signup as Z, getPendingRequestCount as Zt, adminDeletePlayerFriend as _, nodePurchaseStatus as _t, formatNumber as a, IconAlertTriangle as an, cartTotal as at, adminEditPlayer as b, pathKeys as bt, adminAddCoin as c, require_jsx_runtime as cn, effectiveDisplay as ct, adminAddPlayerStar as d, useNavigate as dn, inspectPath as dt, IconRefresh as en, isAdmin as et, adminCreateGiftCode as f, useParams as fn, isAvailable as ft, adminDeleteGiftCode as g, nodeOptions as gt, adminDecryptRecordValue as h, __toESM as hn, lineMaximum as ht, formatDateTime as i, IconChevronRight as in, cartPayload as it, adminUsers as j, JsonEditor as jt, adminSaveRecord as k, Logo as kt, adminAddPlayerFriend as l, Outlet as ln, hasOptions as lt, adminData as m, require_react as mn, leafPaths as mt, compareByTime as n, IconFileUpload as nn, cartCount as nt, formatShortDateTime as o, createReactComponent as on, clampCartQuantity as ot, adminCreateUser as p, require_react_dom as pn, isDirectlyAvailable as pt, updateUser as q, toastError as qt, formatDate as r, IconCircleCheck as rn, cartLineId as rt, formatVietnameseDong as s, Badge as sn, createCartLine as st, __vitePreload as t, IconInfoCircle as tn, addCategoryToCart as tt, adminAddPlayerLike as u, useLocation as un, hasValidPrice as ut, adminDeleteUser as v, ownedLabel as vt, adminPlayer as w, removeCategoryFromCart as wt, adminEditUser as x, pathPurchaseStatus as xt, adminEditGiftCode as y, ownedValue as yt, buy as z, Pager as zt };
+export { fileToAvatar as $, API_BASE_URL as $t, adminUpdatePlayerAvatar as A, SearchInput as At, changeOpenid as B, Tabs as Bt, adminGiftCodes as C, putInCart as Ct, adminRecord as D, validAmount as Dt, adminPlayers as E, subtotalFor as Et, createTransaction as F, Skeleton as Ft, submitInvite as G, OtpButton as Gt, getFriendLink as H, SortSelect as Ht, getTransaction as I, ErrorState as It, login as J, Field as Jt, updateAvatar as K, toast as Kt, getTransactions as L, Spinner as Lt, MAX_DATA_FILE_BYTES as M, Line as Mt, parseDataFile as N, PagerSkeleton as Nt, adminSaveData as O, Coin as Ot, cancelTransaction as P, RowSkeleton as Pt, signupOtp as Q, getSessionGeneration as Qt, ADMIN_MAX_QTY as R, Ft as Rt, adminEncryptRecordValue as S, purchasedQuantity as St, adminPlayerFriends as T, resolveCart as Tt, openidOtp as U, Menu as Ut, getBuffetLink as V, Select as Vt, redeemGiftCode as W, Dialog as Wt, resetPassword as X, useRequestPending as Xt, passwordOtp as Y, Button as Yt, signup as Z, getPendingRequestCount as Zt, adminDeletePlayerFriend as _, __toESM as _n, nodePurchaseStatus as _t, formatNumber as a, IconCircleCheck as an, cartTotal as at, adminEditPlayer as b, pathKeys as bt, adminAddCoin as c, createReactComponent as cn, effectiveDisplay as ct, adminAddPlayerStar as d, Outlet as dn, inspectPath as dt, IconX as en, isAdmin as et, adminCreateGiftCode as f, useLocation as fn, isAvailable as ft, adminDeleteGiftCode as g, require_react as gn, nodeOptions as gt, adminDecryptRecordValue as h, require_react_dom as hn, lineMaximum as ht, formatDateTime as i, IconFileUpload as in, cartPayload as it, adminUsers as j, JsonEditor as jt, adminSaveRecord as k, Logo as kt, adminAddPlayerFriend as l, Badge as ln, hasOptions as lt, adminData as m, useParams as mn, leafPaths as mt, compareByTime as n, IconRefresh as nn, cartCount as nt, formatShortDateTime as o, IconChevronRight as on, clampCartQuantity as ot, adminCreateUser as p, useNavigate as pn, isDirectlyAvailable as pt, updateUser as q, toastError as qt, formatDate as r, IconInfoCircle as rn, cartLineId as rt, formatVietnameseDong as s, IconAlertTriangle as sn, createCartLine as st, __vitePreload as t, IconSearch as tn, addCategoryToCart as tt, adminAddPlayerLike as u, require_jsx_runtime as un, hasValidPrice as ut, adminDeleteUser as v, ownedLabel as vt, adminPlayer as w, removeCategoryFromCart as wt, adminEditUser as x, pathPurchaseStatus as xt, adminEditGiftCode as y, ownedValue as yt, buy as z, Pager as zt };

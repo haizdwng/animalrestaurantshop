@@ -16,7 +16,7 @@ export default function Field({ label, right, error, hint, className = '', type 
           {hint && <span id={`${id}-hint`} className='min-w-0 wrap-break-word text-[11px] text-mute'>{hint}</span>}
         </div>
       )}
-      <div className={`ui-control flex min-w-0 items-center overflow-hidden ${error ? 'border-bad! focus-within:shadow-none' : ''}`}>
+      <div className={`ui-control flex min-w-0 items-center ${error ? 'border-bad! focus-within:shadow-none' : ''}`} data-field-disabled={props.disabled || undefined}>
         <input
           {...props}
           id={id}
@@ -24,7 +24,7 @@ export default function Field({ label, right, error, hint, className = '', type 
           type={password && visible ? 'text' : type}
           aria-invalid={Boolean(error) || props['aria-invalid'] || undefined}
           aria-describedby={description}
-          className='min-h-11 min-w-0 flex-1 bg-transparent px-3 py-2.5 text-sm leading-snug outline-none placeholder:text-mute/60'
+          className='min-h-11 w-0 min-w-0 flex-1 rounded-lg bg-transparent px-3 py-2.5 text-sm leading-snug outline-none placeholder:text-mute/60'
         />
         {password && (
           <button
@@ -33,12 +33,12 @@ export default function Field({ label, right, error, hint, className = '', type 
             onClick={() => setVisible((previous) => !previous)}
             aria-label={visible ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
             aria-pressed={visible}
-            className='grid size-11 shrink-0 cursor-pointer place-items-center text-mute hover:bg-raise hover:text-fg disabled:opacity-50'
+            className='grid size-11 shrink-0 cursor-pointer place-items-center rounded-r-lg text-mute hover:bg-raise hover:text-fg disabled:opacity-50'
           >
             {visible ? <IconEyeOff size={17} /> : <IconEye size={17} />}
           </button>
         )}
-        {right}
+        {right && <div className='flex max-w-[55%] min-w-0 shrink-0 items-center'>{right}</div>}
       </div>
       {error && <p role='alert' id={`${id}-error`} className='mt-1.5 wrap-break-word text-xs text-bad'>{error}</p>}
     </div>

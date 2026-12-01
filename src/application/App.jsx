@@ -3,6 +3,7 @@ import { lazy, Suspense, useEffect, useSyncExternalStore } from 'react';
 import { Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { Toaster } from '@/shared/components/ui';
 import { getPendingCoinRequestCount, getPendingRequestCount, isAdmin, subscribeToRequests } from '@/shared/library/api';
+import { getSessionGeneration } from '@/shared/library/api/client';
 import { DEFAULT_TAB, getNavigationItemsForRole, getLoginDestination, getRequestedDestination } from '@/shared/configuration/navigation';
 import AppHeader from '@/shared/components/layout/AppHeader';
 import BottomNav from '@/shared/components/layout/BottomNav';
@@ -10,6 +11,7 @@ import BootScreen from '@/shared/components/layout/BootScreen';
 import useSession from '@/shared/hooks/useSession';
 import useShop from '@/shared/hooks/useShop';
 import useCheckin from '@/shared/hooks/useCheckin';
+import useSessionCart from '@/shared/hooks/useSessionCart';
 import RouteBoundary, { PageLoading } from '@/application/RouteBoundary';
 
 const Auth = lazy(() => import('@/features/authentication/Auth'));
@@ -25,13 +27,11 @@ const AUTHENTICATION_PATHS = ['/login', '/register', '/forgot'];
 
 function StartRoute() {
   const location = useLocation();
-
   return <Navigate to={getRequestedDestination(location.search)} replace />;
 };
 
 function PlayerRouteRedirect() {
   const { openid } = useParams();
-
   return <Navigate to={`/administrator/players/${encodeURIComponent(openid)}/player`} replace />;
 };
 
@@ -47,12 +47,11 @@ function AppContent() {
   const navigate = useNavigate();
   const pendingRequestCount = useSyncExternalStore(subscribeToRequests, getPendingRequestCount, getPendingRequestCount);
   const pendingCoinRequestCount = useSyncExternalStore(subscribeToRequests, getPendingCoinRequestCount, getPendingCoinRequestCount);
-  const requestsPending = pendingRequestCount > 0;
-  const coinSyncing = pendingCoinRequestCount > 0;
   const pathSegment = location.pathname.split('/').filter(Boolean)[0];
   const current = pathSegment || DEFAULT_TAB;
   const admin = isAdmin(user);
-  const identity = user ? `${user.id}:${user.openid || ''}` : null;
+  const identity = status === 'authed' && user ? JSON.stringify([getSessionGeneration(), user.id, user.openid]) : null;
+  const cartState = useSessionCart(identity);
   const { shop, load: loadShop, applyPurchase: updateShopAfterPurchase } = useShop(status === 'authed' && pathSegment === 'shop', admin, identity);
   const checkin = useCheckin(status === 'authed', identity);
 
@@ -63,7 +62,6 @@ function AppContent() {
       event.stopImmediatePropagation();
     };
     document.addEventListener('submit', preventDuplicateSubmit, true);
-
     return () => document.removeEventListener('submit', preventDuplicateSubmit, true);
   }, []);
 
@@ -71,30 +69,23 @@ function AppContent() {
     return (
       <div>
         <Toaster />
-        <BootScreen
-          error={session.bootError}
-          onRetry={session.boot}
-          onSwitchAccount={session.abandonBoot}
-        />
+        <BootScreen error={session.bootError} onRetry={session.boot} onSwitchAccount={session.abandonBoot} />
       </div>
     );
   };
 
   if (status === 'guest') {
     if (!AUTHENTICATION_PATHS.includes(location.pathname)) return <Navigate to={getLoginDestination(location)} replace />;
-
     return (
       <div>
         <Toaster />
         <RouteBoundary resetKey={location.pathname}>
           <Suspense fallback={<PageLoading />}>
-            <Auth
-              onAuthed={(nextUser) => {
-                const destination = getRequestedDestination(location.search);
-                session.signIn(nextUser);
-                navigate(destination, { replace: true });
-              }}
-            />
+            <Auth onAuthed={(nextUser) => {
+              const destination = getRequestedDestination(location.search);
+              session.signIn(nextUser);
+              navigate(destination, { replace: true });
+            }} />
           </Suspense>
         </RouteBoundary>
       </div>
@@ -102,7 +93,6 @@ function AppContent() {
   };
 
   if (AUTHENTICATION_PATHS.includes(location.pathname)) return <Navigate to={getRequestedDestination(location.search)} replace />;
-
   const navigationItems = getNavigationItemsForRole(admin);
   const activeTab = navigationItems.some(([key]) => key === current) ? current : DEFAULT_TAB;
 
@@ -117,8 +107,8 @@ function AppContent() {
         current={activeTab}
         onNavigate={(next) => navigate(`/${next}`)}
         coins={user.coins}
-        syncing={requestsPending}
-        coinSyncing={coinSyncing}
+        syncing={pendingRequestCount > 0}
+        coinSyncing={pendingCoinRequestCount > 0}
         onRefresh={() => refreshUser({ coin: true })}
         badgeKeys={checkin.showBadge ? ['user'] : []}
       />
@@ -127,22 +117,19 @@ function AppContent() {
           <Suspense fallback={<PageLoading />}>
             <Routes>
               <Route path='/' element={<StartRoute />} />
-              <Route
-                path='/shop/:section?'
-                element={<Shop
+              <Route path='/shop/:section?' element={
+                <Shop
                   key={identity}
                   user={user}
                   onUser={setUser}
                   shop={shop}
+                  cartState={cartState}
                   onReload={loadShop}
                   onRefresh={refreshUser}
                   onPurchase={updateShopAfterPurchase}
-                />}
-              />
-              <Route
-                path='/administrator'
-                element={admin ? <AdminPanel /> : <Navigate to='/shop' replace />}
-              >
+                />
+              } />
+              <Route path='/administrator' element={admin ? <AdminPanel key={identity} /> : <Navigate to='/shop' replace />}>
                 <Route index element={<Navigate to='giftcodes' replace />} />
                 <Route path='giftcodes' element={<AdminGiftCodes />} />
                 <Route path='users' element={<AdminUsers />} />
@@ -152,17 +139,16 @@ function AppContent() {
                 <Route path='data/:section?' element={<AdminData />} />
                 <Route path='*' element={<Navigate to='/administrator/giftcodes' replace />} />
               </Route>
-              <Route
-                path='/user'
-                element={<Account
+              <Route path='/user' element={
+                <Account
                   key={identity}
                   user={user}
                   onUser={setUser}
                   onRefresh={refreshUser}
                   onLogout={session.logout}
                   checkin={checkin}
-                />}
-              />
+                />
+              } />
               <Route path='*' element={<Navigate to='/shop' replace />} />
             </Routes>
           </Suspense>

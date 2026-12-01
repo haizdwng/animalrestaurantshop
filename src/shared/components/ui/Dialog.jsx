@@ -1,8 +1,8 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { IconX } from '@tabler/icons-react';
 
-const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
+const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]):not([type="hidden"]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
 const stack = [];
 let originalOverflow = '';
 let originalInert = false;
@@ -15,11 +15,14 @@ function syncLayers() {
   });
 };
 
-const focusables = (panel) => [...(panel?.querySelectorAll(FOCUSABLE) || [])].filter((element) => {
-  return element.getClientRects().length > 0 && !element.closest('[inert]') && element.tabIndex >= 0;
-});
+function focusables(panel) {
+  return [...(panel?.querySelectorAll(FOCUSABLE) || [])].filter((element) => (
+    element.getClientRects().length > 0 && !element.closest('[inert]') && element.tabIndex >= 0
+  ));
+};
 
-export default function Dialog({ open, title, onClose, children, size = 'md', closeDisabled = false }) {
+export default function Dialog({ open, title, onClose, children, size = 'md', closeDisabled = false,
+  fullHeight = false, bodyClassName = '', footer = null }) {
   const titleId = useId();
   const layer = useRef(null);
   const panel = useRef(null);
@@ -33,11 +36,11 @@ export default function Dialog({ open, title, onClose, children, size = 'md', cl
     if (!latest.current.closeDisabled) latest.current.onClose?.();
   };
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!open) return;
     const previous = document.activeElement;
     const entry = { layer: layer.current, panel: panel.current, setLevel };
-    if (stack.length === 0) {
+    if (!stack.length) {
       originalOverflow = document.body.style.overflow;
       root = document.getElementById('root');
       originalInert = Boolean(root?.inert);
@@ -46,16 +49,16 @@ export default function Dialog({ open, title, onClose, children, size = 'md', cl
     };
     stack.push(entry);
     syncLayers();
-
-    const initial = panel.current?.querySelector('[autofocus]');
-    if (initial instanceof HTMLElement) initial.focus({ preventScroll: true });
-    else if (!panel.current?.contains(document.activeElement)) panel.current?.focus({ preventScroll: true });
+    if (!panel.current?.contains(document.activeElement)) panel.current?.focus({ preventScroll: true });
 
     const onKeyDown = (event) => {
-      if (stack.at(-1) !== entry || document.querySelector('[data-floating-menu]')) return;
+      if (event.defaultPrevented || stack.at(-1) !== entry) return;
+      const floating = document.querySelector('[data-floating-menu]');
+      if (floating) return;
       if (event.key === 'Escape') {
+        // Let a nested editor/search control handle Escape before closing the modal.
+        if (event.target.closest?.('.monaco-editor, .monaco-editor-overlaymessage')) return;
         event.preventDefault();
-        event.stopPropagation();
         close();
         return;
       };
@@ -63,6 +66,7 @@ export default function Dialog({ open, title, onClose, children, size = 'md', cl
       const elements = focusables(panel.current);
       if (!elements.length) {
         event.preventDefault();
+        panel.current?.focus({ preventScroll: true });
         return;
       };
       const first = elements[0];
@@ -77,9 +81,9 @@ export default function Dialog({ open, title, onClose, children, size = 'md', cl
       };
     };
 
-    document.addEventListener('keydown', onKeyDown, true);
+    document.addEventListener('keydown', onKeyDown);
     return () => {
-      document.removeEventListener('keydown', onKeyDown, true);
+      document.removeEventListener('keydown', onKeyDown);
       const wasTop = stack.at(-1) === entry;
       const index = stack.indexOf(entry);
       if (index !== -1) stack.splice(index, 1);
@@ -89,16 +93,18 @@ export default function Dialog({ open, title, onClose, children, size = 'md', cl
         if (root) root.inert = originalInert;
         root = null;
       };
-      if (wasTop) {
-        const top = stack.at(-1)?.panel;
-        if (previous instanceof HTMLElement && previous.isConnected && !previous.closest('[inert]') && (!top || top.contains(previous))) {
-          previous.focus({ preventScroll: true });
-        } else top?.focus({ preventScroll: true });
-      };
+      if (!wasTop) return;
+      const top = stack.at(-1)?.panel;
+      if (previous instanceof HTMLElement && previous.isConnected && !previous.closest('[inert]') && (!top || top.contains(previous))) previous.focus({ preventScroll: true });
+      else top?.focus({ preventScroll: true });
     };
   }, [open]);
 
+  useEffect(() => { down.current = false; }, [open]);
+
   if (!open) return null;
+  const height = fullHeight ? 'h-dvh max-h-dvh sm:h-[min(94dvh,900px)]' : 'max-h-[calc(100dvh-env(safe-area-inset-top)-.75rem)] sm:max-h-[min(90dvh,52rem)]';
+  const body = bodyClassName || 'space-y-4 px-4 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-5 sm:py-5';
   return createPortal(
     <div
       ref={layer}
@@ -117,9 +123,9 @@ export default function Dialog({ open, title, onClose, children, size = 'md', cl
         role='dialog'
         aria-modal='true'
         aria-labelledby={titleId}
-        className={`ui-card relative flex max-h-[calc(100dvh-env(safe-area-inset-top)-.75rem)] w-full min-w-0 animate-pop flex-col rounded-b-none shadow-(--ui-shadow) outline-none sm:max-h-[min(90dvh,52rem)] sm:rounded-2xl ${sizes[size] || sizes.md}`}
+        className={`ui-card relative flex w-full min-w-0 animate-pop flex-col overflow-hidden rounded-b-none shadow-(--ui-shadow) outline-none sm:rounded-2xl ${height} ${sizes[size] || sizes.md}`}
       >
-        <span aria-hidden='true' className='mx-auto mt-2 h-1 w-10 shrink-0 rounded-full bg-line sm:hidden' />
+        {!fullHeight && <span aria-hidden='true' className='mx-auto mt-2 h-1 w-10 shrink-0 rounded-full bg-line sm:hidden' />}
         <header className='flex shrink-0 items-center justify-between gap-3 border-b border-line/70 px-4 py-3 sm:px-5 sm:py-4'>
           <h2 id={titleId} className='min-w-0 flex-1 wrap-break-word text-base font-extrabold leading-tight'>{title || 'Thông tin'}</h2>
           <button
@@ -128,13 +134,10 @@ export default function Dialog({ open, title, onClose, children, size = 'md', cl
             aria-label='Đóng cửa sổ'
             onClick={close}
             className='grid size-10 shrink-0 cursor-pointer place-items-center rounded-lg text-mute hover:bg-raise hover:text-fg focus-visible:outline-2 focus-visible:outline-lime disabled:opacity-50'
-          >
-            <IconX size={19} />
-          </button>
+          ><IconX size={19} /></button>
         </header>
-        <div className='min-h-0 min-w-0 space-y-4 overflow-y-auto overscroll-contain px-4 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-5 sm:py-5'>
-          {children}
-        </div>
+        <div className={`min-h-0 min-w-0 ${fullHeight ? 'flex-1' : ''} overflow-y-auto overscroll-contain ${body}`}>{children}</div>
+        {footer && <footer className='shrink-0 border-t border-line bg-panel px-4 py-3 pb-[max(.75rem,env(safe-area-inset-bottom))] sm:px-5'>{footer}</footer>}
       </section>
     </div>, document.body
   );

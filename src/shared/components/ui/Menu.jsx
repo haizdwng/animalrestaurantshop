@@ -21,16 +21,15 @@ export default function Menu({ items = [], label = 'Tùy chọn', disabled = fal
   useEffect(() => {
     if (!open) return;
     const enabled = () => [...(menu.current?.querySelectorAll('button:not([disabled])') || [])];
-    enabled()[0]?.focus({ preventScroll: true });
+    (enabled()[0] || menu.current)?.focus({ preventScroll: true });
 
     const outside = (event) => {
       if (!menu.current?.contains(event.target) && !button.current?.contains(event.target)) close();
     };
-    const scroll = (event) => {
-      if (!menu.current?.contains(event.target)) close();
-    };
+    const scroll = (event) => { if (!menu.current?.contains(event.target)) close(); };
     const resize = () => close();
     const keyboard = (event) => {
+      if (!menu.current?.contains(document.activeElement) && document.activeElement !== button.current) return;
       if (event.key === 'Escape') {
         event.preventDefault();
         event.stopPropagation();
@@ -38,6 +37,7 @@ export default function Menu({ items = [], label = 'Tùy chọn', disabled = fal
         return;
       };
       if (event.key === 'Tab') {
+        event.preventDefault();
         close(true);
         return;
       };
@@ -46,14 +46,13 @@ export default function Menu({ items = [], label = 'Tùy chọn', disabled = fal
       const index = actions.indexOf(document.activeElement);
       let next;
       if (event.key === 'ArrowDown') next = (index + 1) % actions.length;
-      else if (event.key === 'ArrowUp') next = (index - 1 + actions.length) % actions.length;
+      else if (event.key === 'ArrowUp') next = index < 0 ? actions.length - 1 : (index - 1 + actions.length) % actions.length;
       else if (event.key === 'Home') next = 0;
       else if (event.key === 'End') next = actions.length - 1;
       else return;
       event.preventDefault();
       actions[next]?.focus({ preventScroll: true });
     };
-
     document.addEventListener('pointerdown', outside, true);
     document.addEventListener('keydown', keyboard, true);
     window.addEventListener('scroll', scroll, true);
@@ -66,19 +65,21 @@ export default function Menu({ items = [], label = 'Tùy chọn', disabled = fal
     };
   }, [open]);
 
-  useEffect(() => {
-    if (disabled || !shown.length) setPosition(null);
-  }, [disabled, shown.length]);
+  useEffect(() => { if (disabled || !shown.length) setPosition(null); }, [disabled, shown.length]);
 
   const toggle = () => {
     if (disabled || !shown.length || !button.current) return;
     if (open) return close(true);
     const rect = button.current.getBoundingClientRect();
-    const width = Math.min(240, window.innerWidth - 24);
-    const height = Math.min(window.innerHeight - 24, shown.length * 44 + 12);
-    const top = rect.bottom + height + 8 < window.innerHeight ? rect.bottom + 6 : Math.max(12, rect.top - height - 6);
+    const width = Math.min(240, Math.max(0, window.innerWidth - 24));
+    const desired = shown.length * 44 + 12;
+    const below = Math.max(0, window.innerHeight - rect.bottom - 18);
+    const above = Math.max(0, rect.top - 18);
+    const placeBelow = below >= desired || below >= above;
+    const maxHeight = Math.min(desired, placeBelow ? below : above);
+    const top = placeBelow ? rect.bottom + 6 : rect.top - maxHeight - 6;
     const left = Math.max(12, Math.min(rect.right - width, window.innerWidth - width - 12));
-    setPosition({ top, left, width, maxHeight: Math.min(height, window.innerHeight - top - 12) });
+    setPosition({ top: Math.max(12, top), left, width, maxHeight });
   };
 
   if (!shown.length) return null;
@@ -98,7 +99,16 @@ export default function Menu({ items = [], label = 'Tùy chọn', disabled = fal
         <IconDotsVertical size={19} />
       </button>
       {open && createPortal(
-        <div id={menuId} ref={menu} role='menu' aria-label={label} data-floating-menu='' style={position} className='fixed z-[90] overflow-auto overscroll-contain rounded-xl border border-line bg-panel p-1.5 shadow-(--ui-shadow) animate-pop'>
+        <div
+          id={menuId}
+          ref={menu}
+          tabIndex={-1}
+          role='menu'
+          aria-label={label}
+          data-floating-menu=''
+          style={position}
+          className='fixed z-[90] overflow-auto overscroll-contain rounded-xl border border-line bg-panel p-1.5 shadow-(--ui-shadow) animate-pop'
+        >
           {shown.map(({ id, label: itemLabel, Icon, onClick, danger, disabled: itemDisabled, requestAction = false }, index) => (
             <button
               key={id ?? index}

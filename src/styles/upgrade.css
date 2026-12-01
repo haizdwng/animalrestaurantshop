@@ -1,4 +1,4 @@
-/* Shared responsive controls; keep the current Tailwind design tokens. */
+/* Shared responsive controls; preserve the current Tailwind theme and shimmer. */
 :root {
   accent-color: var(--color-lime);
   --ui-focus: 0 0 0 3px color-mix(in srgb, var(--color-lime) 25%, transparent);
@@ -19,40 +19,29 @@
     touch-action: pan-y;
   }
 
-  input:disabled, select:disabled, textarea:disabled {
-    cursor: not-allowed;
-  }
-
-  [role='dialog'] {
-    overscroll-behavior: contain;
-  }
+  input:disabled, select:disabled, textarea:disabled { cursor: not-allowed; }
+  [role='dialog'] { overscroll-behavior: contain; }
 
   @media (max-width: 767px) {
     html { scrollbar-gutter: auto; }
     body { min-width: 0; }
-    input:not([type='checkbox']):not([type='radio']):not([type='range']), select, textarea {
-      font-size: 16px;
-    }
+    /* Keep numeric/text fields at 16px on iOS even when utility classes use text-sm. */
+    .ui-control input:not([type='checkbox']):not([type='radio']):not([type='range']),
+    .ui-control:is(select, textarea) { font-size: 16px !important; }
     [role='tablist'] { scroll-padding-inline: .5rem; }
   }
 }
 
 @layer components {
-  .ui-card, .ui-panel {
-    min-width: 0;
-  }
-
-  .ui-control:has(:disabled) {
+  .ui-card, .ui-panel { min-width: 0; }
+  .ui-control[data-field-disabled='true'], .ui-control:disabled {
     opacity: .7;
     border-color: var(--color-line);
   }
-
-  .ui-control:focus-within {
-    border-color: var(--color-lime);
-    box-shadow: var(--ui-focus);
-  }
-
+  .ui-control:focus-within { border-color: var(--color-lime); box-shadow: var(--ui-focus); }
   .ui-nav-item[aria-current='page'], .ui-nav-item[aria-selected='true'] {
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-lime) 15%, transparent);
   }
+  .ui-control input:focus-visible { outline: none; }
+  .ui-card img, .ui-panel img { max-width: 100%; }
 }

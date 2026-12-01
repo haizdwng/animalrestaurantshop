@@ -1,57 +1,58 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+const initial = (enabled, key) => ({ key, data: null, loading: Boolean(enabled), error: '' });
+
 export default function useRemoteResource(fetcher, enabled = true, resourceKey = null) {
-  const [data, setData] = useState(null);
-  const [loading, setLoading] = useState(Boolean(enabled));
-  const [error, setError] = useState('');
-  const active = useRef(false);
-  const version = useRef(0);
-  const inFlight = useRef(null);
+  const [state, setState] = useState(() => initial(enabled, resourceKey));
+  const current = useRef(null);
   const fetcherRef = useRef(fetcher);
   fetcherRef.current = fetcher;
 
   const reload = useCallback(() => {
-    if (!active.current) return Promise.resolve(null);
-    if (inFlight.current) return inFlight.current;
-    const id = version.current;
-    setLoading(true);
-    setError('');
-
+    const session = current.current;
+    if (!session) return Promise.resolve(null);
+    if (session.operation) return session.operation;
     const fetchResource = fetcherRef.current;
+    const active = () => current.current === session;
+    setState((previous) => ({ ...previous, loading: true, error: '' }));
+
     const operation = Promise.resolve().then(() => {
-      if (!active.current || id !== version.current) return null;
+      if (!active()) return null;
       return fetchResource();
-    }).then((next) => {
-      if (!active.current || id !== version.current) return null;
-      setData(next);
-      return next;
-    }).catch((failure) => {
-      if (active.current && id === version.current) setError(failure?.message || 'Không tải được dữ liệu');
+    }).then((data) => {
+      if (!active()) return null;
+      setState({ key: session.key, data, loading: false, error: '' });
+      return data;
+    }).catch((error) => {
+      if (active()) setState((previous) => ({ ...previous, loading: false, error: error?.message || 'Không tải được dữ liệu' }));
       return null;
     }).finally(() => {
-      if (id !== version.current) return;
-      inFlight.current = null;
-      if (active.current) setLoading(false);
+      if (active()) session.operation = null;
     });
-    inFlight.current = operation;
+    session.operation = operation;
     return operation;
   }, []);
 
-  useEffect(() => {
-    version.current += 1;
-    inFlight.current = null;
-    active.current = enabled;
-    setData(null);
-    setError('');
-    setLoading(Boolean(enabled));
-    if (enabled) reload();
+  const setData = useCallback((value) => {
+    const session = current.current;
+    if (!session || session.key !== resourceKey) return;
+    setState((previous) => {
+      if (current.current !== session || previous.key !== session.key) return previous;
+      return { ...previous, data: typeof value === 'function' ? value(previous.data) : value };
+    });
+  }, [resourceKey]);
 
+  useEffect(() => {
+    setState(initial(enabled, resourceKey));
+    if (!enabled) return;
+    const session = { key: resourceKey, operation: null };
+    current.current = session;
+    reload();
     return () => {
-      active.current = false;
-      version.current += 1;
-      inFlight.current = null;
+      if (current.current === session) current.current = null;
     };
   }, [enabled, resourceKey, reload]);
 
-  return { data, setData, loading, error, reload };
+  const visible = enabled && state.key === resourceKey ? state : initial(enabled, resourceKey);
+  return { data: visible.data, setData, loading: visible.loading, error: visible.error, reload };
 };

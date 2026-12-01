@@ -1,69 +1,57 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import * as api from '@/shared/library/api';
 
-const INITIAL = { tabs: null, loading: false, error: '', ready: null, readyMessage: '' };
+const initial = (identity, loading = false) => ({ identity, tabs: null, loading, error: '', ready: null, readyMessage: '' });
 
 export default function useShop(enabled, skipReady = false, identity = null) {
-  const [shop, setShop] = useState(INITIAL);
-  const version = useRef(0);
-  const active = useRef(false);
-  const inFlight = useRef(null);
-  const skipReadyRef = useRef(skipReady);
-  skipReadyRef.current = skipReady;
+  const [shop, setShop] = useState(() => initial(identity, enabled));
+  const current = useRef(null);
 
   const load = useCallback(() => {
-    if (!active.current) return Promise.resolve(null);
-    if (inFlight.current) return inFlight.current;
-    const id = version.current;
-    const valid = () => active.current && id === version.current;
+    const session = current.current;
+    if (!session) return Promise.resolve(null);
+    if (session.operation) return session.operation;
+    const valid = () => current.current === session;
     setShop((previous) => ({ ...previous, loading: true, error: '' }));
 
     const operation = (async () => {
-      if (!skipReadyRef.current) {
-        try {
-          await api.checkShopReady();
-        } catch (error) {
-          if (!valid()) return null;
-          if (error.code === 'UNAUTHORIZED' || error.code === 'STALE_SESSION') return null;
-          if (error.code === 'API_ERROR' && error.status === 200 && error.message === 'Hãy sao lưu dữ liệu trước khi vào cửa hàng') {
-            setShop({ ...INITIAL, ready: false, readyMessage: error.message });
-          } else {
-            setShop((previous) => ({ ...previous, loading: false, error: error.message }));
-          };
-          return null;
-        };
-      };
-      if (!valid()) return null;
       try {
-        const response = await api.getShop();
+        if (!session.skipReady) await api.checkShopReady({ signal: session.controller.signal });
         if (!valid()) return null;
-        setShop({ tabs: response.tabs, loading: false, error: '', ready: true, readyMessage: '' });
+        const response = await api.getShop({ signal: session.controller.signal });
+        if (!valid()) return null;
+        setShop({ ...initial(session.identity), tabs: response.tabs, ready: true });
         return response;
       } catch (error) {
-        if (valid()) setShop((previous) => ({ ...previous, loading: false, error: error.message || 'Không tải được cửa hàng' }));
+        if (!valid() || ['UNAUTHORIZED', 'STALE_SESSION', 'ABORTED'].includes(error.code)) return null;
+        if (error.code === 'API_ERROR' && error.status === 200 && error.message === 'Hãy sao lưu dữ liệu trước khi vào cửa hàng') {
+          setShop({ ...initial(session.identity), ready: false, readyMessage: error.message });
+        } else {
+          setShop((previous) => ({ ...previous, loading: false, error: error.message || 'Không tải được cửa hàng' }));
+        };
         return null;
       };
     })().finally(() => {
-      if (id !== version.current) return;
-      inFlight.current = null;
-      if (active.current) setShop((previous) => ({ ...previous, loading: false }));
+      if (!valid()) return;
+      session.operation = null;
+      setShop((previous) => ({ ...previous, loading: false }));
     });
-    inFlight.current = operation;
+    session.operation = operation;
     return operation;
   }, []);
 
   useEffect(() => {
-    version.current += 1;
-    active.current = enabled;
-    inFlight.current = null;
-    setShop({ ...INITIAL, loading: enabled });
-    if (enabled) load();
+    setShop(initial(identity, enabled));
+    if (!enabled) return;
+    const session = { identity, skipReady, controller: new AbortController(), operation: null };
+    current.current = session;
+    load();
     return () => {
-      active.current = false;
-      version.current += 1;
-      inFlight.current = null;
+      if (current.current === session) current.current = null;
+      session.controller.abort();
     };
   }, [enabled, identity, skipReady, load]);
 
-  return { shop, load, applyPurchase: load };
+  const visible = enabled && shop.identity === identity ? shop : initial(identity, enabled);
+  return { shop: visible, load, applyPurchase: load };
 };

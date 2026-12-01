@@ -1,8 +1,16 @@
 import { hasValidPrice, nodeOptions } from '@/features/shop/cartUtils';
+
 export const hasPrice = hasValidPrice;
-export const initials = (name) => String(name || '').split(/\s+/).filter(Boolean).slice(0, 2).map((word) => word[0]).join('').toUpperCase();
+
+export const initials = (name) => String(name || '').trim().split(/\s+/).filter(Boolean).slice(0, 2).map((word) => Array.from(word)[0]).join('').toUpperCase();
+
+export function searchText(value) {
+  return String(value ?? '').normalize('NFD').replace(/\p{M}/gu, '').replace(/[đĐ]/g, 'd').toLowerCase().trim();
+};
+
 export function matches(node, needle) {
-  if (!needle) return true;
-  if (String(node?.name || '').toLowerCase().includes(needle) || String(node?.key || '').toLowerCase().includes(needle) || String(node?.description || '').toLowerCase().includes(needle)) return true;
-  return nodeOptions(node).some((option) => matches(option, needle));
+  const query = searchText(needle);
+  if (!query) return true;
+  if ([node?.name, node?.key, node?.description].some((value) => searchText(value).includes(query))) return true;
+  return nodeOptions(node).some((option) => matches(option, query));
 };
