@@ -1,101 +1,14 @@
-import { $ as Coin, At as require_jsx_runtime, Ct as IconRefresh, Dt as IconAlertTriangle, Et as IconChevronRight, I as ADMIN_MAX_QTY, It as require_react, L as buy, Lt as __toESM, N as createTransaction, Nt as useNavigate, Ot as createReactComponent, Pt as useParams, Q as isAdmin, Tt as IconCircleCheck, _t as toastError, a as formatNumber, bt as useRequestPending, ct as Spinner, dt as Select, gt as toast, kt as Badge, mt as Dialog, ot as Skeleton, st as ErrorState, tt as SearchInput, vt as Field, xt as IconX, yt as Button } from "./index.js";
+import { At as SearchInput, Ct as putInCart, Dt as validAmount, Et as subtotalFor, F as createTransaction, Ft as Skeleton, It as ErrorState, Jt as Field, Kt as toast, Lt as Spinner, Ot as Coin, Qt as IconX, R as ADMIN_MAX_QTY, St as purchasedQuantity, Tt as resolveCart, Vt as Select, Wt as Dialog, Xt as useRequestPending, Yt as Button, Zt as getPendingRequestCount, _t as nodePurchaseStatus, a as formatNumber, an as IconAlertTriangle, at as cartTotal, bt as pathKeys, cn as require_jsx_runtime, ct as effectiveDisplay, dn as useNavigate, dt as inspectPath, en as IconRefresh, et as isAdmin, fn as useParams, ft as isAvailable, gt as nodeOptions, hn as __toESM, ht as lineMaximum, in as IconChevronRight, it as cartPayload, lt as hasOptions, mn as require_react, mt as leafPaths, nt as cartCount, on as createReactComponent, ot as clampCartQuantity, pt as isDirectlyAvailable, qt as toastError, rn as IconCircleCheck, rt as cartLineId, sn as Badge, st as createCartLine, tt as addCategoryToCart, ut as hasValidPrice, vt as ownedLabel, wt as removeCategoryFromCart, xt as pathPurchaseStatus, yt as ownedValue, z as buy } from "./index.js";
 import { t as IconTrash } from "./IconTrash.js";
 import { n as IconPencil, t as usePaginatedData } from "./usePaginatedData.js";
-import { C as putInCart, E as IconStar, S as ownedValue, T as resolveCart, _ as isDirectlyAvailable, a as cartCount, b as nodeType, c as cartTotal, d as effectiveDisplay, f as findLine, g as isAvailable, h as initialSelections, i as addCategoryToCart, l as clampCartQuantity, m as hasValidPrice, n as hasPrice, o as cartLineId, p as hasOptions, r as matches, s as cartPayload, t as Tile, u as createCartLine, v as lineMaximum, w as removeCategoryFromCart, x as ownedLabel, y as nodeOptions } from "./Tile.js";
 import { a as IconClock, i as IconQrcode, t as PaymentDialog } from "./PaymentDialog.js";
-import { n as IconMusic, r as IconDeviceGamepad2, t as IconUsers } from "./IconUsers.js";
-import { n as IconCheck, t as IconPhoto } from "./IconPhoto.js";
-import { n as IconLock } from "./clipboard.js";
+import { n as hasPrice, r as matches, t as Tile } from "./Tile.js";
+import { t as IconCheck } from "./IconCheck.js";
+import { t as IconLock } from "./IconLock.js";
 import { t as IconPlus } from "./IconPlus.js";
+import { t as CatalogIcon } from "./CatalogIcon.js";
 /**
-* @license @tabler/icons-react v3.53.0 - MIT
-*
-* This source code is licensed under the MIT license.
-* See the LICENSE file in the root directory of this source tree.
-*/
-var IconBox = /* @__PURE__ */ createReactComponent("outline", "box", "Box", [
-	["path", {
-		"d": "M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5",
-		"key": "svg-0"
-	}],
-	["path", {
-		"d": "M12 12l8 -4.5",
-		"key": "svg-1"
-	}],
-	["path", {
-		"d": "M12 12l0 9",
-		"key": "svg-2"
-	}],
-	["path", {
-		"d": "M12 12l-8 -4.5",
-		"key": "svg-3"
-	}]
-]);
-/**
-* @license @tabler/icons-react v3.53.0 - MIT
-*
-* This source code is licensed under the MIT license.
-* See the LICENSE file in the root directory of this source tree.
-*/
-var IconChefHat = /* @__PURE__ */ createReactComponent("outline", "chef-hat", "ChefHat", [["path", {
-	"d": "M12 3c1.918 0 3.52 1.35 3.91 3.151a4 4 0 0 1 2.09 7.723l0 7.126h-12v-7.126a4 4 0 1 1 2.092 -7.723a4 4 0 0 1 3.908 -3.151",
-	"key": "svg-0"
-}], ["path", {
-	"d": "M6.161 17.009l11.839 -.009",
-	"key": "svg-1"
-}]]);
-/**
-* @license @tabler/icons-react v3.53.0 - MIT
-*
-* This source code is licensed under the MIT license.
-* See the LICENSE file in the root directory of this source tree.
-*/
-var IconFish = /* @__PURE__ */ createReactComponent("outline", "fish", "Fish", [
-	["path", {
-		"d": "M16.69 7.44a6.973 6.973 0 0 0 -1.69 4.56c0 1.747 .64 3.345 1.699 4.571",
-		"key": "svg-0"
-	}],
-	["path", {
-		"d": "M2 9.504c7.715 8.647 14.75 10.265 20 2.498c-5.25 -7.761 -12.285 -6.142 -20 2.504",
-		"key": "svg-1"
-	}],
-	["path", {
-		"d": "M18 11v.01",
-		"key": "svg-2"
-	}],
-	["path", {
-		"d": "M11.5 10.5c-.667 1 -.667 2 0 3",
-		"key": "svg-3"
-	}]
-]);
-/**
-* @license @tabler/icons-react v3.53.0 - MIT
-*
-* This source code is licensed under the MIT license.
-* See the LICENSE file in the root directory of this source tree.
-*/
-var IconFlower = /* @__PURE__ */ createReactComponent("outline", "flower", "Flower", [["path", {
-	"d": "M9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0",
-	"key": "svg-0"
-}], ["path", {
-	"d": "M12 2a3 3 0 0 1 3 3c0 .562 -.259 1.442 -.776 2.64l-.724 1.36l1.76 -1.893c.499 -.6 .922 -1 1.27 -1.205a2.968 2.968 0 0 1 4.07 1.099a3.011 3.011 0 0 1 -1.09 4.098c-.374 .217 -.99 .396 -1.846 .535l-2.664 .366l2.4 .326c1 .145 1.698 .337 2.11 .576a3.011 3.011 0 0 1 1.09 4.098a2.968 2.968 0 0 1 -4.07 1.098c-.348 -.202 -.771 -.604 -1.27 -1.205l-1.76 -1.893l.724 1.36c.516 1.199 .776 2.079 .776 2.64a3 3 0 0 1 -6 0c0 -.562 .259 -1.442 .776 -2.64l.724 -1.36l-1.76 1.893c-.499 .601 -.922 1 -1.27 1.205a2.968 2.968 0 0 1 -4.07 -1.098a3.011 3.011 0 0 1 1.09 -4.098c.374 -.218 .99 -.396 1.846 -.536l2.664 -.366l-2.4 -.325c-1 -.145 -1.698 -.337 -2.11 -.576a3.011 3.011 0 0 1 -1.09 -4.099a2.968 2.968 0 0 1 4.07 -1.099c.348 .203 .771 .604 1.27 1.205l1.76 1.894c-1 -2.292 -1.5 -3.625 -1.5 -4a3 3 0 0 1 3 -3",
-	"key": "svg-1"
-}]]);
-/**
-* @license @tabler/icons-react v3.53.0 - MIT
-*
-* This source code is licensed under the MIT license.
-* See the LICENSE file in the root directory of this source tree.
-*/
-var IconMail = /* @__PURE__ */ createReactComponent("outline", "mail", "Mail", [["path", {
-	"d": "M3 7a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-10",
-	"key": "svg-0"
-}], ["path", {
-	"d": "M3 7l9 6l9 -6",
-	"key": "svg-1"
-}]]);
-/**
-* @license @tabler/icons-react v3.53.0 - MIT
+* @license @tabler/icons-react v3.54.0 - MIT
 *
 * This source code is licensed under the MIT license.
 * See the LICENSE file in the root directory of this source tree.
@@ -105,7 +18,7 @@ var IconMinus = /* @__PURE__ */ createReactComponent("outline", "minus", "Minus"
 	"key": "svg-0"
 }]]);
 /**
-* @license @tabler/icons-react v3.53.0 - MIT
+* @license @tabler/icons-react v3.54.0 - MIT
 *
 * This source code is licensed under the MIT license.
 * See the LICENSE file in the root directory of this source tree.
@@ -137,35 +50,7 @@ var IconPackageOff = /* @__PURE__ */ createReactComponent("outline", "package-of
 	}]
 ]);
 /**
-* @license @tabler/icons-react v3.53.0 - MIT
-*
-* This source code is licensed under the MIT license.
-* See the LICENSE file in the root directory of this source tree.
-*/
-var IconPlant2 = /* @__PURE__ */ createReactComponent("outline", "plant-2", "Plant2", [
-	["path", {
-		"d": "M2 9a10 10 0 1 0 20 0",
-		"key": "svg-0"
-	}],
-	["path", {
-		"d": "M12 19a10 10 0 0 1 10 -10",
-		"key": "svg-1"
-	}],
-	["path", {
-		"d": "M2 9a10 10 0 0 1 10 10",
-		"key": "svg-2"
-	}],
-	["path", {
-		"d": "M12 4a9.7 9.7 0 0 1 2.99 7.5",
-		"key": "svg-3"
-	}],
-	["path", {
-		"d": "M9.01 11.5a9.7 9.7 0 0 1 2.99 -7.5",
-		"key": "svg-4"
-	}]
-]);
-/**
-* @license @tabler/icons-react v3.53.0 - MIT
+* @license @tabler/icons-react v3.54.0 - MIT
 *
 * This source code is licensed under the MIT license.
 * See the LICENSE file in the root directory of this source tree.
@@ -175,7 +60,7 @@ var IconPlayerPlay = /* @__PURE__ */ createReactComponent("outline", "player-pla
 	"key": "svg-0"
 }]]);
 /**
-* @license @tabler/icons-react v3.53.0 - MIT
+* @license @tabler/icons-react v3.54.0 - MIT
 *
 * This source code is licensed under the MIT license.
 * See the LICENSE file in the root directory of this source tree.
@@ -195,30 +80,6 @@ var IconShoppingCart = /* @__PURE__ */ createReactComponent("outline", "shopping
 	}],
 	["path", {
 		"d": "M6 5l14 1l-1 7h-13",
-		"key": "svg-3"
-	}]
-]);
-/**
-* @license @tabler/icons-react v3.53.0 - MIT
-*
-* This source code is licensed under the MIT license.
-* See the LICENSE file in the root directory of this source tree.
-*/
-var IconWheat = /* @__PURE__ */ createReactComponent("outline", "wheat", "Wheat", [
-	["path", {
-		"d": "M12.014 21.514v-3.75",
-		"key": "svg-0"
-	}],
-	["path", {
-		"d": "M5.93 9.504l-.43 1.604c-.712 2.659 .866 5.391 3.524 6.105c.997 .268 1.993 .535 2.99 .801v-3.44c-.164 -2.105 -1.637 -3.879 -3.676 -4.426l-2.408 -.644",
-		"key": "svg-1"
-	}],
-	["path", {
-		"d": "M13.744 11.164c.454 -.454 .815 -.994 1.061 -1.587c.246 -.594 .372 -1.23 .372 -1.873c0 -.643 -.126 -1.279 -.372 -1.872c-.246 -.594 -.606 -1.133 -1.061 -1.588l-1.73 -1.73l-1.73 1.73c-.454 .454 -.815 .994 -1.06 1.588c-.246 .594 -.372 1.23 -.373 1.872c0 .643 .127 1.279 .373 1.873c.246 .594 .606 1.133 1.06 1.587",
-		"key": "svg-2"
-	}],
-	["path", {
-		"d": "M18.099 9.504l.43 1.604c.712 2.659 -.866 5.391 -3.525 6.105c-.997 .268 -1.994 .535 -2.99 .801v-3.44c.164 -2.105 1.637 -3.879 3.677 -4.426l2.408 -.644",
 		"key": "svg-3"
 	}]
 ]);
@@ -443,316 +304,214 @@ function TopUp({ user, onPaid }) {
 }
 // src/features/shop/config.js
 var TOPUP = "topup";
-var CATEGORY_ICONS = {
-	letters: IconMail,
-	customers: IconUsers,
-	musicians: IconMusic,
-	memorials: IconPhoto,
-	foods: IconChefHat,
-	plants: IconPlant2,
-	fishes: IconFish,
-	flowers: IconFlower,
-	vegetables: IconWheat,
-	frames: IconPhoto,
-	dolls: IconDeviceGamepad2,
-	items: IconBox,
-	specials: IconStar
-};
 // src/features/shop/QuantityPicker.jsx
-function QuantityPicker({ value, max, disabled = false, onChange, onEnter, compact = false }) {
-	const change = (nextValue) => onChange(clampCartQuantity(nextValue, max));
-	const buttonClass = "grid shrink-0 cursor-pointer place-items-center text-mute transition hover:bg-raise hover:text-fg focus-visible:outline-2 focus-visible:outline-lime disabled:cursor-not-allowed disabled:opacity-30";
-	const input = /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: `flex items-stretch overflow-hidden rounded-lg border border-line bg-bg transition-colors focus-within:border-lime focus-within:ring-2 focus-within:ring-lime/15 ${compact ? "h-9" : "h-12"}`,
-		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-				type: "button",
-				"aria-label": "Giảm số lượng",
-				disabled: disabled || value <= 1,
-				onClick: () => change(value - 1),
-				className: `${buttonClass} ${compact ? "w-9" : "w-12"}`,
-				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(IconMinus, { size: compact ? 15 : 18 })
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-				type: "number",
-				inputMode: "numeric",
-				min: 1,
-				max,
-				"aria-label": "Số lượng vật phẩm",
-				value,
-				disabled,
-				onChange: (event) => change(event.target.value),
-				onKeyDown: (event) => {
-					if (event.key === "Enter" && onEnter) {
-						event.preventDefault();
-						onEnter();
-					}
-				},
-				className: `min-w-0 flex-1 bg-transparent text-center font-bold tabular-nums outline-none disabled:opacity-60 ${compact ? "w-13 text-xs" : "text-lg"}`
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-				type: "button",
-				"aria-label": "Tăng số lượng",
-				disabled: disabled || value >= max,
-				onClick: () => change(value + 1),
-				className: `${buttonClass} ${compact ? "w-9" : "w-12"}`,
-				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(IconPlus, { size: compact ? 15 : 18 })
-			})
-		]
-	});
-	if (compact) return input;
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-			className: "mb-1.5 block text-[11px] font-medium text-mute",
-			children: "Số lượng mỗi lần mua"
-		}),
-		input,
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-			className: "mt-2 grid grid-cols-4 gap-1.5",
-			children: [.../* @__PURE__ */ new Set([
-				1,
-				5,
-				10,
-				max
-			])].map((quantity) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-				type: "button",
-				disabled: disabled || quantity > max,
-				onClick: () => change(quantity),
-				className: `h-8 cursor-pointer rounded-lg border text-[11px] font-bold tabular-nums transition disabled:cursor-not-allowed disabled:opacity-30 ${value === quantity ? "border-lime bg-lime text-bg" : "border-line bg-raise text-mute hover:text-fg"}`,
-				children: quantity.toLocaleString("vi-VN")
-			}, quantity))
-		})
-	] });
-}
-// src/features/shop/ShopNodeSelector.jsx
-var has = (value, key) => Object.prototype.hasOwnProperty.call(value || {}, key);
-function OptionLabel({ node, inheritedPrice, inheritedDisplay }) {
-	const price = node.price === void 0 ? inheritedPrice : node.price;
-	const owned = ownedLabel(node);
-	const display = effectiveDisplay(node, [inheritedDisplay]);
-	const blocked = node.canPurchase === false || node.conditions?.some((condition) => condition.met !== true);
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: "flex min-w-0 flex-1 items-start gap-2",
-		children: [display.image && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Tile, { p: {
-			...node,
-			image: display.image
-		} }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			className: "flex min-w-0 flex-1 flex-col gap-1",
-			children: [
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-					className: "flex min-w-0 flex-wrap items-center gap-2 text-xs font-semibold",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-						className: "min-w-0 wrap-break-word",
-						children: node.name || node.key
-					}), blocked && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(IconLock, {
-						size: 13,
-						className: "text-bad"
-					})]
-				}),
-				node.description?.trim() && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-					className: "text-[11px] leading-relaxed text-mute",
-					children: node.description
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-					className: "flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10px] text-mute",
-					children: [owned && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [owned, typeof node.owned === "number" && display.unit ? ` ${display.unit}` : ""] }), price !== void 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-						className: "font-semibold text-coin",
-						children: [formatNumber(price), " xu"]
-					})]
-				})
-			]
-		})]
-	});
-}
-function ShopNodeSelector({ node, selections = {}, onChange, insideGrouped = false, inheritedPrice = 0, inheritedDisplay = {}, depth = 0 }) {
-	const groupId = (0, import_react.useId)();
-	const type = nodeType(node);
-	const options = Object.entries(node.options || {});
-	const activeKeys = Object.keys(selections);
-	if (type === "default") return null;
-	if (depth >= 62) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-		role: "alert",
-		className: "text-xs text-bad",
-		children: "Cấu hình lựa chọn vượt độ sâu cho phép."
-	});
-	const nextInheritedPrice = type === "grouped" ? 0 : node.price ?? inheritedPrice;
-	const nextInheritedDisplay = effectiveDisplay(node, [inheritedDisplay]);
-	const update = (key, selection, checked, exclusive) => {
-		const next = exclusive ? {} : { ...selections };
-		if (checked) next[key] = selection;
-		else delete next[key];
-		onChange(next);
+function QuantityPicker({ value, label = "Số lượng", min = 1, step = 1, max, unit, disabled = false, onChange, onEnter, compact = false }) {
+	const [draft, setDraft] = (0, import_react.useState)(String(value));
+	(0, import_react.useEffect)(() => setDraft(String(value)), [
+		value,
+		min,
+		step,
+		max
+	]);
+	const locked = disabled || max < min;
+	const change = (next) => {
+		if (!locked) {
+			const n = clampCartQuantity(next, max, min, step);
+			setDraft(String(n));
+			onChange(n);
+		}
 	};
-	if (type === "grouped") return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("fieldset", {
-		className: "min-w-0 space-y-3 rounded-xl border border-line bg-bg p-3 sm:p-4",
+	const buttonClass = "grid shrink-0 cursor-pointer place-items-center text-mute transition hover:bg-raise hover:text-fg disabled:cursor-not-allowed disabled:opacity-30";
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: "min-w-0",
 		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("legend", {
-				className: "px-1 text-xs font-extrabold",
-				children: node.name || "Các nhóm lựa chọn"
-			}),
-			node.description?.trim() && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-				className: "text-[11px] text-mute",
-				children: node.description
-			}),
-			options.map(([key, child]) => {
-				const required = child.required !== false;
-				const active = has(selections, key);
-				return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "min-w-0 space-y-2 rounded-xl border border-line bg-panel p-3",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-						className: "flex min-w-0 cursor-pointer items-center gap-2",
-						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-								type: "checkbox",
-								checked: active,
-								disabled: required && active,
-								onChange: (event) => update(key, initialSelections(child, true), event.target.checked, false),
-								className: "size-4 shrink-0 accent-lime"
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: "min-w-0 flex-1 text-xs font-bold",
-								children: child.name || key
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: "shrink-0 text-[10px] text-mute",
-								children: required ? "Bắt buộc" : "Tùy chọn"
-							})
-						]
-					}), active && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ShopNodeSelector, {
-						node: child,
-						selections: selections[key],
-						onChange: (value) => update(key, value, true, false),
-						insideGrouped: true,
-						inheritedPrice: 0,
-						inheritedDisplay: nextInheritedDisplay,
-						depth: depth + 1
-					})]
-				}, key);
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-				className: "text-[10px] text-mute",
-				children: "Chọn tổ hợp hoàn chỉnh. Giá sản phẩm bằng giá cơ bản cộng các tùy chọn đã chọn."
-			})
-		]
-	});
-	const exclusive = type === "single" || type === "multiple" && !insideGrouped;
-	const maximum = node.maxSelections ?? options.length;
-	const minimum = node.minSelections ?? (type === "multiple" && insideGrouped ? 0 : 1);
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("fieldset", {
-		className: "min-w-0 space-y-2 rounded-xl border border-line bg-bg p-3 sm:p-4",
-		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("legend", {
-				className: "px-1 text-xs font-extrabold",
+			!compact && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+				className: "mb-1.5 text-[11px] font-medium text-mute",
 				children: [
-					node.name || "Lựa chọn",
-					" · ",
-					exclusive ? "Chọn 1" : `Chọn ${minimum}–${maximum}`
+					label,
+					unit ? ` (${unit})` : "",
+					" · Tối thiểu ",
+					min.toLocaleString("vi-VN"),
+					" · Bước ",
+					step.toLocaleString("vi-VN"),
+					" · Tối đa ",
+					max.toLocaleString("vi-VN")
 				]
 			}),
-			node.description?.trim() && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-				className: "pb-1 text-[11px] text-mute",
-				children: node.description
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: `flex items-stretch overflow-hidden rounded-lg border border-line bg-bg focus-within:border-lime ${compact ? "h-9" : "h-12"}`,
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						"aria-label": "Giảm số lượng",
+						disabled: locked || value <= min,
+						onClick: () => change(value - step),
+						className: `${buttonClass} ${compact ? "w-9" : "w-12"}`,
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(IconMinus, { size: 16 })
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+						type: "number",
+						inputMode: "numeric",
+						min,
+						max,
+						step,
+						"aria-label": label,
+						value: draft,
+						disabled: locked,
+						onChange: (e) => {
+							setDraft(e.target.value);
+							const n = Number(e.target.value);
+							if (validAmount(n, {
+								min,
+								step,
+								max
+							})) onChange(n);
+						},
+						onBlur: () => change(draft),
+						onKeyDown: (e) => {
+							if (e.key === "Enter") {
+								e.preventDefault();
+								if (validAmount(Number(draft), {
+									min,
+									step,
+									max
+								}) && Number(draft) === value) onEnter?.();
+								else change(draft);
+							}
+						},
+						className: "min-w-0 w-0 flex-1 bg-transparent text-center text-sm font-bold tabular-nums outline-none"
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						"aria-label": "Tăng số lượng",
+						disabled: locked || value >= max,
+						onClick: () => change(value + step),
+						className: `${buttonClass} ${compact ? "w-9" : "w-12"}`,
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(IconPlus, { size: 16 })
+					})
+				]
+			}),
+			!compact && max >= min && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "mt-2 grid grid-cols-2 gap-1.5 sm:grid-cols-4",
+				children: [.../* @__PURE__ */ new Set([
+					min,
+					Math.min(max, min + step),
+					Math.min(max, min + 4 * step),
+					max
+				])].map((n) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					type: "button",
+					disabled: locked,
+					onClick: () => change(n),
+					className: `min-h-8 rounded-lg border px-1 text-[11px] font-bold tabular-nums ${value === n ? "border-lime bg-lime text-bg" : "border-line bg-raise text-mute"}`,
+					children: n.toLocaleString("vi-VN")
+				}, n))
+			})
+		]
+	});
+}
+// src/features/shop/ShopNodeSelector.jsx
+function ShopNodeSelector({ node, path = [], onChange, ancestors = [], accountLimit, now }) {
+	const options = nodeOptions(node);
+	if (!options.length) return null;
+	const selected = options.find((child) => child.key === path[0]);
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: "min-w-0 space-y-2 rounded-xl border border-line bg-bg p-3",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+				className: "block text-xs font-bold",
+				children: node.name || node.key
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				className: "max-h-72 space-y-2 overflow-y-auto overscroll-contain pr-1",
-				children: options.map(([key, child]) => {
-					const checked = has(selections, key);
-					const disabled = child.canPurchase === false || (child.conditions || []).some((condition) => condition.met !== true);
-					return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: `min-w-0 rounded-lg border ${checked ? "border-lime/50 bg-lime/5" : "border-line bg-panel"}`,
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-							className: `flex min-w-0 items-start gap-3 p-3 ${disabled ? "opacity-70" : "cursor-pointer"}`,
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-									type: exclusive ? "radio" : "checkbox",
-									name: groupId,
-									checked,
-									disabled: disabled || !checked && !exclusive && activeKeys.length >= maximum,
-									onChange: (event) => update(key, initialSelections(child, insideGrouped), event.target.checked, exclusive),
-									className: "mt-0.5 size-4 shrink-0 accent-lime"
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(OptionLabel, {
-									node: child,
-									inheritedPrice: nextInheritedPrice,
-									inheritedDisplay: nextInheritedDisplay
-								}),
-								checked && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(IconCheck, {
-									size: 16,
-									className: "mt-0.5 shrink-0 text-lime"
-								})
-							]
-						}), checked && nodeType(child) !== "default" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "border-t border-line px-3 pb-3 pt-2",
-							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ShopNodeSelector, {
-								node: child,
-								selections: selections[key],
-								onChange: (value) => update(key, value, true, exclusive),
-								insideGrouped,
-								inheritedPrice: nextInheritedPrice,
-								inheritedDisplay: nextInheritedDisplay,
-								depth: depth + 1
+				className: "grid gap-2 sm:grid-cols-2",
+				children: options.map((child) => {
+					const status = nodePurchaseStatus(child, accountLimit, now, [...ancestors, node]);
+					const active = selected === child;
+					return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						type: "button",
+						"aria-pressed": active,
+						onClick: () => onChange([child.key, ...(leafPaths(child).find((p) => !inspectPath([
+							...ancestors,
+							node,
+							...p
+						], accountLimit, now).error) || leafPaths(child)[0] || []).slice(1).map((n) => n.key)]),
+						className: `min-w-0 rounded-lg border p-2.5 text-left ${active ? "border-lime bg-lime/10" : "border-line bg-panel"}`,
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "block wrap-break-word text-xs font-bold",
+								children: child.name || child.key
+							}),
+							ownedLabel(child) && !(status.kind === "owned" && child.owned === true) && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+								className: "mt-1 block wrap-break-word text-[11px] text-mute",
+								children: [ownedLabel(child), typeof child.owned === "number" && child.unit ? ` ${child.unit}` : ""]
+							}),
+							status.kind !== "available" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: `mt-1 block text-[10px] ${status.kind === "owned" ? "text-ok" : "text-mute"}`,
+								children: status.label
 							})
-						})]
-					}, key);
+						]
+					}, child.key);
 				})
 			}),
-			type === "multiple" && !insideGrouped && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-				className: "text-[10px] text-mute",
-				children: "Mỗi loại được lưu thành một dòng giỏ hàng riêng, với số lượng độc lập."
+			selected && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ShopNodeSelector, {
+				node: selected,
+				path: path.slice(1),
+				ancestors: [...ancestors, node],
+				accountLimit,
+				now,
+				onChange: (next) => onChange([selected.key, ...next])
 			})
 		]
 	});
 }
 // src/features/shop/BuyDialog.jsx
-function describeSelection(node, selections, ancestors = []) {
-	if (!node || !selections) return [];
-	const items = [];
-	for (const [key, selected] of Object.entries(selections)) {
-		const child = node.options?.[key];
-		if (!child) continue;
-		items.push({
-			node: child,
-			ancestors: [...ancestors, node]
-		});
-		items.push(...describeSelection(child, selected, [...ancestors, node]));
+function BuyDialog({ item, category, tabs, user, entries = [], editLine, maxQuantity = 100, now = Date.now(), onAdd, onRemove, onClose, onTopUp }) {
+	const getPath = () => editLine?.path ?? pathKeys(leafPaths(item).find((p) => !inspectPath(p, maxQuantity, now).error) || leafPaths(item)[0] || []).slice(1);
+	const [path, setPath] = (0, import_react.useState)(getPath);
+	const selected = leafPaths(item).find((p) => JSON.stringify(pathKeys(p).slice(1)) === JSON.stringify(path)) || [];
+	const info = inspectPath(selected, maxQuantity, now);
+	const status = pathPurchaseStatus(selected, maxQuantity, now, info);
+	const existing = entries.find((e) => e.category === category?.id && e.key === item?.key && JSON.stringify(e.path) === JSON.stringify(path));
+	const [amount, setAmount] = (0, import_react.useState)(() => editLine?.amount ?? existing?.amount ?? info.rules?.min ?? 1);
+	const baseline = entries.filter((e) => e.lineId !== editLine?.lineId).map((e) => createCartLine(e.category, e.key, e.amount, e.path));
+	const line = createCartLine(category?.id, item?.key, amount, path);
+	let next = null, error = info.error || "", total = 0, max = info.rules?.max ?? 0;
+	if (!error) try {
+		const minimum = createCartLine(category.id, item.key, info.rules.min, path);
+		const initial = resolveCart(putInCart(baseline, minimum, tabs, maxQuantity, now), tabs, maxQuantity, now);
+		const current = initial.find((e) => e.lineId === cartLineId(minimum));
+		max = lineMaximum(current, initial);
+		if (!validAmount(amount, {
+			...info.rules,
+			max
+		})) throw new Error("Số lượng không hợp lệ");
+		next = putInCart(baseline, line, tabs, maxQuantity, now);
+		total = cartTotal(resolveCart(next, tabs, maxQuantity, now));
+	} catch (e) {
+		error = e.message;
 	}
-	return items;
-}
-function BuyDialog({ item, category, tabs, user, entries = [], editLine = null, maxQuantity = 100, now = Date.now(), onAdd, onRemove, onClose, onTopUp }) {
-	const [selections, setSelections] = (0, import_react.useState)(() => editLine?.selections ?? initialSelections(item, false, now));
-	const [amount, setAmount] = (0, import_react.useState)(() => editLine?.amount ?? 1);
-	(0, import_react.useEffect)(() => {
-		setSelections(editLine?.selections ?? initialSelections(item, false, now));
-		setAmount(editLine?.amount ?? 1);
-	}, [item, editLine?.lineId]);
-	const draft = item && category ? createCartLine(category.id, item.key, amount, selections) : null;
-	const baseline = entries.filter((line) => line.lineId !== editLine?.lineId);
-	const sameLine = draft ? findLine(baseline, draft) : null;
-	const candidate = draft ? createCartLine(draft.category, draft.key, amount + (sameLine?.amount || 0), selections) : null;
-	const candidateId = draft ? cartLineId(draft) : "";
-	const previousLines = baseline.filter((line) => line.lineId !== candidateId && !(nodeType(item) === "single" && line.category === candidate?.category && line.key === candidate?.key));
-	const prepared = candidate ? [...previousLines, candidate] : previousLines;
-	const checked = resolveCart(prepared, tabs, maxQuantity, now);
-	const resolved = candidate ? checked[checked.length - 1] : null;
-	const maxTotal = resolved ? lineMaximum(resolved, checked, maxQuantity) : 0;
-	const max = Math.max(0, maxTotal - (sameLine?.amount || 0));
-	const limit = Math.max(1, max);
-	const shortage = Math.max(0, checked.reduce((sum, line) => sum + line.subtotal, 0) - Number(user?.coins || 0));
-	const possible = !!resolved && !resolved.invalid && amount <= max && max > 0 && checked.every((line) => !line.invalid);
-	const selected = item ? describeSelection(item, selections) : [];
-	const details = item ? effectiveDisplay(item) : {};
-	const lastChoice = selected.at(-1);
-	const unit = lastChoice ? effectiveDisplay(lastChoice.node, lastChoice.ancestors).unit ?? details.unit : details.unit;
-	const allConditions = item ? [item, ...selected.map(({ node }) => node)].flatMap((node) => node.conditions || []) : [];
-	const cartAmount = sameLine?.amount ?? 0;
-	const add = () => {
-		if (!possible) return;
-		onAdd(draft, editLine?.lineId);
+	const display = effectiveDisplay(selected.length ? selected : item ? [item] : []);
+	const rules = info.rules;
+	const unavailable = status.kind !== "available";
+	const owned = status.kind === "owned";
+	const errorMessage = unavailable ? status.message : error;
+	let buttonLabel = existing || editLine ? "Cập nhật giỏ" : "Thêm vào giỏ";
+	let BuyIcon = IconShoppingCart;
+	if (error) BuyIcon = IconLock;
+	if (owned) BuyIcon = IconCheck;
+	if (unavailable) buttonLabel = status.label;
+	const target = rules?.mode === "target";
+	const delta = rules && validAmount(amount, rules) ? purchasedQuantity(rules, amount) : null;
+	const subtotal = subtotalFor(info, amount);
+	const conditions = selected.flatMap((n) => n.conditions || []);
+	const shortage = Math.max(0, total - (user?.coins ?? 0));
+	const changePath = (nextPath) => {
+		const p = leafPaths(item).find((p) => JSON.stringify(pathKeys(p).slice(1)) === JSON.stringify(nextPath)) || [];
+		const old = entries.find((e) => e.category === category.id && e.key === item.key && JSON.stringify(e.path) === JSON.stringify(nextPath));
+		setPath(nextPath);
+		setAmount(old?.amount ?? inspectPath(p, maxQuantity, now).rules?.min ?? 1);
 	};
-	const remove = () => {
-		if (!editLine && !sameLine) return;
-		onRemove(editLine?.lineId || candidateId);
-		onClose();
+	const add = () => {
+		if (next && !error) onAdd(line, editLine?.lineId ?? null);
 	};
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Dialog, {
 		open: !!item,
@@ -764,7 +523,7 @@ function BuyDialog({ item, category, tabs, user, entries = [], editLine = null, 
 				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 					className: "flex items-start gap-3",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Tile, {
-						p: item,
+						p: display.key ? display : item,
 						size: "lg"
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 						className: "min-w-0 flex-1",
@@ -774,163 +533,145 @@ function BuyDialog({ item, category, tabs, user, entries = [], editLine = null, 
 								children: category?.name
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-								className: "text-base leading-tight font-extrabold",
+								className: "wrap-break-word text-base font-extrabold",
 								children: item.name || item.key
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-								className: "mt-1 break-all font-mono text-[10px] text-mute",
+								className: "break-all text-[10px] text-mute",
 								children: item.key
 							}),
-							ownedLabel(item) && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-								className: "mt-1 text-[11px] text-coin",
-								children: ownedLabel(item)
+							ownedLabel(item) && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+								className: "mt-1 text-xs text-mute",
+								children: [ownedLabel(item), typeof item.owned === "number" && item.unit ? ` ${item.unit}` : ""]
 							}),
-							details.description?.trim() && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-								className: "mt-2 text-xs leading-relaxed text-mute",
-								children: details.description
+							display.description && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "mt-2 text-xs text-mute",
+								children: display.description
 							})
 						]
 					})]
 				}),
 				hasOptions(item) && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ShopNodeSelector, {
 					node: item,
-					selections,
-					onChange: (next) => {
-						setSelections(next);
-						setAmount(1);
-					}
+					path,
+					onChange: changePath,
+					accountLimit: maxQuantity,
+					now
 				}),
-				selected.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "space-y-1.5 rounded-xl border border-line bg-bg p-3",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-						className: "text-[11px] font-bold",
-						children: "Cấu hình đã chọn"
-					}), selected.map(({ node, ancestors }, index) => {
-						const display = effectiveDisplay(node, ancestors);
-						return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex min-w-0 flex-wrap items-center justify-between gap-2 text-xs",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: "min-w-0 wrap-break-word text-mute",
-								children: node.name || node.key
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-								className: "shrink-0 text-[11px]",
-								children: [ownedLabel(node), display.unit && typeof node.owned === "number" ? ` ${display.unit}` : ""]
-							})]
-						}, `${index}:${node.key}`);
-					})]
+				selected.length > 1 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					className: "text-xs text-mute",
+					children: selected.slice(1).map((n) => n.name || n.key).join(" · ")
 				}),
-				allConditions.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				conditions.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 					className: "space-y-2 rounded-xl border border-line bg-bg p-3",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-						className: "text-[11px] font-bold",
+						className: "text-xs font-bold",
 						children: "Điều kiện mua"
-					}), allConditions.map(({ name, met }, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+					}), conditions.map((c, i) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
 						className: "flex items-start gap-2 text-[11px]",
-						children: [met ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(IconCheck, {
+						children: [c.met ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(IconCheck, {
 							size: 15,
 							className: "shrink-0 text-ok"
 						}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(IconX, {
 							size: 15,
 							className: "shrink-0 text-bad"
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-							className: met ? "text-mute" : "text-bad",
-							children: name
-						})]
-					}, `${name}:${index}`))]
+						}), c.name]
+					}, i))]
 				}),
-				item.startTime != null || item.endTime != null || selected.some(({ node }) => node.startTime != null || node.endTime != null) ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "space-y-1 rounded-xl border border-line bg-bg p-3 text-[11px] text-mute",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-						className: "font-bold text-fg",
-						children: "Thời gian mở bán (theo toàn bộ đường dẫn)"
-					}), [item, ...selected.map(({ node }) => node)].filter((node) => node.startTime != null || node.endTime != null).map((node, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-						className: "wrap-break-word",
-						children: [
-							node.name || node.key,
-							": ",
-							node.startTime != null ? `Từ ${new Date(node.startTime).toLocaleString("vi-VN")}` : "Không giới hạn bắt đầu",
-							" · ",
-							node.endTime != null ? `Đến ${new Date(node.endTime).toLocaleString("vi-VN")}` : "Không giới hạn kết thúc"
-						]
-					}, index))]
-				}) : null,
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+				selected.filter((n) => n.startTime != null || n.endTime != null).map((n, i) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 					className: "text-[11px] text-mute",
-					children: ["Đơn vị mua: ", unit || "cái"]
+					children: [
+						n.name || n.key,
+						n.startTime != null && ` · Từ ${new Date(n.startTime).toLocaleString("vi-VN")}`,
+						n.endTime != null && ` · Đến ${new Date(n.endTime).toLocaleString("vi-VN")}`
+					]
+				}, i)),
+				target && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "rounded-lg border border-line bg-bg p-3 text-xs space-y-1",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: "font-bold",
+							children: "Đặt giá trị đích"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+							className: "text-mute",
+							children: [
+								"Hiện tại: ",
+								formatNumber(rules.current),
+								display.unit ? ` ${display.unit}` : ""
+							]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", { children: [
+							"Giá trị sau mua: ",
+							formatNumber(amount),
+							" · Tăng thêm: ",
+							delta == null ? "—" : formatNumber(delta),
+							display.unit ? ` ${display.unit}` : ""
+						] })
+					]
 				}),
-				max === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-					className: "rounded-lg border border-bad/40 bg-bad/10 p-3 text-[11px] text-bad",
-					children: "Đã hết số lượng được phép mua."
-				}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(QuantityPicker, {
+				rules?.quantity && max >= rules.min ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(QuantityPicker, {
+					label: target ? "Giá trị đích" : "Số lượng cộng thêm",
 					value: amount,
-					max: limit,
-					onChange: setAmount,
+					min: rules.min,
+					step: rules.step,
+					max,
+					unit: display.unit,
+					onChange: (n) => setAmount(clampCartQuantity(n, max, rules.min, rules.step)),
 					onEnter: add
-				}),
-				resolved?.invalid && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-					role: "alert",
-					className: "rounded-lg border border-bad/40 bg-bad/10 p-3 text-xs text-bad",
-					children: resolved.invalid
-				}),
-				nodeType(item) === "multiple" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				}) : null,
+				selected.some((n) => n.limit != null) && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
 					className: "text-[11px] text-mute",
-					children: "Bạn có thể chọn loại khác và thêm tiếp. Mỗi loại sẽ là một dòng đơn hàng riêng."
+					children: ["Giới hạn mua: ", Math.min(...selected.map((n) => n.limit ?? 1e400)).toLocaleString("vi-VN")]
+				}),
+				error && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					role: owned ? "status" : "alert",
+					className: `rounded-lg border p-3 text-xs ${owned ? "border-ok/30 bg-ok/10 text-ok" : "border-bad/40 bg-bad/10 text-bad"}`,
+					children: errorMessage
 				}),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "rounded-xl border border-line bg-bg p-3",
+					className: "space-y-2 rounded-xl border border-line bg-bg p-3",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 						className: "flex items-center justify-between text-xs",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Đơn giá" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: ["Đơn giá", rules?.fixed ? " / lần mua" : target ? " / đơn vị tăng thêm" : display.unit ? ` / ${display.unit}` : ""] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
 							className: "flex items-center gap-1 font-bold text-coin",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Coin, { size: 14 }),
-								" ",
-								formatNumber(resolved?.unitPrice || 0)
-							]
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Coin, { size: 14 }), info.price == null ? "—" : formatNumber(info.price)]
 						})]
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "mt-2 flex items-center justify-between border-t border-line pt-2",
+						className: "flex items-center justify-between border-t border-line pt-2",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 							className: "text-xs font-bold",
 							children: "Thành tiền"
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-							className: "flex items-center gap-1 text-lg font-extrabold tabular-nums text-coin",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Coin, { size: 18 }),
-								" ",
-								formatNumber(resolved?.subtotal || 0)
-							]
+							className: "flex items-center gap-1 text-lg font-extrabold text-coin",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Coin, { size: 18 }), subtotal == null ? "—" : formatNumber(subtotal)]
 						})]
 					})]
 				}),
-				shortage > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "flex flex-wrap items-center justify-between gap-2 rounded-lg border border-coin/30 bg-coin/10 p-3 text-[11px]",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-						className: "text-coin",
-						children: [
-							"Giỏ hàng sẽ thiếu ",
-							formatNumber(shortage),
-							" xu"
-						]
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-						type: "button",
-						onClick: onTopUp,
-						className: "cursor-pointer font-bold text-coin underline underline-offset-2",
-						children: "Mua xu"
-					})]
+				shortage > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button, {
+					variant: "ghost",
+					className: "w-full",
+					onClick: onTopUp,
+					children: [
+						"Thiếu ",
+						formatNumber(shortage),
+						" xu · Mua xu"
+					]
 				}),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: `grid gap-2 ${editLine || sameLine ? "grid-cols-2" : ""}`,
-					children: [(editLine || sameLine) && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button, {
+					className: `grid gap-2 ${existing || editLine ? "grid-cols-2" : ""}`,
+					children: [(existing || editLine) && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button, {
 						variant: "ghost",
-						className: "w-full text-bad!",
-						onClick: remove,
+						className: "text-bad!",
+						onClick: () => {
+							onRemove((editLine || existing).lineId);
+							onClose();
+						},
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(IconTrash, { size: 15 }), " Xóa khỏi giỏ"]
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button, {
-						className: "w-full",
-						disabled: !possible,
+						disabled: !next || !!error,
 						onClick: add,
-						children: [possible ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(IconShoppingCart, { size: 16 }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(IconLock, { size: 16 }), editLine ? "Cập nhật giỏ" : cartAmount ? "Thêm số lượng" : "Thêm vào giỏ"]
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(BuyIcon, { size: 16 }), buttonLabel]
 					})]
 				})
 			]
@@ -979,8 +720,10 @@ function CartDialog({ open, entries, coins, ready, buying, requestPending = fals
 					className: "max-h-[55dvh] space-y-2 overflow-y-auto overscroll-contain pr-1",
 					children: entries.map((entry) => {
 						const max = lineMaximum(entry, entries, accountLimit);
+						const owned = entry.purchaseStatus?.kind === "owned";
+						const InvalidIcon = owned ? IconCheck : IconAlertTriangle;
 						return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
-							className: `rounded-xl border bg-bg p-3 ${entry.invalid ? "border-bad/40" : "border-line"}`,
+							className: `rounded-xl border bg-bg p-3 ${owned ? "border-ok/30" : entry.invalid ? "border-bad/40" : "border-line"}`,
 							children: [
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 									className: "flex items-start gap-3",
@@ -997,6 +740,18 @@ function CartDialog({ open, entries, coins, ready, buying, requestPending = fals
 													className: "line-clamp-2 text-xs font-bold",
 													children: entry.node?.name || entry.key
 												}),
+												entry.rules?.mode === "target" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+													className: "mt-1 text-[11px] text-mute",
+													children: [
+														"Hiện tại ",
+														formatNumber(entry.rules.current),
+														" → ",
+														formatNumber(entry.amount),
+														" · +",
+														formatNumber(entry.purchased),
+														entry.display?.unit ? ` ${entry.display.unit}` : ""
+													]
+												}),
 												entry.labels.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 													className: "mt-1 text-[11px] text-mute",
 													children: entry.labels.join(" · ")
@@ -1008,7 +763,7 @@ function CartDialog({ open, entries, coins, ready, buying, requestPending = fals
 														" ",
 														formatNumber(entry.unitPrice),
 														" xu / ",
-														entry.node?.unit || "cái"
+														entry.rules?.fixed ? "lần mua" : entry.display?.unit || "đơn vị"
 													]
 												})
 											]
@@ -1030,16 +785,19 @@ function CartDialog({ open, entries, coins, ready, buying, requestPending = fals
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button, {
 											variant: "ghost",
 											size: "sm",
-											disabled: buying,
+											disabled: buying || !entry.node,
 											onClick: () => onEdit(entry),
 											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(IconPencil, { size: 15 }), " Sửa"]
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: "w-36 max-w-full",
+										}), entry.rules?.quantity && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "w-44 max-w-full",
 											children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(QuantityPicker, {
 												compact: true,
+												label: entry.rules.mode === "target" ? "Giá trị đích" : "Số lượng cộng thêm",
 												value: entry.amount,
-												max: Math.max(1, max),
-												disabled: buying || max < 1,
+												min: entry.rules.min,
+												step: entry.rules.step,
+												max,
+												disabled: buying || max < entry.rules.min,
 												onChange: (amount) => onQuantity(entry.lineId, amount)
 											})
 										})]
@@ -1053,16 +811,12 @@ function CartDialog({ open, entries, coins, ready, buying, requestPending = fals
 									})]
 								}),
 								entry.invalid && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-									role: "alert",
-									className: "mt-2 flex items-start gap-1.5 text-[11px] text-bad",
-									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)(IconAlertTriangle, {
-											size: 14,
-											className: "shrink-0"
-										}),
-										" ",
-										entry.invalid
-									]
+									role: owned ? "status" : "alert",
+									className: `mt-2 flex items-start gap-1.5 text-[11px] ${owned ? "text-ok" : "text-bad"}`,
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(InvalidIcon, {
+										size: 14,
+										className: "shrink-0"
+									}), entry.purchaseStatus?.message ?? entry.invalid]
 								})
 							]
 						}, entry.lineId);
@@ -1138,8 +892,7 @@ function CartDialog({ open, entries, coins, ready, buying, requestPending = fals
 	});
 }
 // src/features/shop/CategoryNav.jsx
-var CoinIcon = ({ size }) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Coin, { size });
-function CategoryButton({ id, name, Icon, count, active, featured, onSelect }) {
+function CategoryButton({ id, name, svg, count, active, featured, onSelect }) {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 		type: "button",
 		"aria-current": active ? "page" : void 0,
@@ -1152,12 +905,13 @@ function CategoryButton({ id, name, Icon, count, active, featured, onSelect }) {
 		},
 		className: `ui-nav-item relative w-auto max-w-full shrink-0 justify-start text-left md:w-full ${active && featured ? "border-coin/30! bg-coin/10! text-coin!" : ""}`,
 		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, {
+			featured ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Coin, { size: 17 }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CatalogIcon, {
+				svg,
 				size: 17,
-				className: `shrink-0 ${active && !featured ? "text-lime" : ""}`
+				className: active ? "text-lime" : ""
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-				className: "whitespace-nowrap md:min-w-0 md:flex-1",
+				className: "whitespace-nowrap md:min-w-0 md:flex-1 md:truncate",
 				children: name
 			}),
 			count !== void 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
@@ -1167,20 +921,7 @@ function CategoryButton({ id, name, Icon, count, active, featured, onSelect }) {
 		]
 	});
 }
-function CategoryButtonSkeleton({ index }) {
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		"aria-hidden": "true",
-		className: "ui-nav-item flex h-9 w-27 max-w-full shrink-0 items-center gap-2 md:w-full",
-		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "size-4.25 shrink-0 rounded-sm" }),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: `h-3 min-w-0 flex-1 ${index % 3 === 0 ? "max-w-20" : "max-w-24"}` }),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "h-4 w-6 shrink-0 rounded-md" })
-		]
-	});
-}
 function CategoryNav({ tabs, tabId, hits, onSelect }) {
-	const categories = tabs || [];
-	const active = (id) => tabId === id || !tabId && id === categories[0]?.id;
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("aside", {
 		className: "sticky top-(--app-header-h) z-20 min-w-0 border-b border-line bg-bg/95 backdrop-blur-xl md:top-[calc(var(--app-header-h)+1rem)] md:max-h-[calc(100dvh-var(--app-header-h)-2rem)] md:self-start md:overflow-y-auto md:border-0 md:bg-transparent md:backdrop-blur-none",
 		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
@@ -1190,14 +931,22 @@ function CategoryNav({ tabs, tabId, hits, onSelect }) {
 			"aria-label": "Danh mục cửa hàng",
 			className: "no-scrollbar flex w-full min-w-0 max-w-full gap-1 overflow-x-auto overscroll-x-contain px-3 py-2 md:flex-col md:overflow-visible md:p-0",
 			children: [
-				tabs ? categories.map(({ id, name }) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CategoryButton, {
+				tabs ? tabs.map(({ id, name, icon }) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CategoryButton, {
 					id,
 					name,
-					Icon: CATEGORY_ICONS[id] || IconBox,
+					svg: icon,
 					count: hits[id],
-					active: active(id),
+					active: tabId === id,
 					onSelect
-				}, id)) : Object.keys(CATEGORY_ICONS).map((id, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CategoryButtonSkeleton, { index }, id)),
+				}, id)) : Array.from({ length: 12 }, (_, i) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					"aria-hidden": "true",
+					className: "ui-nav-item flex h-9 w-27 max-w-full shrink-0 items-center gap-2 md:w-full",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "size-4.25 shrink-0 rounded-sm" }),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "h-3 min-w-0 flex-1" }),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "h-4 w-6 shrink-0 rounded-md" })
+					]
+				}, i)),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 					"aria-hidden": true,
 					className: "mx-1 w-px shrink-0 bg-line md:mx-0 md:my-2 md:h-px md:w-auto"
@@ -1205,8 +954,7 @@ function CategoryNav({ tabs, tabId, hits, onSelect }) {
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CategoryButton, {
 					id: TOPUP,
 					name: "Mua xu",
-					Icon: CoinIcon,
-					active: active(TOPUP),
+					active: tabId === TOPUP,
 					featured: true,
 					onSelect
 				})
@@ -1249,10 +997,45 @@ function EmptyProducts({ searching, tabs = [], hits = {}, onSelect }) {
 }
 // src/features/shop/ProductItem.jsx
 function ProductItem({ p, poor, cartQuantity = 0, onBuy, maxQuantity = 100, now = Date.now() }) {
-	const available = isAvailable(p, maxQuantity, now);
+	const status = nodePurchaseStatus(p, maxQuantity, now);
+	const available = status.kind === "available";
 	const grouped = hasOptions(p);
 	const owned = ownedLabel(p);
-	const time = p.startTime != null && now < p.startTime || p.endTime != null && now >= p.endTime;
+	let StatusIcon = IconLock;
+	if (status.kind === "owned") StatusIcon = IconCheck;
+	else if (["upcoming", "ended"].includes(status.kind)) StatusIcon = IconClock;
+	let ActionIcon = StatusIcon;
+	if (grouped) ActionIcon = IconChevronRight;
+	else if (available) ActionIcon = IconPlus;
+	let summary = null;
+	if (!available) summary = /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+		title: status.message,
+		className: `flex max-w-28 items-center gap-1 text-right text-[10px] font-semibold ${status.kind === "owned" ? "text-ok" : "text-mute"}`,
+		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusIcon, {
+			size: 14,
+			className: "shrink-0"
+		}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+			className: "wrap-break-word",
+			children: status.label
+		})]
+	});
+	else if (cartQuantity > 0) summary = /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Badge, {
+		Icon: IconShoppingCart,
+		tone: "accent",
+		children: [formatNumber(cartQuantity), " trong giỏ"]
+	});
+	else if (grouped) summary = /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+		className: "text-[11px] font-semibold text-mute",
+		children: "Chọn loại"
+	});
+	else if (hasValidPrice(p)) summary = /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+		className: `flex items-center gap-1 text-xs font-extrabold tabular-nums ${poor ? "text-mute" : "text-coin"}`,
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Coin, { size: 15 }),
+			" ",
+			formatNumber(p.price)
+		]
+	});
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 		type: "button",
 		onClick: onBuy,
@@ -1274,7 +1057,7 @@ function ProductItem({ p, poor, cartQuantity = 0, onBuy, maxQuantity = 100, now 
 						className: "mt-1 block line-clamp-2 text-[11px] text-mute",
 						children: p.description
 					}),
-					owned && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+					owned && !(status.kind === "owned" && p.owned === true) && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
 						className: "mt-1 block truncate text-[11px] text-mute",
 						children: [owned, typeof p.owned === "number" && p.unit ? ` ${p.unit}` : ""]
 					})
@@ -1282,28 +1065,10 @@ function ProductItem({ p, poor, cartQuantity = 0, onBuy, maxQuantity = 100, now 
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
 				className: "flex shrink-0 flex-col items-end gap-1.5",
-				children: [cartQuantity > 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Badge, {
-					Icon: IconShoppingCart,
-					tone: "accent",
-					children: [formatNumber(cartQuantity), " trong giỏ"]
-				}) : !available ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Badge, {
-					Icon: time ? IconClock : IconLock,
-					tone: "neutral",
-					children: time ? "Ngoài thời gian bán" : "Chưa thể mua"
-				}) : grouped ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-					className: "text-[11px] font-semibold text-mute",
-					children: "Chọn loại"
-				}) : hasValidPrice(p) ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-					className: `flex items-center gap-1 text-xs font-extrabold tabular-nums ${poor ? "text-mute" : "text-coin"}`,
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Coin, { size: 15 }),
-						" ",
-						formatNumber(p.price)
-					]
-				}) : null, /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+				children: [summary, /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 					"aria-hidden": true,
 					className: "grid size-7 place-items-center rounded-lg bg-raise text-mute transition-colors group-hover:bg-line group-hover:text-fg",
-					children: grouped ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(IconChevronRight, { size: 16 }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(IconPlus, { size: 16 })
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ActionIcon, { size: 16 })
 				})]
 			})
 		]
@@ -1554,6 +1319,15 @@ function Shop({ user, onUser, shop, onReload, onRefresh, onPurchase }) {
 	]);
 	const topup = tabId === TOPUP;
 	const current = tabs.find((tab) => tab.id === tabId);
+	const editingCategory = tabs.find((tab) => tab.id === editing?.category?.id);
+	const editingItem = editingCategory?.products.find((product) => product.key === editing?.item?.key);
+	(0, import_react.useEffect)(() => {
+		if (editing && shop.tabs && !editingItem) setEditing(null);
+	}, [
+		editing,
+		editingItem,
+		shop.tabs
+	]);
 	const needle = query.trim().toLowerCase();
 	const entries = (0, import_react.useMemo)(() => resolveCart(cart, shop.tabs, maxQuantity, now), [
 		cart,
@@ -1564,12 +1338,12 @@ function Shop({ user, onUser, shop, onReload, onRefresh, onPurchase }) {
 	const total = cartTotal(entries);
 	const quantites = (0, import_react.useMemo)(() => {
 		const map = /* @__PURE__ */ new Map();
-		for (const entry of cart) {
+		for (const entry of entries) {
 			const id = quantityId(entry.category, entry.key);
-			map.set(id, (map.get(id) || 0) + entry.amount);
+			map.set(id, (map.get(id) || 0) + entry.purchased);
 		}
 		return map;
-	}, [cart]);
+	}, [entries]);
 	const productsIn = (category) => (category?.products || []).filter((product) => matches(product, needle) && matchesShopFilter(product, filter, {
 		cart,
 		category: category.id,
@@ -1595,12 +1369,13 @@ function Shop({ user, onUser, shop, onReload, onRefresh, onPurchase }) {
 	const { rows: productRows, pager: productPager } = usePaginatedData(products, `${tabId}|${needle}|${filter}`);
 	const ownedCount = (current?.products || []).filter((product) => ownershipStatus(product) === true).length;
 	const categoryProducts = current?.products || [];
-	const eligible = categoryProducts.filter((node) => isDirectlyAvailable(node, now));
-	const categoryAdded = eligible.filter((node) => cart.some((line) => line.category === current.id && line.key === node.key && Object.keys(line.selections || {}).length === 0)).length;
+	const eligible = categoryProducts.filter((node) => isDirectlyAvailable(node, now, maxQuantity));
+	const categoryAdded = eligible.filter((node) => cart.some((line) => line.category === current.id && line.key === node.key && line.path.length === 0)).length;
 	const allCategoryAdded = eligible.length > 0 && categoryAdded === eligible.length;
-	const cartReady = shop.ready === true && Array.isArray(shop.tabs);
+	const cartReady = shop.ready === true && !shop.loading && !shop.error && Array.isArray(shop.tabs);
 	const canPurchase = cartReady && entries.length > 0 && entries.length <= 5e3 && entries.every((entry) => !entry.invalid) && Number.isSafeInteger(total) && total <= user.coins && !requestPending;
 	const addToCart = (line, replaceLineId = null) => {
+		if (buying) return;
 		try {
 			const baseline = replaceLineId ? cart.filter((entry) => cartLineId(entry) !== replaceLineId) : cart;
 			const next = putInCart(baseline, line, shop.tabs, maxQuantity, now);
@@ -1612,7 +1387,7 @@ function Shop({ user, onUser, shop, onReload, onRefresh, onPurchase }) {
 		}
 	};
 	const toggleCategoryCart = () => {
-		if (!current || !cartReady || buying || !eligible.length) return;
+		if (!current || !shop.tabs || shop.ready !== true || buying || !eligible.length) return;
 		if (allCategoryAdded) {
 			setCart(removeCategoryFromCart(cart, current.id));
 			toast("Đã xóa vật phẩm thuộc danh mục khỏi giỏ");
@@ -1623,18 +1398,24 @@ function Shop({ user, onUser, shop, onReload, onRefresh, onPurchase }) {
 		}
 	};
 	const removeFromCart = (id) => {
+		if (buying) return;
 		const next = cart.filter((entry) => cartLineId(entry) !== id);
 		setCart(next);
 		if (!next.length) setCartOpen(false);
 	};
 	const clearCart = () => {
-		setCart([]);
-		setCartOpen(false);
+		if (!buying) {
+			setCart([]);
+			setCartOpen(false);
+		}
 	};
-	const updateAmount = (id, amount) => setCart((currentCart) => currentCart.map((entry) => cartLineId(entry) === id ? {
-		...entry,
-		amount
-	} : entry));
+	const updateAmount = (id, amount) => {
+		if (buying) return;
+		setCart((currentCart) => currentCart.map((entry) => cartLineId(entry) === id ? {
+			...entry,
+			amount
+		} : entry));
+	};
 	const editEntry = (entry) => {
 		setCartOpen(false);
 		setEditing({
@@ -1644,9 +1425,9 @@ function Shop({ user, onUser, shop, onReload, onRefresh, onPurchase }) {
 		});
 	};
 	const purchase = async () => {
-		if (!canPurchase || buying) return;
+		if (!canPurchase || buying || getPendingRequestCount() > 0) return;
 		const fresh = resolveCart(cart, shop.tabs, maxQuantity, Date.now());
-		if (fresh.some((entry) => entry.invalid)) {
+		if (fresh.some((entry) => entry.invalid) || cartTotal(fresh) > user.coins) {
 			setNow(Date.now());
 			toast("Giỏ hàng không còn hợp lệ; hãy kiểm tra lại", "err");
 			return;
@@ -1743,7 +1524,7 @@ function Shop({ user, onUser, shop, onReload, onRefresh, onPurchase }) {
 					size: "sm",
 					variant: allCategoryAdded ? "ghost" : "solid",
 					className: allCategoryAdded ? "text-bad!" : "",
-					disabled: !cartReady || buying || !eligible.length,
+					disabled: shop.ready !== true || buying || !eligible.length,
 					onClick: toggleCategoryCart,
 					children: [allCategoryAdded ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(IconTrash, { size: 15 }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(IconShoppingCart, { size: 15 }), allCategoryAdded ? "Xóa tất cả" : "Thêm tất cả vào giỏ"]
 				})]
@@ -1760,7 +1541,7 @@ function Shop({ user, onUser, shop, onReload, onRefresh, onPurchase }) {
 					poor: hasPrice(product) && product.price > user.coins,
 					cartQuantity: quantites.get(quantityId(current.id, product.key)) || 0,
 					maxQuantity,
-					onBuy: () => setEditing({
+					onBuy: () => !buying && setEditing({
 						item: product,
 						category: current,
 						line: null
@@ -1823,8 +1604,8 @@ function Shop({ user, onUser, shop, onReload, onRefresh, onPurchase }) {
 				})
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(BuyDialog, {
-				item: editing?.item,
-				category: editing?.category,
+				item: editingItem,
+				category: editingCategory,
 				tabs: shop.tabs,
 				user,
 				entries,

@@ -1,4 +1,4 @@
-const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/Auth.js","assets/IconArrowRight.js","assets/validate.js","assets/StrengthBar.js","assets/Shop.js","assets/IconTrash.js","assets/usePaginatedData.js","assets/Tile.js","assets/PaymentDialog.js","assets/clipboard.js","assets/IconUsers.js","assets/IconPhoto.js","assets/IconPlus.js","assets/Account.js","assets/IconStarFilled.js","assets/IconUser.js","assets/IconUserPlus.js","assets/useRemoteResource.js","assets/IconGift.js","assets/AdminPanel.js","assets/config.js","assets/GiftCodes.js","assets/Head.js","assets/Users.js","assets/Players.js","assets/Data.js"])))=>i.map(i=>d[i]);
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/Auth.js","assets/IconArrowRight.js","assets/validate.js","assets/StrengthBar.js","assets/Shop.js","assets/IconTrash.js","assets/usePaginatedData.js","assets/PaymentDialog.js","assets/clipboard.js","assets/Tile.js","assets/IconCheck.js","assets/IconLock.js","assets/IconPlus.js","assets/CatalogIcon.js","assets/Account.js","assets/IconStarFilled.js","assets/IconUser.js","assets/IconUserPlus.js","assets/useRemoteResource.js","assets/IconGift.js","assets/AdminPanel.js","assets/config.js","assets/GiftCodes.js","assets/Head.js","assets/Users.js","assets/Players.js","assets/Data.js"])))=>i.map(i=>d[i]);
 // \0rolldown/runtime.js
 var __create = Object.create;
 var __defProp = Object.defineProperty;
@@ -8,12 +8,14 @@ var __getProtoOf = Object.getPrototypeOf;
 var __hasOwnProp = Object.prototype.hasOwnProperty;
 var __commonJSMin = (cb, mod) => () => (mod || (cb((mod = { exports: {} }).exports, mod, mod.exports), cb = null), mod.exports);
 var __copyProps = (to, from, except, desc) => {
-	if (from && typeof from === "object" || typeof from === "function") for (var keys = __getOwnPropNames(from), i = 0, n = keys.length, key; i < n; i++) {
-		key = keys[i];
-		if (!__hasOwnProp.call(to, key) && key !== except) __defProp(to, key, {
-			get: ((k) => from[k]).bind(null, key),
-			enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable
-		});
+	if (from && typeof from === "object" || typeof from === "function") {
+		for (let key of __getOwnPropNames(from)) if (!__hasOwnProp.call(to, key) && key !== except) {
+			desc = __getOwnPropDesc(from, key);
+			__defProp(to, key, {
+				get: desc && desc.get && !desc.configurable ? desc.get : () => from[key],
+				enumerable: !desc || desc.enumerable
+			});
+		}
 	}
 	return to;
 };
@@ -272,7 +274,7 @@ var require_scheduler_production = /* @__PURE__ */ __commonJSMin(((exports) => {
 				timeout = 250;
 				break;
 			case 5:
-				timeout = 1073741823;
+				timeout = 0x3fffffff;
 				break;
 			case 4:
 				timeout = 1e4;
@@ -471,7 +473,7 @@ var require_react_production = /* @__PURE__ */ __commonJSMin(((exports) => {
 	}
 	function lazyInitializer(payload) {
 		if (-1 === payload._status) {
-			var ctor = payload._result, thenable = ctor();
+			var thenable = (0, payload._result)();
 			thenable.then(function(moduleObject) {
 				if (0 === payload._status || -1 === payload._status) payload._status = 1, payload._result = moduleObject, void 0 === thenable.status && (thenable.status = "fulfilled", thenable.value = moduleObject);
 			}, function(error) {
@@ -1376,10 +1378,10 @@ var require_react_dom_client_production = /* @__PURE__ */ __commonJSMin(((export
 			case 16777216:
 			case 33554432: return lanes & 62914560;
 			case 67108864: return 67108864;
-			case 134217728: return 134217728;
+			case 0x8000000: return 0x8000000;
 			case 268435456: return 268435456;
 			case 536870912: return 536870912;
-			case 1073741824: return 0;
+			case 0x40000000: return 0;
 			default: return lanes;
 		}
 	}
@@ -1388,7 +1390,7 @@ var require_react_dom_client_production = /* @__PURE__ */ __commonJSMin(((export
 		if (0 === pendingLanes) return 0;
 		var nextLanes = 0, suspendedLanes = root.suspendedLanes, pingedLanes = root.pingedLanes;
 		root = root.warmLanes;
-		var nonIdlePendingLanes = pendingLanes & 134217727;
+		var nonIdlePendingLanes = pendingLanes & 0x7ffffff;
 		0 !== nonIdlePendingLanes ? (pendingLanes = nonIdlePendingLanes & ~suspendedLanes, 0 !== pendingLanes ? nextLanes = getHighestPriorityLanes(pendingLanes) : (pingedLanes &= nonIdlePendingLanes, 0 !== pingedLanes ? nextLanes = getHighestPriorityLanes(pingedLanes) : rootHasPendingCommit || (rootHasPendingCommit = nonIdlePendingLanes & ~root, 0 !== rootHasPendingCommit && (nextLanes = getHighestPriorityLanes(rootHasPendingCommit))))) : (nonIdlePendingLanes = pendingLanes & ~suspendedLanes, 0 !== nonIdlePendingLanes ? nextLanes = getHighestPriorityLanes(nonIdlePendingLanes) : 0 !== pingedLanes ? nextLanes = getHighestPriorityLanes(pingedLanes) : rootHasPendingCommit || (rootHasPendingCommit = pendingLanes & ~root, 0 !== rootHasPendingCommit && (nextLanes = getHighestPriorityLanes(rootHasPendingCommit))));
 		return 0 === nextLanes ? 0 : 0 !== wipLanes && wipLanes !== nextLanes && 0 === (wipLanes & suspendedLanes) && (suspendedLanes = nextLanes & -nextLanes, rootHasPendingCommit = wipLanes & -wipLanes, suspendedLanes >= rootHasPendingCommit || 32 === suspendedLanes && 0 !== (rootHasPendingCommit & 4194048)) ? wipLanes : nextLanes;
 	}
@@ -1434,10 +1436,10 @@ var require_react_dom_client_production = /* @__PURE__ */ __commonJSMin(((export
 			case 16777216:
 			case 33554432: return -1;
 			case 67108864:
-			case 134217728:
+			case 0x8000000:
 			case 268435456:
 			case 536870912:
-			case 1073741824: return -1;
+			case 0x40000000: return -1;
 			default: return -1;
 		}
 	}
@@ -1485,7 +1487,7 @@ var require_react_dom_client_production = /* @__PURE__ */ __commonJSMin(((export
 		root.suspendedLanes &= ~spawnedLane;
 		var spawnedLaneIndex = 31 - clz32(spawnedLane);
 		root.entangledLanes |= spawnedLane;
-		root.entanglements[spawnedLaneIndex] = root.entanglements[spawnedLaneIndex] | 1073741824 | entangledLanes & 261930;
+		root.entanglements[spawnedLaneIndex] = root.entanglements[spawnedLaneIndex] | 0x40000000 | entangledLanes & 261930;
 	}
 	function markRootEntangled(root, entangledLanes) {
 		var rootEntangledLanes = root.entangledLanes |= entangledLanes;
@@ -1532,7 +1534,7 @@ var require_react_dom_client_production = /* @__PURE__ */ __commonJSMin(((export
 				lane = 128;
 				break;
 			case 268435456:
-				lane = 134217728;
+				lane = 0x8000000;
 				break;
 			default: lane = 0;
 		}
@@ -1540,7 +1542,7 @@ var require_react_dom_client_production = /* @__PURE__ */ __commonJSMin(((export
 	}
 	function lanesToEventPriority(lanes) {
 		lanes &= -lanes;
-		return 2 < lanes ? 8 < lanes ? 0 !== (lanes & 134217727) ? 32 : 268435456 : 8 : 2;
+		return 2 < lanes ? 8 < lanes ? 0 !== (lanes & 0x7ffffff) ? 32 : 268435456 : 8 : 2;
 	}
 	function resolveUpdatePriority() {
 		var updatePriority = ReactDOMSharedInternals.p;
@@ -2668,7 +2670,7 @@ var require_react_dom_client_production = /* @__PURE__ */ __commonJSMin(((export
 	function createWorkInProgress(current, pendingProps) {
 		var workInProgress = current.alternate;
 		null === workInProgress ? (workInProgress = createFiberImplClass(current.tag, pendingProps, current.key, current.mode), workInProgress.elementType = current.elementType, workInProgress.type = current.type, workInProgress.stateNode = current.stateNode, workInProgress.alternate = current, current.alternate = workInProgress) : (workInProgress.pendingProps = pendingProps, workInProgress.type = current.type, workInProgress.flags = 0, workInProgress.subtreeFlags = 0, workInProgress.deletions = null);
-		workInProgress.flags = current.flags & 1206910976;
+		workInProgress.flags = current.flags & 0x47f00000;
 		workInProgress.childLanes = current.childLanes;
 		workInProgress.lanes = current.lanes;
 		workInProgress.child = current.child;
@@ -2687,7 +2689,7 @@ var require_react_dom_client_production = /* @__PURE__ */ __commonJSMin(((export
 		return workInProgress;
 	}
 	function resetWorkInProgress(workInProgress, renderLanes) {
-		workInProgress.flags &= 1206910978;
+		workInProgress.flags &= 0x47f00002;
 		var current = workInProgress.alternate;
 		null === current ? (workInProgress.childLanes = 0, workInProgress.lanes = renderLanes, workInProgress.child = null, workInProgress.subtreeFlags = 0, workInProgress.memoizedProps = null, workInProgress.memoizedState = null, workInProgress.updateQueue = null, workInProgress.dependencies = null, workInProgress.stateNode = null) : (workInProgress.childLanes = current.childLanes, workInProgress.lanes = current.lanes, workInProgress.child = current.child, workInProgress.subtreeFlags = 0, workInProgress.deletions = null, workInProgress.memoizedProps = current.memoizedProps, workInProgress.memoizedState = current.memoizedState, workInProgress.updateQueue = current.updateQueue, workInProgress.type = current.type, renderLanes = current.dependencies, workInProgress.dependencies = null === renderLanes ? null : {
 			lanes: renderLanes.lanes,
@@ -3259,8 +3261,7 @@ var require_react_dom_client_production = /* @__PURE__ */ __commonJSMin(((export
 	}
 	function resolveLazy(lazyType) {
 		try {
-			var init = lazyType._init;
-			return init(lazyType._payload);
+			return (0, lazyType._init)(lazyType._payload);
 		} catch (x) {
 			if (null !== x && "object" === typeof x && "function" === typeof x.then) throw suspendedThenable = x, SuspenseException;
 			throw x;
@@ -3320,11 +3321,11 @@ var require_react_dom_client_production = /* @__PURE__ */ __commonJSMin(((export
 			if (!shouldTrackSideEffects) return newFiber.flags |= 1048576, lastPlacedIndex;
 			newIndex = newFiber.alternate;
 			if (null !== newIndex) return newIndex = newIndex.index, newIndex < lastPlacedIndex ? (newFiber.flags |= 2, lastPlacedIndex) : newIndex;
-			newFiber.flags |= 134217730;
+			newFiber.flags |= 0x8000002;
 			return lastPlacedIndex;
 		}
 		function placeSingleChild(newFiber) {
-			shouldTrackSideEffects && null === newFiber.alternate && (newFiber.flags |= 134217730);
+			shouldTrackSideEffects && null === newFiber.alternate && (newFiber.flags |= 0x8000002);
 			return newFiber;
 		}
 		function updateTextNode(returnFiber, current, textContent, lanes) {
@@ -4439,7 +4440,7 @@ var require_react_dom_client_production = /* @__PURE__ */ __commonJSMin(((export
 		return prevState;
 	}
 	function mountDeferredValueImpl(hook, value, initialValue) {
-		if (void 0 === initialValue || 0 !== (renderLanes & 1073741824) && 0 === (workInProgressRootRenderLanes & 261930)) return hook.memoizedState = value;
+		if (void 0 === initialValue || 0 !== (renderLanes & 0x40000000) && 0 === (workInProgressRootRenderLanes & 261930)) return hook.memoizedState = value;
 		hook.memoizedState = initialValue;
 		hook = requestDeferredLane();
 		currentlyRenderingFiber.lanes |= hook;
@@ -4449,7 +4450,7 @@ var require_react_dom_client_production = /* @__PURE__ */ __commonJSMin(((export
 	function updateDeferredValueImpl(hook, prevValue, value, initialValue) {
 		if (objectIs(value, prevValue)) return value;
 		if (null !== currentTreeHiddenStackCursor.current) return hook = mountDeferredValueImpl(hook, value, initialValue), objectIs(hook, prevValue) || (didReceiveUpdate = !0), hook;
-		if (0 === (renderLanes & 106) || 0 !== (renderLanes & 1073741824) && 0 === (workInProgressRootRenderLanes & 261930)) return didReceiveUpdate = !0, hook.memoizedState = value;
+		if (0 === (renderLanes & 106) || 0 !== (renderLanes & 0x40000000) && 0 === (workInProgressRootRenderLanes & 261930)) return didReceiveUpdate = !0, hook.memoizedState = value;
 		hook = requestDeferredLane();
 		currentlyRenderingFiber.lanes |= hook;
 		workInProgressRootSkippedLanes |= hook;
@@ -4480,8 +4481,7 @@ var require_react_dom_client_production = /* @__PURE__ */ __commonJSMin(((export
 	function noop() {}
 	function startHostTransition(formFiber, pendingState, action, formData) {
 		if (5 !== formFiber.tag) throw Error(formatProdErrorMessage(476));
-		var queue = ensureFormComponentIsStateful(formFiber).queue;
-		startTransition(formFiber, queue, pendingState, sharedNotPendingObject, null === action ? noop : function() {
+		startTransition(formFiber, ensureFormComponentIsStateful(formFiber).queue, pendingState, sharedNotPendingObject, null === action ? noop : function() {
 			requestFormReset$1(formFiber);
 			return action(formData);
 		});
@@ -4936,8 +4936,7 @@ var require_react_dom_client_production = /* @__PURE__ */ __commonJSMin(((export
 	}
 	function logUncaughtError(root, errorInfo) {
 		try {
-			var onUncaughtError = root.onUncaughtError;
-			onUncaughtError(errorInfo.value, { componentStack: errorInfo.stack });
+			(0, root.onUncaughtError)(errorInfo.value, { componentStack: errorInfo.stack });
 		} catch (e$78) {
 			setTimeout(function() {
 				throw e$78;
@@ -4946,8 +4945,7 @@ var require_react_dom_client_production = /* @__PURE__ */ __commonJSMin(((export
 	}
 	function logCaughtError(root, boundary, errorInfo) {
 		try {
-			var onCaughtError = root.onCaughtError;
-			onCaughtError(errorInfo.value, {
+			(0, root.onCaughtError)(errorInfo.value, {
 				componentStack: errorInfo.stack,
 				errorBoundary: 1 === boundary.tag ? boundary.stateNode : null
 			});
@@ -5196,7 +5194,7 @@ var require_react_dom_client_production = /* @__PURE__ */ __commonJSMin(((export
 					renderDidSuspendDelayIfPossible();
 				}
 				workInProgress = retryActivityComponentWithoutHydrating(current, workInProgress, renderLanes);
-			} else current = prevState.treeContext, nextHydratableInstance = getNextHydratable(dehydrated.nextSibling), hydrationParentFiber = workInProgress, isHydrating = !0, hydrationErrors = null, rootOrSingletonContext = !1, null !== current && restoreSuspendedTreeContext(workInProgress, current), workInProgress = mountActivityChildren(workInProgress, nextProps), workInProgress.flags |= 134221824;
+			} else current = prevState.treeContext, nextHydratableInstance = getNextHydratable(dehydrated.nextSibling), hydrationParentFiber = workInProgress, isHydrating = !0, hydrationErrors = null, rootOrSingletonContext = !1, null !== current && restoreSuspendedTreeContext(workInProgress, current), workInProgress = mountActivityChildren(workInProgress, nextProps), workInProgress.flags |= 0x8001000;
 			return workInProgress;
 		}
 		current = createWorkInProgress(current.child, {
@@ -5368,7 +5366,7 @@ var require_react_dom_client_production = /* @__PURE__ */ __commonJSMin(((export
 		if (showFallback) return reuseSuspenseHandlerOnStack(), showFallback = nextProps.fallback, didSuspend = workInProgress.mode, prevState = current.child, dehydrated$96 = prevState.sibling, nextProps = createWorkInProgress(prevState, {
 			mode: "hidden",
 			children: nextProps.children
-		}), nextProps.subtreeFlags = prevState.subtreeFlags & 1206910976, null !== dehydrated$96 ? showFallback = createWorkInProgress(dehydrated$96, showFallback) : (showFallback = createFiberFromFragment(showFallback, didSuspend, renderLanes, null), showFallback.flags |= 2), showFallback.return = workInProgress, nextProps.return = workInProgress, nextProps.sibling = showFallback, workInProgress.child = nextProps, bailoutOffscreenComponent(null, nextProps), nextProps = workInProgress.child, showFallback = current.child.memoizedState, null === showFallback ? showFallback = mountSuspenseOffscreenState(renderLanes) : (didSuspend = showFallback.cachePool, null !== didSuspend ? (prevState = CacheContext._currentValue, didSuspend = didSuspend.parent !== prevState ? {
+		}), nextProps.subtreeFlags = prevState.subtreeFlags & 0x47f00000, null !== dehydrated$96 ? showFallback = createWorkInProgress(dehydrated$96, showFallback) : (showFallback = createFiberFromFragment(showFallback, didSuspend, renderLanes, null), showFallback.flags |= 2), showFallback.return = workInProgress, nextProps.return = workInProgress, nextProps.sibling = showFallback, workInProgress.child = nextProps, bailoutOffscreenComponent(null, nextProps), nextProps = workInProgress.child, showFallback = current.child.memoizedState, null === showFallback ? showFallback = mountSuspenseOffscreenState(renderLanes) : (didSuspend = showFallback.cachePool, null !== didSuspend ? (prevState = CacheContext._currentValue, didSuspend = didSuspend.parent !== prevState ? {
 			parent: prevState,
 			pool: prevState
 		} : didSuspend) : didSuspend = getSuspendedCache(), showFallback = {
@@ -5463,7 +5461,7 @@ var require_react_dom_client_production = /* @__PURE__ */ __commonJSMin(((export
 		rootOrSingletonContext = !1;
 		null !== current && restoreSuspendedTreeContext(workInProgress, current);
 		workInProgress = mountSuspensePrimaryChildren(workInProgress, nextProps.children);
-		workInProgress.flags |= 134221824;
+		workInProgress.flags |= 0x8001000;
 		return workInProgress;
 	}
 	function scheduleSuspenseWorkOnFiber(fiber, renderLanes, propagationRoot) {
@@ -5719,7 +5717,7 @@ var require_react_dom_client_production = /* @__PURE__ */ __commonJSMin(((export
 						hydrationErrors = null;
 						rootOrSingletonContext = !0;
 						renderLanes = mountChildFibers(workInProgress, null, props, renderLanes);
-						for (workInProgress.child = renderLanes; renderLanes;) renderLanes.flags = renderLanes.flags & -3 | 134221824, renderLanes = renderLanes.sibling;
+						for (workInProgress.child = renderLanes; renderLanes;) renderLanes.flags = renderLanes.flags & -3 | 0x8001000, renderLanes = renderLanes.sibling;
 					}
 					else {
 						resetHydrationState();
@@ -5821,7 +5819,7 @@ var require_react_dom_client_production = /* @__PURE__ */ __commonJSMin(((export
 	}
 	function bubbleProperties(completedWork) {
 		var didBailout = null !== completedWork.alternate && completedWork.alternate.child === completedWork.child, newChildLanes = 0, subtreeFlags = 0;
-		if (didBailout) for (var child$113 = completedWork.child; null !== child$113;) newChildLanes |= child$113.lanes | child$113.childLanes, subtreeFlags |= child$113.subtreeFlags & 1206910976, subtreeFlags |= child$113.flags & 1206910976, child$113.return = completedWork, child$113 = child$113.sibling;
+		if (didBailout) for (var child$113 = completedWork.child; null !== child$113;) newChildLanes |= child$113.lanes | child$113.childLanes, subtreeFlags |= child$113.subtreeFlags & 0x47f00000, subtreeFlags |= child$113.flags & 0x47f00000, child$113.return = completedWork, child$113 = child$113.sibling;
 		else for (child$113 = completedWork.child; null !== child$113;) newChildLanes |= child$113.lanes | child$113.childLanes, subtreeFlags |= child$113.subtreeFlags, subtreeFlags |= child$113.flags, child$113.return = completedWork, child$113 = child$113.sibling;
 		completedWork.subtreeFlags |= subtreeFlags;
 		completedWork.childLanes = newChildLanes;
@@ -7747,7 +7745,7 @@ var require_react_dom_client_production = /* @__PURE__ */ __commonJSMin(((export
 	var workInProgressRootDidIncludeRecursiveRenderUpdate = !1;
 	var globalMostRecentFallbackTime = 0;
 	var globalMostRecentTransitionTime = 0;
-	var workInProgressRootRenderTargetTime = Infinity;
+	var workInProgressRootRenderTargetTime = 1e400;
 	var workInProgressTransitions = null;
 	var legacyErrorBoundariesThatAlreadyFailed = null;
 	var pendingEffectsStatus = 0;
@@ -7989,7 +7987,7 @@ var require_react_dom_client_production = /* @__PURE__ */ __commonJSMin(((export
 	function renderDidSuspendDelayIfPossible() {
 		workInProgressRootExitStatus = 4;
 		workInProgressRootDidSkipSuspendedSiblings || (workInProgressRootRenderLanes & 4194048) !== workInProgressRootRenderLanes && null !== suspenseHandlerStackCursor.current || (workInProgressRootIsPrerendering = !0);
-		0 === (workInProgressRootSkippedLanes & 134217727) && 0 === (workInProgressRootInterleavedUpdatedLanes & 134217727) || null === workInProgressRoot || markRootSuspended(workInProgressRoot, workInProgressRootRenderLanes, workInProgressDeferredLane, !1);
+		0 === (workInProgressRootSkippedLanes & 0x7ffffff) && 0 === (workInProgressRootInterleavedUpdatedLanes & 0x7ffffff) || null === workInProgressRoot || markRootSuspended(workInProgressRoot, workInProgressRootRenderLanes, workInProgressDeferredLane, !1);
 	}
 	function renderRootSync(root, lanes, shouldYieldForPrerendering) {
 		var prevExecutionContext = executionContext;
@@ -8275,10 +8273,7 @@ var require_react_dom_client_production = /* @__PURE__ */ __commonJSMin(((export
 		shouldStartViewTransition ? pendingViewTransition = startViewTransition(suspendedState, root.containerInfo, pendingTransitionTypes, flushMutationEffects, flushLayoutEffects, flushAfterMutationEffects, flushSpawnedWork, flushPassiveEffects, reportViewTransitionError, null, null) : (flushMutationEffects(), flushLayoutEffects(), flushSpawnedWork());
 	}
 	function reportViewTransitionError(error) {
-		if (0 !== pendingEffectsStatus) {
-			var onRecoverableError = pendingEffectsRoot.onRecoverableError;
-			onRecoverableError(error, { componentStack: null });
-		}
+		if (0 !== pendingEffectsStatus) (0, pendingEffectsRoot.onRecoverableError)(error, { componentStack: null });
 	}
 	function flushAfterMutationEffects() {
 		3 === pendingEffectsStatus && (pendingEffectsStatus = 0, commitAfterMutationEffectsOnFiber(pendingFinishedWork, pendingEffectsRoot), pendingEffectsStatus = 4);
@@ -8540,7 +8535,7 @@ var require_react_dom_client_production = /* @__PURE__ */ __commonJSMin(((export
 							var suspendedLanes = root$190.suspendedLanes, pingedLanes = root$190.pingedLanes;
 							JSCompiler_inline_result = (1 << 31 - clz32(42 | syncTransitionLanes) + 1) - 1;
 							JSCompiler_inline_result &= pendingLanes & ~(suspendedLanes & ~pingedLanes);
-							JSCompiler_inline_result = JSCompiler_inline_result & 201326741 ? JSCompiler_inline_result & 201326741 | 1 : JSCompiler_inline_result ? JSCompiler_inline_result | 2 : 0;
+							JSCompiler_inline_result = JSCompiler_inline_result & 0xc000095 ? JSCompiler_inline_result & 0xc000095 | 1 : JSCompiler_inline_result ? JSCompiler_inline_result | 2 : 0;
 						}
 						0 !== JSCompiler_inline_result && (didPerformSomeWork = !0, performSyncWorkOnRoot(root$190, JSCompiler_inline_result));
 					} else JSCompiler_inline_result = workInProgressRootRenderLanes, JSCompiler_inline_result = getNextLanes(root$190, root$190 === workInProgressRoot ? JSCompiler_inline_result : 0, null !== root$190.cancelPendingCommit || -1 !== root$190.timeoutHandle), 0 === (JSCompiler_inline_result & 3) || checkIfRootIsPrerendering(root$190, JSCompiler_inline_result) || (didPerformSomeWork = !0, performSyncWorkOnRoot(root$190, JSCompiler_inline_result));
@@ -11372,8 +11367,7 @@ var require_react_dom_client_production = /* @__PURE__ */ __commonJSMin(((export
 	ReactDOMHydrationRoot.prototype.render = ReactDOMRoot.prototype.render = function(children) {
 		var root = this._internalRoot;
 		if (null === root) throw Error(formatProdErrorMessage(409));
-		var current = root.current;
-		updateContainerImpl(current, requestUpdateLane(), children, root, null, null);
+		updateContainerImpl(root.current, requestUpdateLane(), children, root, null, null);
 	};
 	ReactDOMHydrationRoot.prototype.unmount = ReactDOMRoot.prototype.unmount = function() {
 		var root = this._internalRoot;
@@ -13500,6 +13494,7 @@ function useViewTransitionState(to, { relative } = {}) {
 }
 // node_modules/disable-devtool/disable-devtool.min.js
 var require_disable_devtool_min = /* @__PURE__ */ __commonJSMin(((exports, module, this$1) => {
+	var define;
 	(function(e, t) {
 		"object" == typeof exports && "undefined" != typeof module ? module.exports = t() : "function" == typeof define && define.amd ? define(t) : (e = "undefined" != typeof globalThis ? globalThis : e || self).DisableDevtool = t();
 	})(this$1, function() {
@@ -13903,9 +13898,9 @@ var require_disable_devtool_min = /* @__PURE__ */ __commonJSMin(((exports, modul
 		function ne(e) {
 			for (var t = function(e, t) {
 				e[t >> 5] |= 128 << t % 32, e[14 + (t + 64 >>> 9 << 4)] = t;
-				for (var n = 1732584193, o = -271733879, i = -1732584194, r = 271733878, u = 0; u < e.length; u += 16) {
+				for (var n = 0x67452301, o = -271733879, i = -0x67452302, r = 271733878, u = 0; u < e.length; u += 16) {
 					var c = n, a = o, l = i, f = r;
-					n = E(n, o, i, r, e[u + 0], 7, -680876936), r = E(r, n, o, i, e[u + 1], 12, -389564586), i = E(i, r, n, o, e[u + 2], 17, 606105819), o = E(o, i, r, n, e[u + 3], 22, -1044525330), n = E(n, o, i, r, e[u + 4], 7, -176418897), r = E(r, n, o, i, e[u + 5], 12, 1200080426), i = E(i, r, n, o, e[u + 6], 17, -1473231341), o = E(o, i, r, n, e[u + 7], 22, -45705983), n = E(n, o, i, r, e[u + 8], 7, 1770035416), r = E(r, n, o, i, e[u + 9], 12, -1958414417), i = E(i, r, n, o, e[u + 10], 17, -42063), o = E(o, i, r, n, e[u + 11], 22, -1990404162), n = E(n, o, i, r, e[u + 12], 7, 1804603682), r = E(r, n, o, i, e[u + 13], 12, -40341101), i = E(i, r, n, o, e[u + 14], 17, -1502002290), o = E(o, i, r, n, e[u + 15], 22, 1236535329), n = I(n, o, i, r, e[u + 1], 5, -165796510), r = I(r, n, o, i, e[u + 6], 9, -1069501632), i = I(i, r, n, o, e[u + 11], 14, 643717713), o = I(o, i, r, n, e[u + 0], 20, -373897302), n = I(n, o, i, r, e[u + 5], 5, -701558691), r = I(r, n, o, i, e[u + 10], 9, 38016083), i = I(i, r, n, o, e[u + 15], 14, -660478335), o = I(o, i, r, n, e[u + 4], 20, -405537848), n = I(n, o, i, r, e[u + 9], 5, 568446438), r = I(r, n, o, i, e[u + 14], 9, -1019803690), i = I(i, r, n, o, e[u + 3], 14, -187363961), o = I(o, i, r, n, e[u + 8], 20, 1163531501), n = I(n, o, i, r, e[u + 13], 5, -1444681467), r = I(r, n, o, i, e[u + 2], 9, -51403784), i = I(i, r, n, o, e[u + 7], 14, 1735328473), o = I(o, i, r, n, e[u + 12], 20, -1926607734), n = j(n, o, i, r, e[u + 5], 4, -378558), r = j(r, n, o, i, e[u + 8], 11, -2022574463), i = j(i, r, n, o, e[u + 11], 16, 1839030562), o = j(o, i, r, n, e[u + 14], 23, -35309556), n = j(n, o, i, r, e[u + 1], 4, -1530992060), r = j(r, n, o, i, e[u + 4], 11, 1272893353), i = j(i, r, n, o, e[u + 7], 16, -155497632), o = j(o, i, r, n, e[u + 10], 23, -1094730640), n = j(n, o, i, r, e[u + 13], 4, 681279174), r = j(r, n, o, i, e[u + 0], 11, -358537222), i = j(i, r, n, o, e[u + 3], 16, -722521979), o = j(o, i, r, n, e[u + 6], 23, 76029189), n = j(n, o, i, r, e[u + 9], 4, -640364487), r = j(r, n, o, i, e[u + 12], 11, -421815835), i = j(i, r, n, o, e[u + 15], 16, 530742520), o = j(o, i, r, n, e[u + 2], 23, -995338651), n = L(n, o, i, r, e[u + 0], 6, -198630844), r = L(r, n, o, i, e[u + 7], 10, 1126891415), i = L(i, r, n, o, e[u + 14], 15, -1416354905), o = L(o, i, r, n, e[u + 5], 21, -57434055), n = L(n, o, i, r, e[u + 12], 6, 1700485571), r = L(r, n, o, i, e[u + 3], 10, -1894986606), i = L(i, r, n, o, e[u + 10], 15, -1051523), o = L(o, i, r, n, e[u + 1], 21, -2054922799), n = L(n, o, i, r, e[u + 8], 6, 1873313359), r = L(r, n, o, i, e[u + 15], 10, -30611744), i = L(i, r, n, o, e[u + 6], 15, -1560198380), o = L(o, i, r, n, e[u + 13], 21, 1309151649), n = L(n, o, i, r, e[u + 4], 6, -145523070), r = L(r, n, o, i, e[u + 11], 10, -1120210379), i = L(i, r, n, o, e[u + 2], 15, 718787259), o = L(o, i, r, n, e[u + 9], 21, -343485551), n = C(n, c), o = C(o, a), i = C(i, l), r = C(r, f);
+					n = E(n, o, i, r, e[u + 0], 7, -680876936), r = E(r, n, o, i, e[u + 1], 12, -389564586), i = E(i, r, n, o, e[u + 2], 17, 606105819), o = E(o, i, r, n, e[u + 3], 22, -0x3e423112), n = E(n, o, i, r, e[u + 4], 7, -0xa83f051), r = E(r, n, o, i, e[u + 5], 12, 0x4787c62a), i = E(i, r, n, o, e[u + 6], 17, -0x57cfb9ed), o = E(o, i, r, n, e[u + 7], 22, -45705983), n = E(n, o, i, r, e[u + 8], 7, 0x698098d8), r = E(r, n, o, i, e[u + 9], 12, -0x74bb0851), i = E(i, r, n, o, e[u + 10], 17, -42063), o = E(o, i, r, n, e[u + 11], 22, -0x76a32842), n = E(n, o, i, r, e[u + 12], 7, 0x6b901122), r = E(r, n, o, i, e[u + 13], 12, -40341101), i = E(i, r, n, o, e[u + 14], 17, -0x5986bc72), o = E(o, i, r, n, e[u + 15], 22, 0x49b40821), n = I(n, o, i, r, e[u + 1], 5, -0x9e1da9e), r = I(r, n, o, i, e[u + 6], 9, -0x3fbf4cc0), i = I(i, r, n, o, e[u + 11], 14, 643717713), o = I(o, i, r, n, e[u + 0], 20, -373897302), n = I(n, o, i, r, e[u + 5], 5, -701558691), r = I(r, n, o, i, e[u + 10], 9, 38016083), i = I(i, r, n, o, e[u + 15], 14, -660478335), o = I(o, i, r, n, e[u + 4], 20, -405537848), n = I(n, o, i, r, e[u + 9], 5, 568446438), r = I(r, n, o, i, e[u + 14], 9, -0x3cc8f82a), i = I(i, r, n, o, e[u + 3], 14, -0xb2af279), o = I(o, i, r, n, e[u + 8], 20, 0x455a14ed), n = I(n, o, i, r, e[u + 13], 5, -0x561c16fb), r = I(r, n, o, i, e[u + 2], 9, -51403784), i = I(i, r, n, o, e[u + 7], 14, 0x676f02d9), o = I(o, i, r, n, e[u + 12], 20, -0x72d5b376), n = j(n, o, i, r, e[u + 5], 4, -378558), r = j(r, n, o, i, e[u + 8], 11, -0x788e097f), i = j(i, r, n, o, e[u + 11], 16, 0x6d9d6122), o = j(o, i, r, n, e[u + 14], 23, -35309556), n = j(n, o, i, r, e[u + 1], 4, -0x5b4115bc), r = j(r, n, o, i, e[u + 4], 11, 0x4bdecfa9), i = j(i, r, n, o, e[u + 7], 16, -0x944b4a0), o = j(o, i, r, n, e[u + 10], 23, -0x41404390), n = j(n, o, i, r, e[u + 13], 4, 681279174), r = j(r, n, o, i, e[u + 0], 11, -358537222), i = j(i, r, n, o, e[u + 3], 16, -722521979), o = j(o, i, r, n, e[u + 6], 23, 76029189), n = j(n, o, i, r, e[u + 9], 4, -640364487), r = j(r, n, o, i, e[u + 12], 11, -421815835), i = j(i, r, n, o, e[u + 15], 16, 530742520), o = j(o, i, r, n, e[u + 2], 23, -995338651), n = L(n, o, i, r, e[u + 0], 6, -0xbd6ddbc), r = L(r, n, o, i, e[u + 7], 10, 0x432aff97), i = L(i, r, n, o, e[u + 14], 15, -0x546bdc59), o = L(o, i, r, n, e[u + 5], 21, -57434055), n = L(n, o, i, r, e[u + 12], 6, 0x655b59c3), r = L(r, n, o, i, e[u + 3], 10, -0x70f3336e), i = L(i, r, n, o, e[u + 10], 15, -1051523), o = L(o, i, r, n, e[u + 1], 21, -0x7a7ba22f), n = L(n, o, i, r, e[u + 8], 6, 0x6fa87e4f), r = L(r, n, o, i, e[u + 15], 10, -30611744), i = L(i, r, n, o, e[u + 6], 15, -0x5cfebcec), o = L(o, i, r, n, e[u + 13], 21, 0x4e0811a1), n = L(n, o, i, r, e[u + 4], 6, -0x8ac817e), r = L(r, n, o, i, e[u + 11], 10, -0x42c50dcb), i = L(i, r, n, o, e[u + 2], 15, 718787259), o = L(o, i, r, n, e[u + 9], 21, -343485551), n = C(n, c), o = C(o, a), i = C(i, l), r = C(r, f);
 				}
 				return Array(n, o, i, r);
 			}(function(e) {
@@ -14254,7 +14249,7 @@ function Badge({ tone = "neutral", Icon, children, className = "" }) {
 }
 // node_modules/@tabler/icons-react/dist/esm/defaultAttributes.mjs
 /**
-* @license @tabler/icons-react v3.53.0 - MIT
+* @license @tabler/icons-react v3.54.0 - MIT
 *
 * This source code is licensed under the MIT license.
 * See the LICENSE file in the root directory of this source tree.
@@ -14282,7 +14277,7 @@ var defaultAttributes = {
 };
 // node_modules/@tabler/icons-react/dist/esm/createReactComponent.mjs
 /**
-* @license @tabler/icons-react v3.53.0 - MIT
+* @license @tabler/icons-react v3.54.0 - MIT
 *
 * This source code is licensed under the MIT license.
 * See the LICENSE file in the root directory of this source tree.
@@ -14312,7 +14307,7 @@ var createReactComponent = (type, iconName, iconNamePascal, iconNode) => {
 	return Component;
 };
 /**
-* @license @tabler/icons-react v3.53.0 - MIT
+* @license @tabler/icons-react v3.54.0 - MIT
 *
 * This source code is licensed under the MIT license.
 * See the LICENSE file in the root directory of this source tree.
@@ -14332,7 +14327,7 @@ var IconAlertTriangle = /* @__PURE__ */ createReactComponent("outline", "alert-t
 	}]
 ]);
 /**
-* @license @tabler/icons-react v3.53.0 - MIT
+* @license @tabler/icons-react v3.54.0 - MIT
 *
 * This source code is licensed under the MIT license.
 * See the LICENSE file in the root directory of this source tree.
@@ -14345,7 +14340,7 @@ var IconArrowsSort = /* @__PURE__ */ createReactComponent("outline", "arrows-sor
 	"key": "svg-1"
 }]]);
 /**
-* @license @tabler/icons-react v3.53.0 - MIT
+* @license @tabler/icons-react v3.54.0 - MIT
 *
 * This source code is licensed under the MIT license.
 * See the LICENSE file in the root directory of this source tree.
@@ -14358,7 +14353,7 @@ var IconBraces = /* @__PURE__ */ createReactComponent("outline", "braces", "Brac
 	"key": "svg-1"
 }]]);
 /**
-* @license @tabler/icons-react v3.53.0 - MIT
+* @license @tabler/icons-react v3.54.0 - MIT
 *
 * This source code is licensed under the MIT license.
 * See the LICENSE file in the root directory of this source tree.
@@ -14386,7 +14381,7 @@ var IconBuildingStore = /* @__PURE__ */ createReactComponent("outline", "buildin
 	}]
 ]);
 /**
-* @license @tabler/icons-react v3.53.0 - MIT
+* @license @tabler/icons-react v3.54.0 - MIT
 *
 * This source code is licensed under the MIT license.
 * See the LICENSE file in the root directory of this source tree.
@@ -14396,7 +14391,7 @@ var IconChevronLeft = /* @__PURE__ */ createReactComponent("outline", "chevron-l
 	"key": "svg-0"
 }]]);
 /**
-* @license @tabler/icons-react v3.53.0 - MIT
+* @license @tabler/icons-react v3.54.0 - MIT
 *
 * This source code is licensed under the MIT license.
 * See the LICENSE file in the root directory of this source tree.
@@ -14406,7 +14401,7 @@ var IconChevronRight = /* @__PURE__ */ createReactComponent("outline", "chevron-
 	"key": "svg-0"
 }]]);
 /**
-* @license @tabler/icons-react v3.53.0 - MIT
+* @license @tabler/icons-react v3.54.0 - MIT
 *
 * This source code is licensed under the MIT license.
 * See the LICENSE file in the root directory of this source tree.
@@ -14419,7 +14414,7 @@ var IconCircleCheck = /* @__PURE__ */ createReactComponent("outline", "circle-ch
 	"key": "svg-1"
 }]]);
 /**
-* @license @tabler/icons-react v3.53.0 - MIT
+* @license @tabler/icons-react v3.54.0 - MIT
 *
 * This source code is licensed under the MIT license.
 * See the LICENSE file in the root directory of this source tree.
@@ -14432,7 +14427,7 @@ var IconCloudOff = /* @__PURE__ */ createReactComponent("outline", "cloud-off", 
 	"key": "svg-1"
 }]]);
 /**
-* @license @tabler/icons-react v3.53.0 - MIT
+* @license @tabler/icons-react v3.54.0 - MIT
 *
 * This source code is licensed under the MIT license.
 * See the LICENSE file in the root directory of this source tree.
@@ -14452,7 +14447,7 @@ var IconDeviceFloppy = /* @__PURE__ */ createReactComponent("outline", "device-f
 	}]
 ]);
 /**
-* @license @tabler/icons-react v3.53.0 - MIT
+* @license @tabler/icons-react v3.54.0 - MIT
 *
 * This source code is licensed under the MIT license.
 * See the LICENSE file in the root directory of this source tree.
@@ -14472,7 +14467,7 @@ var IconDotsVertical = /* @__PURE__ */ createReactComponent("outline", "dots-ver
 	}]
 ]);
 /**
-* @license @tabler/icons-react v3.53.0 - MIT
+* @license @tabler/icons-react v3.54.0 - MIT
 *
 * This source code is licensed under the MIT license.
 * See the LICENSE file in the root directory of this source tree.
@@ -14492,7 +14487,7 @@ var IconEyeOff = /* @__PURE__ */ createReactComponent("outline", "eye-off", "Eye
 	}]
 ]);
 /**
-* @license @tabler/icons-react v3.53.0 - MIT
+* @license @tabler/icons-react v3.54.0 - MIT
 *
 * This source code is licensed under the MIT license.
 * See the LICENSE file in the root directory of this source tree.
@@ -14505,7 +14500,7 @@ var IconEye = /* @__PURE__ */ createReactComponent("outline", "eye", "Eye", [["p
 	"key": "svg-1"
 }]]);
 /**
-* @license @tabler/icons-react v3.53.0 - MIT
+* @license @tabler/icons-react v3.54.0 - MIT
 *
 * This source code is licensed under the MIT license.
 * See the LICENSE file in the root directory of this source tree.
@@ -14529,7 +14524,7 @@ var IconFileUpload = /* @__PURE__ */ createReactComponent("outline", "file-uploa
 	}]
 ]);
 /**
-* @license @tabler/icons-react v3.53.0 - MIT
+* @license @tabler/icons-react v3.54.0 - MIT
 *
 * This source code is licensed under the MIT license.
 * See the LICENSE file in the root directory of this source tree.
@@ -14549,7 +14544,7 @@ var IconHexagonLetterA = /* @__PURE__ */ createReactComponent("outline", "hexago
 	}]
 ]);
 /**
-* @license @tabler/icons-react v3.53.0 - MIT
+* @license @tabler/icons-react v3.54.0 - MIT
 *
 * This source code is licensed under the MIT license.
 * See the LICENSE file in the root directory of this source tree.
@@ -14569,7 +14564,7 @@ var IconInfoCircle = /* @__PURE__ */ createReactComponent("outline", "info-circl
 	}]
 ]);
 /**
-* @license @tabler/icons-react v3.53.0 - MIT
+* @license @tabler/icons-react v3.54.0 - MIT
 *
 * This source code is licensed under the MIT license.
 * See the LICENSE file in the root directory of this source tree.
@@ -14579,7 +14574,7 @@ var IconLoader2 = /* @__PURE__ */ createReactComponent("outline", "loader-2", "L
 	"key": "svg-0"
 }]]);
 /**
-* @license @tabler/icons-react v3.53.0 - MIT
+* @license @tabler/icons-react v3.54.0 - MIT
 *
 * This source code is licensed under the MIT license.
 * See the LICENSE file in the root directory of this source tree.
@@ -14592,7 +14587,7 @@ var IconRefresh = /* @__PURE__ */ createReactComponent("outline", "refresh", "Re
 	"key": "svg-1"
 }]]);
 /**
-* @license @tabler/icons-react v3.53.0 - MIT
+* @license @tabler/icons-react v3.54.0 - MIT
 *
 * This source code is licensed under the MIT license.
 * See the LICENSE file in the root directory of this source tree.
@@ -14605,7 +14600,7 @@ var IconSearch = /* @__PURE__ */ createReactComponent("outline", "search", "Sear
 	"key": "svg-1"
 }]]);
 /**
-* @license @tabler/icons-react v3.53.0 - MIT
+* @license @tabler/icons-react v3.54.0 - MIT
 *
 * This source code is licensed under the MIT license.
 * See the LICENSE file in the root directory of this source tree.
@@ -14618,7 +14613,7 @@ var IconSelector = /* @__PURE__ */ createReactComponent("outline", "selector", "
 	"key": "svg-1"
 }]]);
 /**
-* @license @tabler/icons-react v3.53.0 - MIT
+* @license @tabler/icons-react v3.54.0 - MIT
 *
 * This source code is licensed under the MIT license.
 * See the LICENSE file in the root directory of this source tree.
@@ -14631,7 +14626,7 @@ var IconSend = /* @__PURE__ */ createReactComponent("outline", "send", "Send", [
 	"key": "svg-1"
 }]]);
 /**
-* @license @tabler/icons-react v3.53.0 - MIT
+* @license @tabler/icons-react v3.54.0 - MIT
 *
 * This source code is licensed under the MIT license.
 * See the LICENSE file in the root directory of this source tree.
@@ -14644,7 +14639,7 @@ var IconSettings = /* @__PURE__ */ createReactComponent("outline", "settings", "
 	"key": "svg-1"
 }]]);
 /**
-* @license @tabler/icons-react v3.53.0 - MIT
+* @license @tabler/icons-react v3.54.0 - MIT
 *
 * This source code is licensed under the MIT license.
 * See the LICENSE file in the root directory of this source tree.
@@ -14664,7 +14659,7 @@ var IconUserCircle = /* @__PURE__ */ createReactComponent("outline", "user-circl
 	}]
 ]);
 /**
-* @license @tabler/icons-react v3.53.0 - MIT
+* @license @tabler/icons-react v3.54.0 - MIT
 *
 * This source code is licensed under the MIT license.
 * See the LICENSE file in the root directory of this source tree.
@@ -15633,7 +15628,7 @@ function curry$1(fn) {
 		};
 	};
 }
-function isObject$1(value) {
+function isObject$2(value) {
 	return {}.toString.call(value).includes("Object");
 }
 function isEmpty(obj) {
@@ -15646,7 +15641,7 @@ function hasOwnProperty(object, property) {
 	return Object.prototype.hasOwnProperty.call(object, property);
 }
 function validateChanges(initial, changes) {
-	if (!isObject$1(changes)) errorHandler$1("changeType");
+	if (!isObject$2(changes)) errorHandler$1("changeType");
 	if (Object.keys(changes).some(function(field) {
 		return !hasOwnProperty(initial, field);
 	})) errorHandler$1("changeField");
@@ -15656,14 +15651,14 @@ function validateSelector(selector) {
 	if (!isFunction(selector)) errorHandler$1("selectorType");
 }
 function validateHandler(handler) {
-	if (!(isFunction(handler) || isObject$1(handler))) errorHandler$1("handlerType");
-	if (isObject$1(handler) && Object.values(handler).some(function(_handler) {
+	if (!(isFunction(handler) || isObject$2(handler))) errorHandler$1("handlerType");
+	if (isObject$2(handler) && Object.values(handler).some(function(_handler) {
 		return !isFunction(_handler);
 	})) errorHandler$1("handlersType");
 }
 function validateInitial(initial) {
 	if (!initial) errorHandler$1("initialIsRequired");
-	if (!isObject$1(initial)) errorHandler$1("initialType");
+	if (!isObject$2(initial)) errorHandler$1("initialType");
 	if (isEmpty(initial)) errorHandler$1("initialContent");
 }
 function throwError$1(errorMessages, type) {
@@ -15736,7 +15731,7 @@ function curry(fn) {
 	};
 }
 // node_modules/@monaco-editor/loader/lib/es/utils/isObject.js
-function isObject(value) {
+function isObject$1(value) {
 	return {}.toString.call(value).includes("Object");
 }
 // node_modules/@monaco-editor/loader/lib/es/validators/index.js
@@ -15747,7 +15742,7 @@ function isObject(value) {
 */
 function validateConfig(config) {
 	if (!config) errorHandler("configIsRequired");
-	if (!isObject(config)) errorHandler("configType");
+	if (!isObject$1(config)) errorHandler("configType");
 	if (config.urls) {
 		informAboutDeprecation();
 		return { paths: { vs: config.urls.monacoBase } };
@@ -16742,6 +16737,397 @@ function Logo() {
 		})]
 	});
 }
+// src/features/shop/cartUtils.js
+var object = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+var own = (v, k) => Object.hasOwn(v, k);
+var integer = (v) => Number.isSafeInteger(v);
+var nonnegative = (v) => integer(v) && v >= 0;
+var positive = (v) => integer(v) && v > 0;
+var fail = (message) => {
+	throw new Error(message);
+};
+var ACTION_MODES = new Map([
+	...[
+		"letter",
+		"frame",
+		"specialty_fish",
+		"battle_order"
+	].map((type) => [type, "fixed"]),
+	...[
+		"set_data",
+		"musician",
+		"doll",
+		"film"
+	].map((type) => [type, "target"]),
+	...[
+		"add_data",
+		"take_out_food",
+		"fish",
+		"seed",
+		"sprinkler",
+		"flower",
+		"vegetable_seed",
+		"vegetable",
+		"card",
+		"terrace_prop",
+		"pet_consumable"
+	].map((type) => [type, "increment"])
+]);
+function operationFor(action) {
+	const mode = ACTION_MODES.get(action?.type);
+	if (!mode || !object(action.params)) fail("Nghiệp vụ chưa được hỗ trợ");
+	return own(action.params, "value") ? "fixed" : mode;
+}
+var purchasedQuantity = (rules, amount) => rules?.mode === "target" ? amount - rules.current : amount;
+var subtotalFor = (info, amount) => info.rules && validAmount(amount, info.rules) ? info.price * purchasedQuantity(info.rules, amount) : null;
+var canonical = (v) => Array.isArray(v) ? v.map(canonical) : object(v) ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, canonical(v[k])])) : v;
+var signature = (v) => JSON.stringify(canonical(v));
+var nodeType = (v) => v?.type ?? (v?.options?.length ? null : "default");
+var nodeOptions = (v) => Array.isArray(v?.options) ? v.options : [];
+var hasOptions = (v) => nodeOptions(v).length > 0;
+var hasValidPrice = (v) => nonnegative(v?.price);
+var ownedValue = (v) => typeof v === "boolean" ? v : typeof v === "number" && Number.isFinite(v) ? v > 0 : typeof v === "string" ? !!v.trim() : null;
+var ownedLabel = (v) => typeof v?.owned === "boolean" ? v.owned ? "Đã sở hữu" : "Chưa sở hữu" : typeof v?.owned === "number" && Number.isFinite(v.owned) ? `Đang có: ${v.owned.toLocaleString("vi-VN")}` : typeof v?.owned === "string" && v.owned.trim() ? `Đang sở hữu: ${v.owned}` : "";
+function normalizeNode(source, depth = 0) {
+	if (Array.isArray(source) && source.length === 2 && typeof source[0] === "string" && source[1]?.key === source[0]) source = source[1];
+	if (!object(source) || typeof source.key !== "string" || !source.key.trim() || depth > 62) fail("Cấu hình vật phẩm không hợp lệ");
+	if (source.options != null && !Array.isArray(source.options)) fail("Options phải là mảng");
+	const node = {
+		...source,
+		options: (source.options ?? []).map((v) => normalizeNode(v, depth + 1))
+	};
+	const unique = /* @__PURE__ */ new Map();
+	for (const child of node.options) {
+		if (unique.has(child.key) && signature(unique.get(child.key)) !== signature(child)) fail("Option trùng mã khác cấu hình");
+		unique.set(child.key, child);
+	}
+	node.options = [...unique.values()];
+	return node;
+}
+function normalizeCatalog(raw) {
+	if (!Array.isArray(raw)) fail("Dữ liệu cửa hàng không hợp lệ");
+	const tabs = [];
+	const categories = /* @__PURE__ */ new Set();
+	for (const category of raw) {
+		if (!object(category) || typeof category.key !== "string" || !category.key.trim() || !Array.isArray(category.items) || categories.has(category.key)) fail("Danh mục cửa hàng không hợp lệ");
+		categories.add(category.key);
+		const unique = /* @__PURE__ */ new Map();
+		for (const source of category.items) {
+			const node = normalizeNode(source);
+			if (unique.has(node.key) && signature(unique.get(node.key)) !== signature(node)) fail("Vật phẩm trùng mã khác cấu hình");
+			unique.set(node.key, node);
+		}
+		tabs.push({
+			id: category.key,
+			name: category.name ?? category.key,
+			icon: category.icon,
+			products: [...unique.values()]
+		});
+	}
+	return tabs;
+}
+var errorForNode = (node, now, leaf = false) => {
+	if (node.available === false || leaf && node.available !== true) return "Vật phẩm chưa thể mua";
+	if (node.available != null && typeof node.available !== "boolean") return "Trạng thái mua không hợp lệ";
+	if (node.conditions != null && (!Array.isArray(node.conditions) || node.conditions.some((c) => c?.met !== true))) return "Chưa đủ điều kiện mua";
+	if (node.startTime != null && (!nonnegative(node.startTime) || now < node.startTime)) return "Chưa đến thời gian mở bán";
+	if (node.endTime != null && (!nonnegative(node.endTime) || now >= node.endTime)) return "Đã hết thời gian bán";
+	if (node.startTime != null && node.endTime != null && node.startTime >= node.endTime) return "Thời gian mở bán không hợp lệ";
+	return "";
+};
+function effectiveDisplay(path) {
+	const result = {};
+	for (const node of path) for (const field of [
+		"image",
+		"description",
+		"unit",
+		"price"
+	]) if (node[field] != null) result[field] = node[field];
+	return {
+		...path.at(-1),
+		...result
+	};
+}
+var gcd = (a, b) => b === 0n ? a : gcd(b, a % b);
+function egcd(a, b) {
+	if (b === 0n) return [1n, 0n];
+	const [x, y] = egcd(b, a % b);
+	return [y, x - a / b * y];
+}
+var mod = (a, m) => (a % m + m) % m;
+function intersect(a, m, b, n) {
+	const g = gcd(m, n), delta = b - a;
+	if (delta % g !== 0n) return null;
+	const [inverse] = egcd(m / g, n / g);
+	const period = m / g * n;
+	return [mod(a + m * mod(delta / g * inverse, n / g), period), period];
+}
+function quantityRules(path, fallbackMax = 100) {
+	const leaf = path.at(-1);
+	if (!leaf) fail("Không có vật phẩm");
+	for (const n of path) {
+		for (const f of ["min", "step"]) if (n[f] != null && !positive(n[f])) fail(`${f} không hợp lệ`);
+		for (const f of ["max", "limit"]) if (n[f] != null && !nonnegative(n[f])) fail(`${f} không hợp lệ`);
+	}
+	const action = leaf.action;
+	if (!object(action) || typeof action.type !== "string" || !action.type.trim() || !object(action.params)) fail("Vật phẩm chưa có action hợp lệ");
+	if (own(action.params, "value") && action.params.value === void 0) fail("Giá trị action không hợp lệ");
+	const mode = operationFor(action);
+	const fixed = mode === "fixed";
+	const current = mode === "target" ? leaf.owned : 0;
+	if (!nonnegative(current) || mode === "target" && current === Number.MAX_SAFE_INTEGER) fail("Giá trị hiện tại không hợp lệ");
+	const declaredMin = Math.max(1, ...path.map((n) => n.min ?? 1));
+	const minFloor = Math.max(declaredMin, mode === "target" ? current + 1 : 1);
+	const explicitMax = Math.min(...path.map((n) => n.max ?? 1e400));
+	const cap = Math.min(...path.map((n) => n.limit ?? 1e400));
+	const quantity = !fixed;
+	if (!positive(fallbackMax)) fail("Giới hạn tài khoản không hợp lệ");
+	const addCap = (value) => Math.min(Number.MAX_SAFE_INTEGER, current + value);
+	const upper = Math.min(quantity ? Number.isFinite(explicitMax) ? explicitMax : addCap(fallbackMax) : 1, explicitMax, addCap(cap));
+	let residue = 0n, period = 1n;
+	for (const n of path) if (n.step != null) {
+		const grid = intersect(residue, period, BigInt(n.min ?? declaredMin), BigInt(n.step));
+		if (!grid) return {
+			min: minFloor,
+			max: 0,
+			step: 1,
+			quantity,
+			fixed,
+			mode,
+			current
+		};
+		[residue, period] = grid;
+	}
+	if (!nonnegative(upper) || upper < minFloor) return {
+		min: minFloor,
+		max: 0,
+		step: 1,
+		quantity,
+		fixed,
+		mode,
+		current
+	};
+	const first = BigInt(minFloor) + mod(residue - BigInt(minFloor), period);
+	if (first > BigInt(upper)) return {
+		min: minFloor,
+		max: 0,
+		step: 1,
+		quantity,
+		fixed,
+		mode,
+		current
+	};
+	const last = first + (BigInt(upper) - first) / period * period;
+	return {
+		min: Number(first),
+		max: Number(last),
+		step: period > BigInt(Number.MAX_SAFE_INTEGER) ? 1 : Number(period),
+		quantity,
+		fixed,
+		mode,
+		current
+	};
+}
+var validAmount = (amount, r) => positive(amount) && amount >= r.min && amount <= r.max && (amount - r.min) % r.step === 0;
+function clampCartQuantity(value, max, min = 1, step = 1) {
+	if (max < min) return min;
+	const n = Number(value);
+	return min + Math.floor((Math.min(max, Math.max(min, Number.isFinite(n) ? n : min)) - min) / step) * step;
+}
+function pathsFor(node, prefix = []) {
+	const path = [...prefix, node];
+	if (nodeType(node) === "default" && !hasOptions(node)) return [path];
+	if (!["single", "multiple"].includes(nodeType(node)) || !hasOptions(node)) return [];
+	return nodeOptions(node).flatMap((child) => pathsFor(child, path));
+}
+var leafPaths = (node) => node ? pathsFor(node) : [];
+var pathKeys = (path) => path.map((n) => n.key);
+function inspectPath(path, accountLimit = 100, now = Date.now()) {
+	try {
+		if (!path.length) fail("Chưa chọn vật phẩm");
+		for (let i = 0; i < path.length; i++) {
+			const message = errorForNode(path[i], now, i === path.length - 1);
+			if (message) fail(message);
+		}
+		const rules = quantityRules(path, accountLimit);
+		if (rules.max < rules.min) fail("Không còn số lượng hợp lệ");
+		const display = effectiveDisplay(path);
+		if (!hasValidPrice(display)) fail("Giá vật phẩm không hợp lệ");
+		return {
+			rules,
+			display,
+			price: display.price,
+			action: path.at(-1).action
+		};
+	} catch (error) {
+		return { error: error.message };
+	}
+}
+var isAvailable = (node, accountLimit = 100, now = Date.now()) => leafPaths(node).some((p) => !inspectPath(p, accountLimit, now).error);
+var displayStatus = (kind, label, message = label) => ({
+	kind,
+	label,
+	message
+});
+var explicitlyOwned = (node) => node?.owned === true || typeof node?.owned === "string" && node.owned.trim().length > 0;
+var ownedStatus = () => displayStatus("owned", "Đã sở hữu", "Đã sở hữu vật phẩm này, hiện không thể mua thêm.");
+function pathPurchaseStatus(path, accountLimit = 100, now = Date.now(), result = inspectPath(path, accountLimit, now)) {
+	if (!result.error) return displayStatus("available", "Có thể mua");
+	if (!path.length) return displayStatus("invalid", "Chưa chọn vật phẩm", result.error);
+	const leaf = path.at(-1);
+	if (leaf.available === false && explicitlyOwned(leaf)) return ownedStatus();
+	const ownedParent = path.slice(0, -1).find((node) => node.available === false && explicitlyOwned(node));
+	if (ownedParent) return displayStatus("owned", "Nhóm đã sở hữu", `Đã sở hữu ${ownedParent.name || ownedParent.key}, hiện không thể mua thêm lựa chọn trong nhóm.`);
+	for (const node of path) {
+		if (nonnegative(node.startTime) && now < node.startTime) return displayStatus("upcoming", "Chưa mở bán", "Chưa đến thời gian mở bán.");
+		if (nonnegative(node.endTime) && now >= node.endTime) return displayStatus("ended", "Hết thời gian bán", "Đã hết thời gian bán.");
+	}
+	if (path.some((node) => Array.isArray(node.conditions) && node.conditions.some((condition) => condition?.met === false))) return displayStatus("conditions", "Chưa đủ điều kiện", "Chưa đáp ứng đủ điều kiện mua vật phẩm.");
+	if (path.some((node) => node.max === 0 || node.limit === 0)) return displayStatus("limit", "Đã đạt giới hạn", "Không còn số lượng được phép mua.");
+	try {
+		const mode = operationFor(leaf.action);
+		const ceiling = Math.min(...path.map((node) => node.max ?? 1e400));
+		if (mode === "target" && nonnegative(leaf.owned) && nonnegative(ceiling) && leaf.owned >= ceiling) return displayStatus("limit", "Đã đạt mức tối đa", "Giá trị hiện tại đã đạt mức tối đa.");
+		const rules = quantityRules(path, accountLimit);
+		if (rules.max < rules.min) return displayStatus("limit", "Không còn số lượng hợp lệ", "Không có số lượng đáp ứng min, step, max và limit.");
+	} catch {}
+	if (path.some((node) => node.available === false) || leaf.available !== true) return displayStatus("locked", "Chưa thể mua", "Vật phẩm hiện chưa được phép mua.");
+	return displayStatus("invalid", "Chưa thể mua", result.error);
+}
+function nodePurchaseStatus(node, accountLimit = 100, now = Date.now(), ancestors = []) {
+	const paths = leafPaths(node).map((path) => [...ancestors, ...path]);
+	if (!paths.length) return displayStatus("invalid", "Chưa thể mua", "Cấu hình lựa chọn không hợp lệ hoặc không có lựa chọn.");
+	const statuses = paths.map((path) => pathPurchaseStatus(path, accountLimit, now));
+	if (statuses.some((status) => status.kind === "available")) return displayStatus("available", "Có thể mua");
+	if (node.available === false && explicitlyOwned(node)) return ownedStatus();
+	const first = statuses[0];
+	if (statuses.every((status) => status.kind === first.kind && status.label === first.label)) return first;
+	return displayStatus("locked", "Chưa thể mua", "Hiện không có lựa chọn nào có thể mua. Hãy xem chi tiết từng lựa chọn.");
+}
+var isDirectlyAvailable = (node, now = Date.now(), accountLimit = 100) => !hasOptions(node) && isAvailable(node, accountLimit, now);
+var cartLineId = (line) => signature([
+	line.category,
+	line.key,
+	line.path ?? []
+]);
+var createCartLine = (category, key, amount, path = []) => ({
+	category,
+	key,
+	amount,
+	path: [...path]
+});
+function payloadFor(action, rules, amount) {
+	const params = { ...action.params };
+	delete params.value;
+	if (rules.quantity) params.value = amount;
+	return {
+		type: action.type,
+		params
+	};
+}
+var cartCount = (entries) => entries.reduce((s, e) => s + (e.purchased ?? 0), 0);
+var cartTotal = (entries) => entries.reduce((s, e) => s + (e.subtotal ?? 0), 0);
+var cartPayload = (entries) => entries.map((e) => e.payload);
+function locate(tabs, line) {
+	const node = tabs?.find((t) => t.id === line.category)?.products.find((p) => p.key === line.key);
+	if (!node) return [];
+	return leafPaths(node).find((p) => signature(pathKeys(p).slice(1)) === signature(line.path ?? [])) ?? [];
+}
+function usageKeys(category, path) {
+	return path.map((n, i) => [signature([category, ...pathKeys(path).slice(0, i + 1)]), n]);
+}
+function resolveCart(cart, tabs, accountLimit = 100, now = Date.now()) {
+	const entries = cart.map((line) => {
+		const path = locate(tabs, line), node = path[0];
+		const result = inspectPath(path, accountLimit, now);
+		let invalid = result.error || "";
+		if (!invalid && !validAmount(line.amount, result.rules)) invalid = "Số lượng không đúng min, step, max hoặc limit";
+		const purchased = !invalid ? purchasedQuantity(result.rules, line.amount) : 0;
+		const subtotal = !invalid ? subtotalFor(result, line.amount) : null;
+		if (!invalid && (!positive(purchased) || !nonnegative(subtotal))) invalid = "Thành tiền không hợp lệ";
+		return {
+			...line,
+			lineId: cartLineId(line),
+			node,
+			pathNodes: path,
+			labels: path.slice(1).map((n) => n.name ?? n.key),
+			unitPrice: result.price ?? 0,
+			purchased,
+			subtotal: nonnegative(subtotal) ? subtotal : 0,
+			rules: result.rules,
+			display: result.display,
+			invalid,
+			purchaseStatus: result.error ? pathPurchaseStatus(path, accountLimit, now, result) : null,
+			payload: result.action ? payloadFor(result.action, result.rules, line.amount) : null
+		};
+	});
+	const counts = /* @__PURE__ */ new Map(), singles = /* @__PURE__ */ new Map(), identities = /* @__PURE__ */ new Map(), actions = /* @__PURE__ */ new Map();
+	for (const e of entries) {
+		const add = (map, k) => {
+			if (!map.has(k)) map.set(k, []);
+			map.get(k).push(e);
+		};
+		add(identities, e.lineId);
+		if (e.payload) {
+			const base = { ...e.payload.params };
+			delete base.value;
+			add(actions, signature([e.payload.type, base]));
+		}
+		for (const [i, [id, n]] of usageKeys(e.category, e.pathNodes).entries()) {
+			if (n.limit != null) add(counts, id);
+			if (nodeType(n) === "single") {
+				if (!singles.has(id)) singles.set(id, /* @__PURE__ */ new Map());
+				const m = singles.get(id), choice = e.pathNodes[i + 1]?.key;
+				if (!m.has(choice)) m.set(choice, []);
+				m.get(choice).push(e);
+			}
+		}
+	}
+	for (const list of [...identities.values(), ...actions.values()]) if (list.length > 1) list.forEach((e) => e.invalid ||= "Action hoặc dòng đơn hàng bị trùng");
+	for (const [id, list] of counts) {
+		const cap = usageKeys(list[0].category, list[0].pathNodes).find(([k]) => k === id)[1].limit;
+		const sum = list.reduce((s, e) => s + e.purchased, 0);
+		if (!nonnegative(sum) || sum > cap) list.forEach((e) => e.invalid ||= "Vượt limit của vật phẩm hoặc nhóm");
+	}
+	for (const m of singles.values()) if (m.size > 1) for (const list of m.values()) list.forEach((e) => e.invalid ||= "Nhóm single chỉ được chọn một loại");
+	return entries;
+}
+function lineMaximum(entry, entries) {
+	if (!entry.rules) return 0;
+	let max = entry.rules.max;
+	for (const [id, n] of usageKeys(entry.category, entry.pathNodes ?? [])) if (n.limit != null) {
+		const used = entries.filter((e) => e.lineId !== entry.lineId && usageKeys(e.category, e.pathNodes ?? []).some(([k]) => k === id)).reduce((s, e) => s + e.purchased, 0);
+		max = Math.min(max, entry.rules.current + n.limit - used);
+	}
+	return max < entry.rules.min ? 0 : entry.rules.min + Math.floor((max - entry.rules.min) / entry.rules.step) * entry.rules.step;
+}
+function putInCart(cart, line, tabs, accountLimit = 100, now = Date.now()) {
+	const existing = cart.filter((e) => cartLineId(e) !== cartLineId(line));
+	const selected = locate(tabs, line);
+	const next = existing.filter((e) => {
+		if (e.category !== line.category || e.key !== line.key) return true;
+		const p = locate(tabs, e);
+		return !selected.some((n, i) => nodeType(n) === "single" && signature(pathKeys(p).slice(0, i + 1)) === signature(pathKeys(selected).slice(0, i + 1)) && p[i + 1]?.key !== selected[i + 1]?.key);
+	});
+	next.push(line);
+	const checked = resolveCart(next, tabs, accountLimit, now);
+	if (checked.length > 5e3) fail("Đơn hàng vượt 5.000 dòng");
+	const bad = checked.find((e) => e.invalid);
+	if (bad) fail(bad.invalid);
+	return next;
+}
+var removeCategoryFromCart = (cart, category) => cart.filter((e) => e.category !== category);
+function addCategoryToCart(cart, category, products, tabs, accountLimit = 100, now = Date.now()) {
+	const ids = new Set(cart.filter((e) => e.category === category).map((e) => e.key));
+	const additions = [];
+	for (const node of products) {
+		if (ids.has(node.key) || !isDirectlyAvailable(node, now, accountLimit) || cart.length + additions.length >= 5e3) continue;
+		additions.push(createCartLine(category, node.key, quantityRules([node], accountLimit).min));
+		ids.add(node.key);
+	}
+	const checked = resolveCart([...cart, ...additions], tabs, accountLimit, now);
+	return [...cart, ...additions.filter((line, i) => !checked[cart.length + i].invalid)];
+}
 // src/shared/library/api/normalize.js
 function normUser(user) {
 	if (!user || typeof user !== "object") return null;
@@ -16763,72 +17149,6 @@ function normUser(user) {
 }
 var pickUser = (response) => normUser(response.user);
 var isAdmin = (user) => user?.role === "administrator";
-var SHOP_CATEGORIES = Object.freeze({
-	letters: "Thư",
-	customers: "Khách hàng",
-	musicians: "Khách mời",
-	memorials: "Vật kỷ niệm",
-	foods: "Món ăn",
-	plants: "Tưới cây",
-	fishes: "Cá",
-	flowers: "Hoa",
-	vegetables: "Rau",
-	frames: "Khung ảnh",
-	dolls: "Búp bê",
-	items: "Vật phẩm",
-	specials: "Đặc biệt"
-});
-var PUBLIC_FIELDS = [
-	"key",
-	"name",
-	"description",
-	"image",
-	"unit",
-	"type",
-	"price",
-	"owned",
-	"canPurchase",
-	"purchaseLimit",
-	"purchaseLimitScope",
-	"limit",
-	"limitScope",
-	"remainingLimit",
-	"remainingCapacity",
-	"maxPurchasableQuantity",
-	"startTime",
-	"endTime",
-	"required",
-	"minSelections",
-	"maxSelections",
-	"defaultValue"
-];
-var object = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
-function normalizeNode(source, depth = 0) {
-	if (!object(source) || typeof source.key !== "string" || !source.key.trim() || depth > 62) return null;
-	const node = {};
-	for (const field of PUBLIC_FIELDS) if (Object.hasOwn(source, field)) node[field] = source[field];
-	if (Array.isArray(source.conditions)) node.conditions = source.conditions.map((entry) => ({
-		name: entry?.name,
-		met: entry?.met
-	}));
-	if (object(source.options)) {
-		node.options = {};
-		for (const [key, value] of Object.entries(source.options)) {
-			if (value?.key !== key) continue;
-			const child = normalizeNode(value, depth + 1);
-			if (child) node.options[key] = child;
-		}
-	}
-	return node;
-}
-function normShop(shop) {
-	if (!object(shop)) return [];
-	return Object.entries(SHOP_CATEGORIES).filter(([category]) => Array.isArray(shop[category])).map(([id, name]) => ({
-		id,
-		name,
-		products: shop[id].map((source) => normalizeNode(source)).filter(Boolean)
-	}));
-}
 var normAdminUser = (user) => ({
 	...user,
 	id: user._id
@@ -16902,38 +17222,17 @@ async function updateAvatar(image, onProgress) {
 	form.append("avatar", blob, `avatar.${blob.type.split("/")[1]}`);
 	return withUser(await callStream("PATCH", "/user/avatar", form, onProgress, { timeout: 12e4 }));
 }
-// src/shared/library/compression/gzip.js
-async function compressJsonGZip(value) {
-	const encoded = new TextEncoder().encode(JSON.stringify(value));
-	const stream = new CompressionStream("gzip");
-	const output = new Blob([encoded]).stream().pipeThrough(stream);
-	return new Uint8Array(await new Response(output).arrayBuffer());
-}
 var ADMIN_MAX_QTY = 1e5;
-var MAX_COMPRESSED_BYTES = 262144;
-var MAX_BODY_BYTES = 1048576;
 var getShop = async () => {
 	const response = await call("GET", "/user/shop");
 	return {
 		...response,
-		tabs: normShop(response.shop)
+		tabs: normalizeCatalog(response.shop)
 	};
 };
 var buy = async (items) => {
-	if (!Array.isArray(items) || !items.length || items.length > 5e3 || items.some((item) => !item || Object.keys(item).length !== 4 || ![
-		"category",
-		"key",
-		"amount",
-		"selections"
-	].every((key) => Object.hasOwn(item, key)) || typeof item.category !== "string" || typeof item.key !== "string" || !Number.isSafeInteger(item.amount) || item.amount < 1 || !item.selections || typeof item.selections !== "object" || Array.isArray(item.selections))) throw new Error("Danh sách vật phẩm không hợp lệ");
-	const body = { items };
-	if (new TextEncoder().encode(JSON.stringify(body)).byteLength > MAX_BODY_BYTES) throw new Error("Đơn hàng vượt giới hạn 1 MiB");
-	const compressed = await compressJsonGZip(body);
-	if (compressed.byteLength > MAX_COMPRESSED_BYTES) throw new Error("Đơn hàng nén vượt giới hạn 256 KiB");
-	return call("POST", "/user/shop", compressed, {
-		contentEncoding: "gzip",
-		coin: true
-	});
+	if (!Array.isArray(items) || !items.length || items.length > 5e3 || items.some((item) => !item || Object.keys(item).length !== 2 || typeof item.type !== "string" || !item.params || typeof item.params !== "object" || Array.isArray(item.params))) throw new Error("Đơn hàng không hợp lệ");
+	return call("POST", "/user/shop", { items }, { coin: true });
 };
 var createTransaction = (coin) => call("POST", "/user/transactions", { coin });
 var getTransaction = async (code) => {
@@ -16962,6 +17261,39 @@ var getTransactions = async () => {
 		transactions
 	};
 };
+// src/features/administration/dataUtils.js
+var MAX_DATA_FILE_BYTES = 20971520;
+var isObject = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
+function validateDataDocuments(value, { upload = false } = {}) {
+	if (!Array.isArray(value) || upload && value.length === 0) throw new Error("File phải chứa một mảng danh mục dữ liệu");
+	const seen = /* @__PURE__ */ new Set();
+	return value.map((doc, index) => {
+		if (!isObject(doc) || typeof doc.key !== "string" || !doc.key.trim() || typeof doc.name !== "string" || typeof doc.icon !== "string" || !Object.hasOwn(doc, "data") || seen.has(doc.key)) throw new Error(`Danh mục thứ ${index + 1} không hợp lệ hoặc trùng key`);
+		if (upload && (Object.keys(doc).length !== 4 || ![
+			"key",
+			"name",
+			"icon",
+			"data"
+		].every((key) => Object.hasOwn(doc, key)))) throw new Error(`Danh mục ${doc.key} phải có đúng key, name, icon và data`);
+		seen.add(doc.key);
+		return {
+			key: doc.key,
+			name: doc.name,
+			icon: doc.icon,
+			data: doc.data
+		};
+	});
+}
+function parseDataFile(text) {
+	return validateDataDocuments(JSON.parse(text.replace(/^\uFEFF/, "")), { upload: true });
+}
+// src/shared/library/compression/gzip.js
+async function compressJsonGZip(value) {
+	const encoded = new TextEncoder().encode(JSON.stringify(value));
+	const stream = new CompressionStream("gzip");
+	const output = new Blob([encoded]).stream().pipeThrough(stream);
+	return new Uint8Array(await new Response(output).arrayBuffer());
+}
 // src/shared/library/api/admin.js
 var adminUsers = async () => {
 	const r = await call("GET", "/administrator/users");
@@ -17023,10 +17355,15 @@ var adminDecryptRecordValue = (openid, type, value) => call("POST", `/administra
 	type,
 	value
 });
-var adminData = (name) => call("GET", `/administrator/data/${name}`);
-var adminSaveData = async (name, value) => {
-	const body = await compressJsonGZip({ [name]: value });
-	return await call("PATCH", `/administrator/data/${name}`, body, { contentEncoding: "gzip" });
+var adminData = async () => {
+	const result = await call("GET", "/administrator/data");
+	return {
+		...result,
+		data: validateDataDocuments(result.data)
+	};
+};
+var adminSaveData = async (documents) => {
+	return call("PATCH", "/administrator/data", await compressJsonGZip({ data: validateDataDocuments(documents, { upload: true }) }), { contentEncoding: "gzip" });
 };
 var adminAddPlayerStar = (openid, star) => call("POST", `/administrator/players/${enc(openid)}/star`, { star });
 var adminAddPlayerLike = (openid, like) => call("POST", `/administrator/players/${enc(openid)}/like`, { like });
@@ -17482,6 +17819,7 @@ var assetsURL = function(dep) {
 	return "/animalrestaurantshop/" + dep;
 };
 var seen = {};
+var failedCssLinks = {};
 var isCssPreloadUrl = function isCssPreloadUrl(url) {
 	return url.pathname.endsWith(".css");
 };
@@ -17495,7 +17833,7 @@ var preloadOnce = function preloadOnce(seen, href, preload) {
 	const preloadPromise = promise.then(() => {
 		seen[href] = void 0;
 	}, (err) => {
-		seen[href] = void 0;
+		delete seen[href];
 		throw err;
 	});
 	seen[href] = preloadPromise;
@@ -17541,20 +17879,26 @@ var __vitePreload = function preload(baseModule, deps, importerUrl) {
 						if (link.rel === "stylesheet") preloadedHrefs.styles.add(link.href);
 					}
 				}
-				if ((isCss ? preloadedHrefs.styles : preloadedHrefs.all).has(dep.href)) return;
+				const preloadedHrefSet = isCss ? preloadedHrefs.styles : preloadedHrefs.all;
+				const failedCssLink = isCss ? failedCssLinks[dep.href] : void 0;
+				if (!failedCssLink && preloadedHrefSet.has(dep.href)) return;
 				const link = document.createElement("link");
 				link.rel = isCss ? "stylesheet" : scriptRel;
 				if (!isCss) link.as = "script";
 				link.crossOrigin = "";
 				link.href = dep.href;
 				if (cspNonce) link.setAttribute("nonce", cspNonce);
-				document.head.appendChild(link);
+				if (failedCssLink) delete failedCssLinks[dep.href];
+				if (failedCssLink?.isConnected) failedCssLink.replaceWith(link);
+				else document.head.appendChild(link);
 				if (isCss) return new Promise((res, rej) => {
 					const handleSettle = (e) => {
 						link.removeEventListener("load", handleSettle);
 						link.removeEventListener("error", handleSettle);
-						if (e.type === "error") rej(/* @__PURE__ */ new Error(`Unable to preload CSS for ${dep}`));
-						else res(e);
+						if (e.type === "error") {
+							failedCssLinks[dep.href] = link;
+							rej(/* @__PURE__ */ new Error(`Unable to preload CSS for ${dep}`));
+						} else res(e);
 					};
 					link.addEventListener("load", handleSettle);
 					link.addEventListener("error", handleSettle);
@@ -17578,13 +17922,13 @@ var __vitePreload = function preload(baseModule, deps, importerUrl) {
 };
 // src/application/App.jsx
 var Auth = (0, import_react.lazy)(() => __vitePreload(() => import("./Auth.js"), __vite__mapDeps([0,1,2,3])));
-var Shop = (0, import_react.lazy)(() => __vitePreload(() => import("./Shop.js"), __vite__mapDeps([4,5,6,7,8,9,10,11,12])));
-var Account = (0, import_react.lazy)(() => __vitePreload(() => import("./Account.js"), __vite__mapDeps([13,9,2,3,6,14,15,16,8,17,18])));
-var AdminPanel = (0, import_react.lazy)(() => __vitePreload(() => import("./AdminPanel.js"), __vite__mapDeps([19,20,10,15])));
-var AdminGiftCodes = (0, import_react.lazy)(() => __vitePreload(() => import("./GiftCodes.js"), __vite__mapDeps([21,18,6,12,5,20,10,15,22,17])));
-var AdminUsers = (0, import_react.lazy)(() => __vitePreload(() => import("./Users.js"), __vite__mapDeps([23,16,20,10,15,2,6,17,22,5])));
-var AdminPlayers = (0, import_react.lazy)(() => __vitePreload(() => import("./Players.js"), __vite__mapDeps([24,1,20,10,15,14,9,12,5,7,22,6,17,2])));
-var AdminData = (0, import_react.lazy)(() => __vitePreload(() => import("./Data.js"), __vite__mapDeps([25,20,10,15,22])));
+var Shop = (0, import_react.lazy)(() => __vitePreload(() => import("./Shop.js"), __vite__mapDeps([4,5,6,7,8,9,10,11,12,13])));
+var Account = (0, import_react.lazy)(() => __vitePreload(() => import("./Account.js"), __vite__mapDeps([14,11,2,3,6,8,15,16,17,7,18,19])));
+var AdminPanel = (0, import_react.lazy)(() => __vitePreload(() => import("./AdminPanel.js"), __vite__mapDeps([20,21,16])));
+var AdminGiftCodes = (0, import_react.lazy)(() => __vitePreload(() => import("./GiftCodes.js"), __vite__mapDeps([22,19,6,12,5,21,16,23,18])));
+var AdminUsers = (0, import_react.lazy)(() => __vitePreload(() => import("./Users.js"), __vite__mapDeps([24,17,21,16,2,6,18,23,5])));
+var AdminPlayers = (0, import_react.lazy)(() => __vitePreload(() => import("./Players.js"), __vite__mapDeps([25,1,21,16,15,8,11,12,5,9,23,6,18,2])));
+var AdminData = (0, import_react.lazy)(() => __vitePreload(() => import("./Data.js"), __vite__mapDeps([26,11,13,23,18])));
 var AUTHENTICATION_PATHS = [
 	"/login",
 	"/register",
@@ -17725,14 +18069,7 @@ function AppContent() {
 									element: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AdminPlayers, {})
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Route, {
-									path: "data",
-									element: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Navigate, {
-										to: "/administrator/data/musicians",
-										replace: true
-									})
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Route, {
-									path: "data/:section",
+									path: "data/:section?",
 									element: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AdminData, {})
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Route, {
@@ -17779,4 +18116,4 @@ function App() {
 // src/main.jsx
 (0, import_disable_devtool_min.default)({ md5: "b750a6e2b3d860ae46efcc050e03db3b" });
 (0, import_client.createRoot)(document.getElementById("root")).render(/* @__PURE__ */ (0, import_jsx_runtime.jsx)(HashRouter, { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(App, {}) }));
-export { Coin as $, adminUpdatePlayerAvatar as A, require_jsx_runtime as At, getFriendLink as B, adminGiftCodes as C, IconRefresh as Ct, adminRecord as D, IconAlertTriangle as Dt, adminPlayers as E, IconChevronRight as Et, getTransactions as F, require_react_dom as Ft, updateUser as G, redeemGiftCode as H, ADMIN_MAX_QTY as I, require_react as It, resetPassword as J, login as K, buy as L, __toESM as Lt, cancelTransaction as M, useLocation as Mt, createTransaction as N, useNavigate as Nt, adminSaveData as O, createReactComponent as Ot, getTransaction as P, useParams as Pt, isAdmin as Q, changeOpenid as R, adminEncryptRecordValue as S, IconSearch as St, adminPlayerFriends as T, IconCircleCheck as Tt, submitInvite as U, openidOtp as V, updateAvatar as W, signupOtp as X, signup as Y, fileToAvatar as Z, adminDeletePlayerFriend as _, toastError as _t, formatNumber as a, RowSkeleton as at, adminEditPlayer as b, useRequestPending as bt, adminAddCoin as c, Spinner as ct, adminAddPlayerStar as d, Select as dt, Logo as et, adminCreateGiftCode as f, SortSelect as ft, adminDeleteGiftCode as g, toast as gt, adminDecryptRecordValue as h, OtpButton as ht, formatDateTime as i, PagerSkeleton as it, adminUsers as j, Outlet as jt, adminSaveRecord as k, Badge as kt, adminAddPlayerFriend as l, Pager as lt, adminData as m, Dialog as mt, compareByTime as n, JsonEditor as nt, formatShortDateTime as o, Skeleton as ot, adminCreateUser as p, Menu as pt, passwordOtp as q, formatDate as r, Line as rt, formatVietnameseDong as s, ErrorState as st, __vitePreload as t, SearchInput as tt, adminAddPlayerLike as u, Tabs as ut, adminDeleteUser as v, Field as vt, adminPlayer as w, IconInfoCircle as wt, adminEditUser as x, IconX as xt, adminEditGiftCode as y, Button as yt, getBuffetLink as z };
+export { fileToAvatar as $, IconSearch as $t, adminUpdatePlayerAvatar as A, SearchInput as At, changeOpenid as B, Tabs as Bt, adminGiftCodes as C, putInCart as Ct, adminRecord as D, validAmount as Dt, adminPlayers as E, subtotalFor as Et, createTransaction as F, Skeleton as Ft, submitInvite as G, OtpButton as Gt, getFriendLink as H, SortSelect as Ht, getTransaction as I, ErrorState as It, login as J, Field as Jt, updateAvatar as K, toast as Kt, getTransactions as L, Spinner as Lt, MAX_DATA_FILE_BYTES as M, Line as Mt, parseDataFile as N, PagerSkeleton as Nt, adminSaveData as O, Coin as Ot, cancelTransaction as P, RowSkeleton as Pt, signupOtp as Q, IconX as Qt, ADMIN_MAX_QTY as R, Ft as Rt, adminEncryptRecordValue as S, purchasedQuantity as St, adminPlayerFriends as T, resolveCart as Tt, openidOtp as U, Menu as Ut, getBuffetLink as V, Select as Vt, redeemGiftCode as W, Dialog as Wt, resetPassword as X, useRequestPending as Xt, passwordOtp as Y, Button as Yt, signup as Z, getPendingRequestCount as Zt, adminDeletePlayerFriend as _, nodePurchaseStatus as _t, formatNumber as a, IconAlertTriangle as an, cartTotal as at, adminEditPlayer as b, pathKeys as bt, adminAddCoin as c, require_jsx_runtime as cn, effectiveDisplay as ct, adminAddPlayerStar as d, useNavigate as dn, inspectPath as dt, IconRefresh as en, isAdmin as et, adminCreateGiftCode as f, useParams as fn, isAvailable as ft, adminDeleteGiftCode as g, nodeOptions as gt, adminDecryptRecordValue as h, __toESM as hn, lineMaximum as ht, formatDateTime as i, IconChevronRight as in, cartPayload as it, adminUsers as j, JsonEditor as jt, adminSaveRecord as k, Logo as kt, adminAddPlayerFriend as l, Outlet as ln, hasOptions as lt, adminData as m, require_react as mn, leafPaths as mt, compareByTime as n, IconFileUpload as nn, cartCount as nt, formatShortDateTime as o, createReactComponent as on, clampCartQuantity as ot, adminCreateUser as p, require_react_dom as pn, isDirectlyAvailable as pt, updateUser as q, toastError as qt, formatDate as r, IconCircleCheck as rn, cartLineId as rt, formatVietnameseDong as s, Badge as sn, createCartLine as st, __vitePreload as t, IconInfoCircle as tn, addCategoryToCart as tt, adminAddPlayerLike as u, useLocation as un, hasValidPrice as ut, adminDeleteUser as v, ownedLabel as vt, adminPlayer as w, removeCategoryFromCart as wt, adminEditUser as x, pathPurchaseStatus as xt, adminEditGiftCode as y, ownedValue as yt, buy as z, Pager as zt };

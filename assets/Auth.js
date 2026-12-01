@@ -1,9 +1,9 @@
-import { At as require_jsx_runtime, Dt as IconAlertTriangle, It as require_react, J as resetPassword, K as login, Lt as __toESM, Mt as useLocation, Nt as useNavigate, Ot as createReactComponent, X as signupOtp, Y as signup, et as Logo, gt as toast, ht as OtpButton, q as passwordOtp, ut as Tabs, vt as Field, yt as Button } from "./index.js";
+import { Bt as Tabs, Gt as OtpButton, J as login, Jt as Field, Kt as toast, Q as signupOtp, X as resetPassword, Y as passwordOtp, Yt as Button, Z as signup, an as IconAlertTriangle, cn as require_jsx_runtime, dn as useNavigate, hn as __toESM, kt as Logo, mn as require_react, on as createReactComponent, un as useLocation } from "./index.js";
 import { n as IconArrowLeft, t as IconArrowRight } from "./IconArrowRight.js";
 import { i as validate, n as hasErrors, t as cleanOtp } from "./validate.js";
 import { t as StrengthBar } from "./StrengthBar.js";
 /**
-* @license @tabler/icons-react v3.53.0 - MIT
+* @license @tabler/icons-react v3.54.0 - MIT
 *
 * This source code is licensed under the MIT license.
 * See the LICENSE file in the root directory of this source tree.
