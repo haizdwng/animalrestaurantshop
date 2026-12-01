@@ -1,14 +1,13 @@
 const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/Avatar.js","assets/index.js","assets/index.css","assets/IconCheck.js","assets/IconTrash.js","assets/clipboard.js"])))=>i.map(i=>d[i]);
-import { At as SearchInput, B as changeOpenid, Ft as Skeleton, G as submitInvite, Gt as OtpButton, H as getFriendLink, Ht as SortSelect, Jt as Field, Kt as toast, L as getTransactions, Lt as Spinner, Nt as PagerSkeleton, Ot as Coin, P as cancelTransaction, Pt as RowSkeleton, Qt as IconX, U as openidOtp, Ut as Menu, V as getBuffetLink, Vt as Select, W as redeemGiftCode, Wt as Dialog, Yt as Button, a as formatNumber, cn as require_jsx_runtime, en as IconRefresh, hn as __toESM, mn as require_react, n as compareByTime, o as formatShortDateTime, on as createReactComponent, q as updateUser, qt as toastError, r as formatDate, s as formatVietnameseDong, sn as Badge, t as __vitePreload } from "./index.js";
-import { t as IconLock } from "./IconLock.js";
+import { At as SearchInput, B as changeOpenid, Ft as Skeleton, G as submitInvite, Gt as OtpButton, H as getFriendLink, Ht as SortSelect, I as getTransaction, It as ErrorState, Jt as Field, Kt as toast, L as getTransactions, Lt as Spinner, Nt as PagerSkeleton, Ot as Coin, P as cancelTransaction, Pt as RowSkeleton, U as openidOtp, Ut as Menu, V as getBuffetLink, Vt as Select, W as redeemGiftCode, Wt as Dialog, Yt as Button, Zt as getPendingRequestCount, _n as __toESM, a as formatNumber, cn as createReactComponent, en as IconX, gn as require_react, ln as Badge, n as compareByTime, nn as IconRefresh, o as formatShortDateTime, q as updateUser, qt as toastError, r as formatDate, s as formatVietnameseDong, t as __vitePreload, un as require_jsx_runtime } from "./index.js";
+import { n as IconLock, r as IconCopy, t as copyText } from "./clipboard.js";
 import { i as validate, n as hasErrors, t as cleanOtp } from "./validate.js";
 import { t as StrengthBar } from "./StrengthBar.js";
 import { n as IconPencil, t as usePaginatedData } from "./usePaginatedData.js";
-import { n as IconCopy, t as copyText } from "./clipboard.js";
 import { t as IconStarFilled } from "./IconStarFilled.js";
 import { t as IconUser } from "./IconUser.js";
 import { t as IconUserPlus } from "./IconUserPlus.js";
-import { i as IconQrcode, n as STATUS, r as StatusBadge, t as PaymentDialog } from "./PaymentDialog.js";
+import { a as StatusBadge, i as STATUS, n as formatCountdown, o as IconQrcode, r as remainingMs, t as PaymentDialog } from "./PaymentDialog.js";
 import { t as useRemoteResource } from "./useRemoteResource.js";
 import { t as IconGift } from "./IconGift.js";
 /**
@@ -630,65 +629,50 @@ function TransactionFilters({ list, statuses, q, onQ, status, onStatus, sort, on
 	});
 }
 // src/features/account/TransactionRow.jsx
-function remainingMs(expiredAt) {
-	if (!expiredAt) return null;
-	return Math.max(0, new Date(expiredAt).getTime() - Date.now());
-}
-function formatCountdown(ms) {
-	if (ms == null || ms < 0) return null;
-	const s = Math.ceil(ms / 1e3);
-	const m = Math.floor(s / 60);
-	const r = s % 60;
-	return `${m}:${String(r).padStart(2, "0")}`;
-}
 function PendingCountdown({ expiredAt, onExpire }) {
 	const [left, setLeft] = (0, import_react.useState)(() => remainingMs(expiredAt));
 	const onExpireRef = (0, import_react.useRef)(onExpire);
 	onExpireRef.current = onExpire;
 	(0, import_react.useEffect)(() => {
-		if (!expiredAt) {
-			setLeft(null);
-			return;
-		}
-		setLeft(remainingMs(expiredAt));
+		let notified = false;
+		const tick = () => {
+			const next = remainingMs(expiredAt);
+			setLeft(next);
+			if (next === 0 && !notified) {
+				notified = true;
+				onExpireRef.current?.();
+			}
+		};
+		tick();
+		const timer = setInterval(tick, 1e3);
+		return () => clearInterval(timer);
 	}, [expiredAt]);
-	(0, import_react.useEffect)(() => {
-		if (left == null) return;
-		if (left <= 0) {
-			onExpireRef.current?.();
-			return;
-		}
-		const id = setTimeout(() => setLeft(remainingMs(expiredAt)), 250);
-		return () => clearTimeout(id);
-	}, [left, expiredAt]);
 	if (left == null) return null;
-	const label = formatCountdown(left);
-	if (!label) return null;
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
 		className: `tabular-nums ${left <= 6e4 ? "text-bad" : "text-mute"}`,
-		children: ["· Còn ", label]
+		children: ["· ", left === 0 ? "Đang xác nhận hết hạn" : `Còn ${formatCountdown(left)}`]
 	});
 }
-function TransactionRow({ tx: t, cancelling, onPay, onCancel, onExpire }) {
-	const pending = t.status === "pending";
+function TransactionRow({ tx, cancelling, onPay, onCancel, onExpire }) {
+	const pending = tx.status === "pending";
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
-		className: "flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3 sm:px-5",
+		className: "flex min-w-0 items-center gap-3 px-4 py-3 sm:px-5",
 		children: [
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 				className: "min-w-0 flex-1",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-					className: "flex items-center gap-2 text-sm font-bold tabular-nums",
-					children: [formatVietnameseDong(t.amount), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusBadge, { status: t.status })]
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex flex-wrap items-center gap-2 text-sm font-bold tabular-nums",
+					children: [formatVietnameseDong(tx.amount), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusBadge, { status: tx.status })]
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-					className: "mt-0.5 truncate text-[11px] text-mute",
+					className: "mt-1 break-words text-[11px] text-mute",
 					children: [
-						t.code,
+						tx.code,
 						" · ",
-						t.createdAt ? formatShortDateTime(t.createdAt) : "",
-						pending && t.expiredAt ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PendingCountdown, {
-							expiredAt: t.expiredAt,
+						formatShortDateTime(tx.createdAt),
+						pending && tx.expiredAt && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PendingCountdown, {
+							expiredAt: tx.expiredAt,
 							onExpire
-						}) : null
+						})
 					]
 				})]
 			}),
@@ -700,21 +684,21 @@ function TransactionRow({ tx: t, cancelling, onPay, onCancel, onExpire }) {
 				{
 					label: "Thanh toán tiếp",
 					Icon: IconQrcode,
-					requestAction: true,
 					onClick: onPay,
 					hidden: !pending
 				},
 				{
 					label: "Sao chép mã",
 					Icon: IconCopy,
-					onClick: () => copyText(t.code, "Đã sao chép mã giao dịch")
+					onClick: () => copyText(tx.code, "Đã sao chép mã giao dịch")
 				},
 				{
 					label: "Huỷ giao dịch",
 					Icon: IconX,
 					danger: true,
 					onClick: onCancel,
-					hidden: !pending
+					hidden: !pending,
+					disabled: cancelling
 				}
 			] })
 		]
@@ -726,11 +710,12 @@ var SKELETON_WIDTHS = [
 	"w-1/4",
 	"w-2/5"
 ];
-function ConfirmCancel({ tx, onClose, onConfirm }) {
+function ConfirmCancel({ tx, onClose, onConfirm, busy }) {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Dialog, {
-		open: !!tx,
+		open: Boolean(tx),
 		title: "Huỷ giao dịch",
 		onClose,
+		closeDisabled: busy,
 		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
 			className: "text-sm text-mute",
 			children: [
@@ -747,10 +732,12 @@ function ConfirmCancel({ tx, onClose, onConfirm }) {
 			className: "grid grid-cols-2 gap-2",
 			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
 				variant: "ghost",
+				disabled: busy,
 				onClick: onClose,
 				children: "Không"
 			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
 				variant: "danger",
+				loading: busy,
 				onClick: () => onConfirm(tx),
 				requestAction: true,
 				children: "Huỷ giao dịch"
@@ -766,41 +753,56 @@ function Transactions({ onPaid }) {
 	const [status, setStatus] = (0, import_react.useState)("all");
 	const [q, setQ] = (0, import_react.useState)("");
 	const [sort, setSort] = (0, import_react.useState)(TX_SORTS[0][0]);
-	const statuses = (0, import_react.useMemo)(() => [.../* @__PURE__ */ new Set([...Object.keys(STATUS), ...(list || []).map((t) => t.status)])].filter(Boolean), [list]);
+	const busy = (0, import_react.useRef)(false);
+	const statuses = (0, import_react.useMemo)(() => [.../* @__PURE__ */ new Set([...Object.keys(STATUS), ...(list || []).map((tx) => tx.status)])].filter(Boolean), [list]);
 	const shown = (0, import_react.useMemo)(() => {
 		if (!list) return list;
-		const comparator = TX_SORTS.find((x) => x[0] === sort)?.[2] || TX_SORTS[0][2];
-		return list.filter((t) => (status === "all" || t.status === status) && String(t.code ?? "").toLowerCase().includes(q.trim().toLowerCase())).sort(comparator);
+		const comparator = TX_SORTS.find(([key]) => key === sort)?.[2] || TX_SORTS[0][2];
+		return list.filter((tx) => (status === "all" || tx.status === status) && String(tx.code ?? "").toLowerCase().includes(q.trim().toLowerCase())).sort(comparator);
 	}, [
 		list,
 		status,
 		sort,
 		q
 	]);
-	const { rows, pager } = usePaginatedData(shown, status + sort + q);
+	const { rows, pager } = usePaginatedData(shown, JSON.stringify([
+		status,
+		sort,
+		q
+	]));
 	const update = (tx) => {
-		setList((l) => l?.map((t) => t.code === tx.code ? {
-			...t,
+		setList((previous) => previous?.map((entry) => entry.code === tx.code ? {
+			...entry,
 			...tx
-		} : t));
-		setOpen((o) => o?.code === tx.code ? {
-			...o,
+		} : entry));
+		setOpen((previous) => previous?.code === tx.code ? {
+			...previous,
 			...tx
-		} : o);
+		} : previous);
 	};
 	const cancel = async (tx) => {
-		setConfirm(null);
+		if (!tx?.code || busy.current || getPendingRequestCount() > 0) return;
+		busy.current = true;
 		setCancelling(tx.code);
 		try {
-			const r = await cancelTransaction(tx.code);
-			update({
-				code: tx.code,
-				status: "cancelled"
-			});
-			toast(r.message, "info");
-		} catch (e) {
-			toastError(e);
+			const latest = await getTransaction(tx.code);
+			if (latest.status !== "pending") {
+				update(latest.transaction);
+				if (latest.status === "success") await onPaid?.({ coin: true });
+				toast("Trạng thái giao dịch đã thay đổi", "info");
+			} else {
+				const result = await cancelTransaction(tx.code);
+				update({
+					code: tx.code,
+					status: "cancelled"
+				});
+				toast(result.message, "info");
+			}
+			setConfirm(null);
+		} catch (failure) {
+			toastError(failure);
 		} finally {
+			busy.current = false;
 			setCancelling("");
 		}
 	};
@@ -808,7 +810,7 @@ function Transactions({ onPaid }) {
 		setOpen(null);
 		load();
 	};
-	const emptyText = list?.length ? q.trim() ? `Không tìm thấy giao dịch có mã “${q.trim()}”` : "Không có giao dịch nào với trạng thái này" : "Chưa có giao dịch mua xu nào";
+	const emptyText = list?.length ? "Không tìm thấy giao dịch phù hợp" : "Chưa có giao dịch mua xu nào";
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
 		className: "rounded-2xl border border-line bg-panel",
 		children: [
@@ -817,7 +819,7 @@ function Transactions({ onPaid }) {
 				children: [
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(IconReceipt, {
 						size: 16,
-						className: "text-coin"
+						className: "shrink-0 text-coin"
 					}),
 					" Giao dịch mua xu",
 					list?.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
@@ -831,7 +833,7 @@ function Transactions({ onPaid }) {
 						requestAction: true,
 						disabled: loading,
 						"aria-label": "Làm mới",
-						className: "ml-auto size-8! px-2!",
+						className: "ml-auto size-9! px-2!",
 						children: loading ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Spinner, { size: 14 }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(IconRefresh, { size: 14 })
 					})
 				]
@@ -846,39 +848,41 @@ function Transactions({ onPaid }) {
 				sort,
 				onSort: setSort
 			}),
-			!list && loading ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
-				"aria-busy": "true",
-				className: "divide-y divide-line",
-				children: Array.from({ length: 10 }).map((_, i) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RowSkeleton, {
-					kind: "transaction",
-					w: SKELETON_WIDTHS[i % 3]
-				}, i))
-			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				className: "border-t border-line px-4 py-2.5 sm:px-5",
-				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PagerSkeleton, {})
-			})] }) : !list && error ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "p-6 text-center text-xs",
+			error && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				role: "alert",
+				className: "flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-xs text-bad",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-					className: "text-bad",
+					className: "min-w-0 flex-1",
 					children: error
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
 					variant: "ghost",
 					size: "sm",
 					onClick: load,
 					requestAction: true,
-					className: "mt-3",
 					children: "Thử lại"
 				})]
-			}) : shown?.length ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
-				className: `divide-y divide-line transition-opacity ${loading ? "opacity-50" : ""}`,
-				children: rows.map((t, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TransactionRow, {
-					tx: t,
-					cancelling: cancelling === t.code,
-					onPay: () => setOpen(t),
-					onCancel: () => setConfirm(t),
+			}),
+			!list && loading ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
+				"aria-busy": "true",
+				className: "divide-y divide-line",
+				children: Array.from({ length: 10 }, (_, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RowSkeleton, {
+					kind: "transaction",
+					w: SKELETON_WIDTHS[index % 3]
+				}, index))
+			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "border-t border-line px-4 py-2.5 sm:px-5",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PagerSkeleton, {})
+			})] }) : shown?.length ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
+				className: "divide-y divide-line",
+				"aria-busy": loading,
+				children: rows.map((tx, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TransactionRow, {
+					tx,
+					cancelling: cancelling === tx.code,
+					onPay: () => setOpen(tx),
+					onCancel: () => setConfirm(tx),
 					onExpire: load
-				}, `${t.code || "transaction"}-${index}`))
-			}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				}, `${tx.code || "transaction"}-${index}`))
+			}) : !error && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 				className: "p-8 text-center text-xs text-mute",
 				children: emptyText
 			}),
@@ -888,6 +892,7 @@ function Transactions({ onPaid }) {
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ConfirmCancel, {
 				tx: confirm,
+				busy: Boolean(cancelling),
 				onClose: () => setConfirm(null),
 				onConfirm: cancel
 			}),
@@ -1064,7 +1069,9 @@ function useProfileForm(onUser) {
 	const [f, setF] = (0, import_react.useState)(EMPTY);
 	const [errors, setErrors] = (0, import_react.useState)({});
 	const [busy, setBusy] = (0, import_react.useState)(false);
+	const running = (0, import_react.useRef)(false);
 	const show = (kind, initialValues = {}) => {
+		if (running.current) return;
 		setF({
 			...EMPTY,
 			...initialValues
@@ -1072,34 +1079,48 @@ function useProfileForm(onUser) {
 		setErrors({});
 		setOpen(kind);
 	};
-	const close = () => !busy && setOpen(null);
+	const close = () => {
+		if (running.current) return;
+		setOpen(null);
+		setF(EMPTY);
+		setErrors({});
+	};
 	const set = (field) => (event) => {
+		if (running.current) return;
 		const value = field === "otp" ? cleanOtp(event.target.value) : event.target.value;
+		const resetOtp = open === "openid" && field === "value";
 		setF((current) => ({
 			...current,
-			[field]: value
+			[field]: value,
+			...resetOtp ? { otp: "" } : {}
 		}));
 		setErrors((current) => ({
 			...current,
-			[field]: ""
+			[field]: "",
+			...resetOtp ? { otp: "" } : {}
 		}));
 	};
 	const submit = async (localErrors, call, message) => {
+		if (running.current || getPendingRequestCount() > 0) return;
 		if (hasErrors(localErrors)) return setErrors(localErrors);
+		running.current = true;
 		setBusy(true);
+		setErrors({});
 		try {
 			const result = await call();
 			if (result.user) onUser(result.user);
 			toast(result.message || message);
+			if (result.refreshFailed) toast("Đã lưu thay đổi nhưng chưa tải được thông tin mới. Hãy cập nhật lại tài khoản.", "info");
 			setOpen(null);
+			setF(EMPTY);
 		} catch (error) {
-			if (error.code === "UNAUTHORIZED") return;
 			if (error.field) setErrors((current) => ({
 				...current,
 				[VALUE_FIELDS.includes(error.field) ? "value" : error.field]: error.message
 			}));
-			toast(error.message, "err");
+			toastError(error);
 		} finally {
+			running.current = false;
 			setBusy(false);
 		}
 	};
@@ -1238,41 +1259,42 @@ function InviteCodeDialog({ open, onClose, user, onUser }) {
 	});
 }
 // src/features/account/LinkDialog.jsx
+var INITIAL = {
+	loading: true,
+	error: "",
+	message: "",
+	link: ""
+};
 function LinkDialog({ request, title, open, onClose }) {
-	const [state, setState] = (0, import_react.useState)({
-		loading: false,
-		message: "",
-		link: ""
-	});
+	const [state, setState] = (0, import_react.useState)(INITIAL);
+	const [attempt, setAttempt] = (0, import_react.useState)(0);
 	(0, import_react.useEffect)(() => {
-		if (!open || !request) return void 0;
-		let active = true;
-		setState({
-			loading: true,
-			message: "",
-			link: ""
-		});
-		request().then((result) => {
-			if (!active) return;
-			if (!result?.link) throw new Error(result?.message || "Máy chủ không trả về liên kết");
+		if (!open || !request) return;
+		const controller = new AbortController();
+		setState(INITIAL);
+		request({ signal: controller.signal }).then((result) => {
+			if (controller.signal.aborted) return;
+			if (typeof result?.link !== "string" || !result.link.trim()) throw new Error(result?.message || "Máy chủ không trả về liên kết");
 			setState({
 				loading: false,
+				error: "",
 				message: result.message || "",
 				link: result.link
 			});
 		}).catch((error) => {
-			if (!active) return;
-			setState({
+			if (!controller.signal.aborted) setState({
 				loading: false,
+				error: error.message || "Không tải được liên kết",
 				message: "",
 				link: ""
 			});
-			toastError(error);
 		});
-		return () => {
-			active = false;
-		};
-	}, [open, request]);
+		return () => controller.abort();
+	}, [
+		open,
+		request,
+		attempt
+	]);
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Dialog, {
 		open,
 		title,
@@ -1280,9 +1302,23 @@ function LinkDialog({ request, title, open, onClose }) {
 		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 			className: "space-y-4",
 			children: state.loading ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "flex items-center justify-center gap-2 rounded-xl bg-bg p-6 text-xs text-mute",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Spinner, { size: 16 }), " Đang tạo liên kết…"]
-			}) : state.link ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				"aria-busy": "true",
+				"aria-label": "Đang tạo liên kết",
+				className: "space-y-4",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex items-center gap-3 rounded-xl bg-bg p-3",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "size-5 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex-1 space-y-2",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "h-3 w-full" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "h-3 w-2/3" })]
+					})]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex items-center gap-2 rounded-lg border border-dashed border-line bg-bg p-2",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "h-3 flex-1" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "size-9 shrink-0" })]
+				})]
+			}) : state.error ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ErrorState, {
+				message: state.error,
+				onRetry: () => setAttempt((previous) => previous + 1)
+			}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 				className: "flex items-start gap-3 rounded-xl bg-bg p-3 text-xs text-mute",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(IconLink, {
 					size: 18,
@@ -1296,12 +1332,12 @@ function LinkDialog({ request, title, open, onClose }) {
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
 					variant: "quiet",
 					size: "sm",
-					className: "size-8! shrink-0 px-0!",
+					className: "size-9! shrink-0 px-0!",
 					onClick: () => copyText(state.link, "Đã sao chép liên kết"),
 					"aria-label": "Sao chép liên kết",
 					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(IconCopy, { size: 15 })
 				})]
-			})] }) : null
+			})] })
 		})
 	});
 }

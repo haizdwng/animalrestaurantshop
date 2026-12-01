@@ -1,10 +1,9 @@
-import { $ as fileToAvatar, $t as IconSearch, A as adminUpdatePlayerAvatar, At as SearchInput, Bt as Tabs, D as adminRecord, E as adminPlayers, Ft as Skeleton, It as ErrorState, Jt as Field, Kt as toast, Lt as Spinner, Mt as Line, Nt as PagerSkeleton, Pt as RowSkeleton, S as adminEncryptRecordValue, T as adminPlayerFriends, Ut as Menu, Vt as Select, Wt as Dialog, Yt as Button, _ as adminDeletePlayerFriend, a as formatNumber, b as adminEditPlayer, cn as require_jsx_runtime, d as adminAddPlayerStar, dn as useNavigate, en as IconRefresh, fn as useParams, h as adminDecryptRecordValue, hn as __toESM, jt as JsonEditor, k as adminSaveRecord, l as adminAddPlayerFriend, mn as require_react, on as createReactComponent, qt as toastError, tn as IconInfoCircle, u as adminAddPlayerLike, w as adminPlayer } from "./index.js";
+import { $ as fileToAvatar, A as adminUpdatePlayerAvatar, At as SearchInput, Bt as Tabs, D as adminRecord, E as adminPlayers, Ft as Skeleton, It as ErrorState, Jt as Field, Kt as toast, Lt as Spinner, Mt as Line, Nt as PagerSkeleton, Pt as RowSkeleton, S as adminEncryptRecordValue, T as adminPlayerFriends, Ut as Menu, Vt as Select, Wt as Dialog, Yt as Button, _ as adminDeletePlayerFriend, _n as __toESM, a as formatNumber, b as adminEditPlayer, cn as createReactComponent, d as adminAddPlayerStar, gn as require_react, h as adminDecryptRecordValue, jt as JsonEditor, k as adminSaveRecord, l as adminAddPlayerFriend, mn as useParams, nn as IconRefresh, pn as useNavigate, qt as toastError, rn as IconInfoCircle, tn as IconSearch, u as adminAddPlayerLike, un as require_jsx_runtime, w as adminPlayer } from "./index.js";
 import { n as IconArrowLeft, t as IconArrowRight } from "./IconArrowRight.js";
 import { a as PLAYER_TABS } from "./config.js";
 import { t as IconStarFilled } from "./IconStarFilled.js";
 import { t as IconUser } from "./IconUser.js";
-import { n as IconCopy, t as copyText } from "./clipboard.js";
-import { t as IconLock } from "./IconLock.js";
+import { n as IconLock, r as IconCopy, t as copyText } from "./clipboard.js";
 import { t as IconPlus } from "./IconPlus.js";
 import { t as IconTrash } from "./IconTrash.js";
 import { t as Tile } from "./Tile.js";
@@ -506,44 +505,37 @@ function PlayerFriends({ openid }) {
 }
 // src/features/administration/PlayerRow.jsx
 function PlayerRow({ player, onAction }) {
-	const p = player;
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
 		className: "flex min-w-0 items-center gap-3 px-4 py-3 sm:px-5",
 		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				className: "size-10 shrink-0 overflow-hidden rounded-xl bg-raise",
-				children: p.avatarUrl ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-					src: p.avatarUrl,
-					alt: "",
-					className: "size-full object-cover"
-				}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-					className: "grid size-full place-items-center text-sm font-extrabold text-lime",
-					children: (p.nickName || "?")[0]
-				})
-			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Tile, { p: {
+				name: player.nickName,
+				image: player.avatarUrl
+			} }),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 				className: "min-w-0 flex-1",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-					className: "truncate text-sm font-bold",
-					children: p.nickName || "Chưa đặt tên"
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-					className: "mt-0.5 truncate text-[11px] text-mute",
-					children: p.openid || "Không có mã người chơi"
-				})]
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-				className: "hidden min-w-0 shrink-0 items-center gap-1.5 whitespace-nowrap text-sm font-bold tabular-nums text-lime sm:flex",
 				children: [
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(IconStarFilled, {
-						size: 14,
-						className: "shrink-0"
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						className: "break-words text-sm font-bold",
+						children: player.nickName || "Chưa đặt tên"
 					}),
-					" ",
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-						className: "truncate",
-						children: Number(p.starSum || 0).toLocaleString("vi-VN")
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						className: "mt-0.5 truncate text-[11px] text-mute",
+						title: player.openid,
+						children: player.openid || "Không có mã người chơi"
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+						className: "mt-1 flex items-center gap-1 text-xs font-bold text-lime sm:hidden",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(IconStarFilled, { size: 14 }), formatNumber(player.starSum)]
 					})
 				]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+				className: "hidden min-w-0 shrink-0 items-center gap-1.5 text-sm font-bold tabular-nums text-lime sm:flex",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(IconStarFilled, {
+					size: 14,
+					className: "shrink-0"
+				}), formatNumber(player.starSum)]
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Menu, { items: [
 				{
@@ -575,10 +567,14 @@ function PlayerRowSkeleton() {
 		"aria-hidden": "true",
 		className: "flex min-w-0 items-center gap-3 px-4 py-3 sm:px-5",
 		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "size-10 shrink-0 rounded-xl" }),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "size-12 shrink-0 rounded-xl" }),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 				className: "min-w-0 flex-1 space-y-1.5",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "h-3.5 w-2/5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "h-2.5 w-3/5" })]
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "h-3.5 w-2/5" }),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "h-2.5 w-3/5" }),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "h-3 w-16 sm:hidden" })
+				]
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 				className: "hidden items-center gap-1.5 sm:flex",

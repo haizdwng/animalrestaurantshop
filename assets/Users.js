@@ -1,4 +1,4 @@
-import { $t as IconSearch, Ht as SortSelect, It as ErrorState, Jt as Field, Kt as toast, Lt as Spinner, Nt as PagerSkeleton, Ot as Coin, Pt as RowSkeleton, Ut as Menu, Wt as Dialog, Yt as Button, c as adminAddCoin, cn as require_jsx_runtime, en as IconRefresh, et as isAdmin, hn as __toESM, i as formatDateTime, j as adminUsers, mn as require_react, on as createReactComponent, p as adminCreateUser, qt as toastError, v as adminDeleteUser, x as adminEditUser } from "./index.js";
+import { Ht as SortSelect, It as ErrorState, Jt as Field, Kt as toast, Lt as Spinner, Nt as PagerSkeleton, Ot as Coin, Pt as RowSkeleton, Ut as Menu, Wt as Dialog, Yt as Button, _n as __toESM, a as formatNumber, c as adminAddCoin, cn as createReactComponent, et as isAdmin, gn as require_react, i as formatDateTime, j as adminUsers, ln as Badge, nn as IconRefresh, p as adminCreateUser, qt as toastError, tn as IconSearch, un as require_jsx_runtime, v as adminDeleteUser, x as adminEditUser } from "./index.js";
 import { t as IconUserPlus } from "./IconUserPlus.js";
 import { i as EMPTY_USER_FORM, n as COIN_PRESETS, o as USER_SORTS } from "./config.js";
 import { i as validate } from "./validate.js";
@@ -212,38 +212,46 @@ function UserDialogs({ dlg, f, setF, busy, onClose, onCreate, onEdit, onCoin, on
 	] });
 }
 // src/features/administration/UserRow.jsx
-function UserRow({ user: u, onAction }) {
+function UserRow({ user, onAction }) {
+	const admin = isAdmin(user);
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
-		className: "flex items-center gap-3 px-4 py-3 sm:px-5",
+		className: "flex min-w-0 items-center gap-3 px-4 py-3 sm:px-5",
 		children: [
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 				className: "grid size-9 shrink-0 place-items-center rounded-lg bg-raise text-sm font-extrabold text-lime uppercase",
-				children: (u.username || "?")[0]
+				children: (user.username || "?")[0]
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 				className: "min-w-0 flex-1",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-					className: "flex items-center gap-2 truncate text-sm font-bold",
-					children: [u.username, /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-						className: `rounded-full px-2 py-0.5 text-[10px] ${isAdmin(u) ? "bg-lime/15 text-lime" : "bg-raise text-mute"}`,
-						children: u.role === "user" ? "Người dùng" : "Quản trị viên"
-					})]
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-					className: "mt-0.5 truncate text-[11px] text-mute",
-					children: [
-						u.openid || "—",
-						" · ",
-						formatDateTime(u.createdAt)
-					]
-				})]
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex flex-wrap items-center gap-1.5",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "min-w-0 break-all text-sm font-bold",
+							children: user.username || "—"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Badge, {
+							tone: admin ? "accent" : "neutral",
+							children: admin ? "Quản trị viên" : user.role === "user" ? "Người dùng" : "Chưa rõ quyền"
+						})]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+						className: "mt-1 truncate text-[11px] text-mute",
+						title: String(user.openid || ""),
+						children: [
+							user.openid || "—",
+							" · ",
+							formatDateTime(user.createdAt)
+						]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+						className: "mt-1 flex items-center gap-1 text-xs font-bold tabular-nums text-coin sm:hidden",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Coin, { size: 14 }), formatNumber(user.coin)]
+					})
+				]
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
 				className: "hidden items-center gap-1.5 text-sm font-bold tabular-nums text-coin sm:flex",
-				children: [
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Coin, { size: 15 }),
-					" ",
-					u.coin.toLocaleString("vi-VN")
-				]
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Coin, { size: 15 }), formatNumber(user.coin)]
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Menu, { items: [
 				{

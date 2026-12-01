@@ -1,5 +1,5 @@
-import { Bt as Tabs, Ft as Skeleton, It as ErrorState, Kt as toast, N as parseDataFile, O as adminSaveData, Rt as Ft, Wt as Dialog, Xt as useRequestPending, Yt as Button, Zt as getPendingRequestCount, cn as require_jsx_runtime, dn as useNavigate, en as IconRefresh, fn as useParams, hn as __toESM, m as adminData, mn as require_react, nn as IconFileUpload, qt as toastError } from "./index.js";
-import { t as IconLock } from "./IconLock.js";
+import { Bt as Tabs, Ft as Skeleton, It as ErrorState, Kt as toast, N as parseDataFile, O as adminSaveData, Rt as Ft, Wt as Dialog, Xt as useRequestPending, Yt as Button, Zt as getPendingRequestCount, _n as __toESM, gn as require_react, in as IconFileUpload, m as adminData, mn as useParams, nn as IconRefresh, pn as useNavigate, qt as toastError, un as require_jsx_runtime } from "./index.js";
+import { n as IconLock, r as IconCopy, t as copyText } from "./clipboard.js";
 import { t as CatalogIcon } from "./CatalogIcon.js";
 import { t as Head } from "./Head.js";
 import { t as useRemoteResource } from "./useRemoteResource.js";
@@ -8,12 +8,11 @@ var import_react = /* @__PURE__ */ __toESM(require_react(), 1);
 var import_jsx_runtime = require_jsx_runtime();
 var VIEW_HEIGHT = "h-[clamp(22rem,62dvh,48rem)] min-h-72";
 var VIEW_OPTIONS = {
-	ariaLabel: "",
 	readOnly: true,
 	domReadOnly: true,
 	automaticLayout: true,
 	minimap: { enabled: false },
-	fontFamily: "JetBrains Mono",
+	fontFamily: "'JetBrains Mono', ui-monospace, monospace",
 	fontSize: 12,
 	lineHeight: 20,
 	lineNumbers: "off",
@@ -52,12 +51,16 @@ function DataSkeleton() {
 		className: "space-y-4",
 		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 			className: "flex min-w-0 gap-1 overflow-hidden rounded-xl border border-line bg-panel p-1",
-			children: Array.from({ length: 16 }, (_, i) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "h-10 w-28 shrink-0 rounded-lg" }, i))
+			children: Array.from({ length: 16 }, (_, i) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "h-11 w-28 shrink-0 rounded-lg" }, i))
 		}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
 			className: "ui-card min-w-0 overflow-hidden",
 			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "flex min-h-11.5 items-center gap-2 border-b border-line px-3 py-2.5",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "size-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "h-3 w-40 max-w-full" })]
+				className: "flex min-h-[46px] items-center gap-2 border-b border-line px-3 py-2.5",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "size-4 shrink-0" }),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "h-3 w-40 max-w-full" }),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "ml-auto h-8 w-24 shrink-0" })
+				]
 			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ViewSkeleton, {})]
 		})]
 	});
@@ -67,21 +70,34 @@ function DataViewer({ doc }) {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
 		className: "ui-card min-w-0 overflow-hidden",
 		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			className: "flex min-h-11.5 min-w-0 items-center gap-2 border-b border-line px-3 py-2.5 text-xs text-mute",
-			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(IconLock, {
-				size: 16,
-				className: "shrink-0"
-			}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-				className: "min-w-0 truncate",
-				children: [doc.name || doc.key, " · Chỉ đọc"]
-			})]
+			className: "flex min-h-[46px] min-w-0 items-center gap-2 border-b border-line px-3 py-2.5 text-xs text-mute",
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)(IconLock, {
+					size: 16,
+					className: "shrink-0"
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+					className: "min-w-0 flex-1 truncate",
+					children: [doc.name || doc.key, " · Chỉ đọc"]
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button, {
+					variant: "quiet",
+					size: "sm",
+					className: "shrink-0",
+					onClick: () => copyText(value, "Đã sao chép dữ liệu JSON"),
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(IconCopy, { size: 15 }), " Sao chép"]
+				})
+			]
 		}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 			className: VIEW_HEIGHT,
 			children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Ft, {
 				value,
 				language: "json",
 				theme: "vs-dark",
-				options: VIEW_OPTIONS,
+				options: {
+					...VIEW_OPTIONS,
+					ariaLabel: `${doc.name || doc.key} — dữ liệu chỉ đọc`
+				},
 				loading: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ViewSkeleton, {})
 			}, doc.key)
 		})]
@@ -214,6 +230,7 @@ function AdminData() {
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Dialog, {
 				open: !!file,
 				title: "Cập nhật toàn bộ dữ liệu từ file",
+				closeDisabled: uploading,
 				onClose: () => {
 					if (!uploading) setFile(null);
 				},

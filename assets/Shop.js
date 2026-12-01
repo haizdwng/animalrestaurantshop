@@ -1,10 +1,10 @@
-import { At as SearchInput, Ct as putInCart, Dt as validAmount, Et as subtotalFor, F as createTransaction, Ft as Skeleton, It as ErrorState, Jt as Field, Kt as toast, Lt as Spinner, Ot as Coin, Qt as IconX, R as ADMIN_MAX_QTY, St as purchasedQuantity, Tt as resolveCart, Vt as Select, Wt as Dialog, Xt as useRequestPending, Yt as Button, Zt as getPendingRequestCount, _t as nodePurchaseStatus, a as formatNumber, an as IconAlertTriangle, at as cartTotal, bt as pathKeys, cn as require_jsx_runtime, ct as effectiveDisplay, dn as useNavigate, dt as inspectPath, en as IconRefresh, et as isAdmin, fn as useParams, ft as isAvailable, gt as nodeOptions, hn as __toESM, ht as lineMaximum, in as IconChevronRight, it as cartPayload, lt as hasOptions, mn as require_react, mt as leafPaths, nt as cartCount, on as createReactComponent, ot as clampCartQuantity, pt as isDirectlyAvailable, qt as toastError, rn as IconCircleCheck, rt as cartLineId, sn as Badge, st as createCartLine, tt as addCategoryToCart, ut as hasValidPrice, vt as ownedLabel, wt as removeCategoryFromCart, xt as pathPurchaseStatus, yt as ownedValue, z as buy } from "./index.js";
+import { At as SearchInput, Ct as putInCart, Dt as validAmount, Et as subtotalFor, F as createTransaction, Ft as Skeleton, It as ErrorState, Jt as Field, Kt as toast, Lt as Spinner, Ot as Coin, R as ADMIN_MAX_QTY, St as purchasedQuantity, Tt as resolveCart, Vt as Select, Wt as Dialog, Xt as useRequestPending, Yt as Button, Zt as getPendingRequestCount, _n as __toESM, _t as nodePurchaseStatus, a as formatNumber, an as IconCircleCheck, at as cartTotal, bt as pathKeys, cn as createReactComponent, ct as effectiveDisplay, dt as inspectPath, en as IconX, et as isAdmin, ft as isAvailable, gn as require_react, gt as nodeOptions, ht as lineMaximum, it as cartPayload, ln as Badge, lt as hasOptions, mn as useParams, mt as leafPaths, nn as IconRefresh, nt as cartCount, on as IconChevronRight, ot as clampCartQuantity, pn as useNavigate, pt as isDirectlyAvailable, qt as toastError, rt as cartLineId, s as formatVietnameseDong, sn as IconAlertTriangle, st as createCartLine, tt as addCategoryToCart, un as require_jsx_runtime, ut as hasValidPrice, vt as ownedLabel, wt as removeCategoryFromCart, xt as pathPurchaseStatus, yt as ownedValue, z as buy } from "./index.js";
 import { t as IconTrash } from "./IconTrash.js";
 import { n as IconPencil, t as usePaginatedData } from "./usePaginatedData.js";
-import { a as IconClock, i as IconQrcode, t as PaymentDialog } from "./PaymentDialog.js";
-import { n as hasPrice, r as matches, t as Tile } from "./Tile.js";
+import { o as IconQrcode, s as IconClock, t as PaymentDialog } from "./PaymentDialog.js";
+import { i as searchText, n as hasPrice, r as matches, t as Tile } from "./Tile.js";
 import { t as IconCheck } from "./IconCheck.js";
-import { t as IconLock } from "./IconLock.js";
+import { n as IconLock } from "./clipboard.js";
 import { t as IconPlus } from "./IconPlus.js";
 import { t as CatalogIcon } from "./CatalogIcon.js";
 /**
@@ -145,8 +145,9 @@ var STEPS = [
 	"Xu được cộng khi thanh toán thành công"
 ];
 function BalanceAside({ coins, adding }) {
+	const validBalance = Number.isSafeInteger(coins) && coins >= 0;
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("aside", {
-		className: "ui-card flex flex-col gap-5 p-5 sm:p-6",
+		className: "ui-card flex min-w-0 flex-col gap-5 p-5 sm:p-6",
 		children: [
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
@@ -154,14 +155,10 @@ function BalanceAside({ coins, adding }) {
 					children: "Số dư hiện tại"
 				}),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-					className: "mt-2 flex items-center gap-2 text-3xl font-extrabold text-coin tabular-nums",
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Coin, { size: 28 }),
-						" ",
-						formatNumber(coins)
-					]
+					className: "mt-2 flex items-center gap-2 break-all text-2xl font-extrabold text-coin tabular-nums sm:text-3xl",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Coin, { size: 28 }), formatNumber(coins)]
 				}),
-				adding > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+				validBalance && adding > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
 					className: "mt-2 text-xs text-mute tabular-nums",
 					children: ["Sau khi nạp: ", /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("strong", {
 						className: "text-fg",
@@ -194,43 +191,46 @@ function TopUp({ user, onPaid }) {
 	const [error, setError] = (0, import_react.useState)("");
 	const [busy, setBusy] = (0, import_react.useState)(false);
 	const [transaction, setTransaction] = (0, import_react.useState)(null);
+	const running = (0, import_react.useRef)(false);
 	const amount = Number(coin) || 0;
+	const valid = Number.isSafeInteger(amount) && amount >= 20 && Number.isSafeInteger(amount * 100);
 	const pick = (value) => {
 		setCoin(String(value));
 		setError("");
 	};
 	const submit = async (event) => {
 		event.preventDefault();
-		if (!Number.isSafeInteger(amount) || amount < 20) {
-			setError(`Tối thiểu 20 xu`);
-			return;
-		}
+		if (running.current || getPendingRequestCount() > 0 || transaction) return;
+		if (!valid) return setError(`Nhập số xu nguyên, tối thiểu 20 xu`);
+		running.current = true;
 		setBusy(true);
 		try {
 			const response = await createTransaction(amount);
+			if (typeof response.code !== "string" || !response.code || typeof response.qr !== "string" || !response.qr) throw new Error("Chưa nhận được thông tin QR hợp lệ. Kiểm tra danh sách giao dịch trước khi tạo lại.");
 			setTransaction({
 				code: response.code,
 				qr: response.qr,
 				coin: amount,
-				amount: response.amount,
+				amount: amount * 100,
 				status: "pending",
-				expiredAt: response.expiredAt || response.transaction?.expiredAt || null
+				expiredAt: null
 			});
 			toast(response.message || "Đã tạo giao dịch", "info");
-		} catch (requestError) {
-			toastError(requestError);
-			setError(requestError.message || "Không tạo được giao dịch");
+		} catch (failure) {
+			toastError(failure);
+			setError(failure.message || "Không tạo được giao dịch");
 		} finally {
+			running.current = false;
 			setBusy(false);
 		}
 	};
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: "grid animate-fade gap-4 lg:grid-cols-[minmax(0,1fr)_300px]",
+		className: "grid animate-fade gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(15rem,19rem)]",
 		children: [
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
 				onSubmit: submit,
 				noValidate: true,
-				className: "ui-card min-w-0 space-y-5 p-5 sm:p-6",
+				className: "ui-card min-w-0 space-y-5 p-4 sm:p-6",
 				children: [
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
 						className: "ui-heading",
@@ -240,14 +240,15 @@ function TopUp({ user, onPaid }) {
 						children: "Chọn số xu và thanh toán bằng mã QR ngân hàng."
 					})] }),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						className: "grid grid-cols-3 gap-2 sm:grid-cols-6",
+						className: "grid grid-cols-3 gap-2",
 						role: "group",
 						"aria-label": "Chọn nhanh số xu",
 						children: PRESETS.map((preset) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 							type: "button",
+							disabled: busy,
 							onClick: () => pick(preset),
 							"aria-pressed": amount === preset,
-							className: `flex min-h-14 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-xl border text-sm font-bold tabular-nums transition-colors ${amount === preset ? "border-coin bg-coin/10 text-coin" : "border-line bg-bg text-fg hover:border-mute"}`,
+							className: `flex min-h-14 min-w-0 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-xl border text-sm font-bold tabular-nums transition-colors disabled:opacity-50 ${amount === preset ? "border-coin bg-coin/10 text-coin" : "border-line bg-bg text-fg hover:border-mute"}`,
 							children: [
 								formatNumber(preset),
 								" ",
@@ -263,32 +264,37 @@ function TopUp({ user, onPaid }) {
 						hint: `Tối thiểu 20`,
 						inputMode: "numeric",
 						placeholder: "Nhập số xu",
+						disabled: busy,
 						value: coin,
 						onChange: (event) => pick(event.target.value.replace(/\D/g, "").slice(0, 9)),
-						error,
-						className: "[&_input]:font-bold [&_input]:tabular-nums"
+						error
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex flex-wrap items-center justify-between gap-2 rounded-lg border border-line bg-bg p-3 text-xs",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "text-mute",
+							children: "Số tiền thanh toán"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+							className: "text-coin",
+							children: valid ? formatVietnameseDong(amount * 100) : "—"
+						})]
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button, {
 						type: "submit",
 						loading: busy,
-						disabled: amount < 20,
+						disabled: !valid || Boolean(transaction),
 						className: "min-h-12 w-full",
 						children: [
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(IconQrcode, { size: 18 }),
 							" Tạo mã QR ",
-							amount >= 20 && `· ${formatNumber(amount)} xu`
+							valid && `· ${formatNumber(amount)} xu`
 						]
-					}),
-					busy && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-						role: "status",
-						className: "flex items-center gap-2 text-xs text-mute",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Spinner, { size: 14 }), " Đang tạo giao dịch…"]
 					})
 				]
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(BalanceAside, {
 				coins: user.coins,
-				adding: amount
+				adding: valid ? amount : 0
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PaymentDialog, {
 				tx: transaction,
@@ -296,7 +302,7 @@ function TopUp({ user, onPaid }) {
 				onChange: setTransaction,
 				onPaid: () => {
 					setCoin("");
-					onPaid?.();
+					onPaid?.({ coin: true });
 				}
 			})
 		]
@@ -313,15 +319,23 @@ function QuantityPicker({ value, label = "Số lượng", min = 1, step = 1, max
 		step,
 		max
 	]);
-	const locked = disabled || max < min;
-	const change = (next) => {
-		if (!locked) {
-			const n = clampCartQuantity(next, max, min, step);
-			setDraft(String(n));
-			onChange(n);
-		}
+	const validRange = Number.isSafeInteger(min) && min > 0 && Number.isSafeInteger(max) && Number.isSafeInteger(step) && step > 0 && max >= min;
+	const locked = disabled || !validRange;
+	const rules = {
+		min,
+		step,
+		max
 	};
+	const invalid = !locked && (draft.trim() === "" || !validAmount(Number(draft), rules));
+	const change = (next) => {
+		if (locked) return;
+		const amount = clampCartQuantity(next, max, min, step);
+		setDraft(String(amount));
+		if (amount !== value) onChange(amount);
+	};
+	const restore = () => setDraft(String(value));
 	const buttonClass = "grid shrink-0 cursor-pointer place-items-center text-mute transition hover:bg-raise hover:text-fg disabled:cursor-not-allowed disabled:opacity-30";
+	const format = (number) => Number.isFinite(number) ? number.toLocaleString("vi-VN") : "—";
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 		className: "min-w-0",
 		children: [
@@ -331,52 +345,49 @@ function QuantityPicker({ value, label = "Số lượng", min = 1, step = 1, max
 					label,
 					unit ? ` (${unit})` : "",
 					" · Tối thiểu ",
-					min.toLocaleString("vi-VN"),
+					format(min),
 					" · Bước ",
-					step.toLocaleString("vi-VN"),
+					format(step),
 					" · Tối đa ",
-					max.toLocaleString("vi-VN")
+					format(max)
 				]
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: `flex items-stretch overflow-hidden rounded-lg border border-line bg-bg focus-within:border-lime ${compact ? "h-9" : "h-12"}`,
+				className: `flex items-stretch overflow-hidden rounded-lg border bg-bg focus-within:border-lime ${invalid ? "border-bad" : "border-line"} ${compact ? "h-10" : "h-12"}`,
 				children: [
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 						type: "button",
 						"aria-label": "Giảm số lượng",
 						disabled: locked || value <= min,
 						onClick: () => change(value - step),
-						className: `${buttonClass} ${compact ? "w-9" : "w-12"}`,
+						className: `${buttonClass} ${compact ? "w-10" : "w-12"}`,
 						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(IconMinus, { size: 16 })
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-						type: "number",
+						type: "text",
 						inputMode: "numeric",
-						min,
-						max,
-						step,
 						"aria-label": label,
+						"aria-invalid": invalid || void 0,
 						value: draft,
 						disabled: locked,
-						onChange: (e) => {
-							setDraft(e.target.value);
-							const n = Number(e.target.value);
-							if (validAmount(n, {
-								min,
-								step,
-								max
-							})) onChange(n);
+						onChange: (event) => {
+							const text = event.target.value;
+							if (!/^\d*$/.test(text)) return;
+							setDraft(text);
+							const amount = Number(text);
+							if (text && validAmount(amount, rules)) onChange(amount);
 						},
-						onBlur: () => change(draft),
-						onKeyDown: (e) => {
-							if (e.key === "Enter") {
-								e.preventDefault();
-								if (validAmount(Number(draft), {
-									min,
-									step,
-									max
-								}) && Number(draft) === value) onEnter?.();
-								else change(draft);
+						onBlur: () => {
+							if (invalid) restore();
+						},
+						onKeyDown: (event) => {
+							if (event.key === "Escape") {
+								event.stopPropagation();
+								restore();
+							} else if (event.key === "Enter") {
+								event.preventDefault();
+								if (!invalid && Number(draft) === value) onEnter?.();
+								else restore();
 							}
 						},
 						className: "min-w-0 w-0 flex-1 bg-transparent text-center text-sm font-bold tabular-nums outline-none"
@@ -386,25 +397,42 @@ function QuantityPicker({ value, label = "Số lượng", min = 1, step = 1, max
 						"aria-label": "Tăng số lượng",
 						disabled: locked || value >= max,
 						onClick: () => change(value + step),
-						className: `${buttonClass} ${compact ? "w-9" : "w-12"}`,
+						className: `${buttonClass} ${compact ? "w-10" : "w-12"}`,
 						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(IconPlus, { size: 16 })
 					})
 				]
 			}),
-			!compact && max >= min && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+			invalid && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				role: "status",
+				className: "mt-1 text-[10px] text-bad",
+				children: "Nhập đúng mốc số lượng hợp lệ."
+			}),
+			!compact && validRange && max > min && (max - min) / step <= 1e3 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+				type: "range",
+				"aria-label": `${label} — thanh trượt`,
+				min,
+				max,
+				step,
+				value: clampCartQuantity(value, max, min, step),
+				disabled: locked,
+				onChange: (event) => change(event.target.value),
+				className: "mt-3 w-full cursor-pointer accent-lime"
+			}),
+			!compact && validRange && max > min && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 				className: "mt-2 grid grid-cols-2 gap-1.5 sm:grid-cols-4",
 				children: [.../* @__PURE__ */ new Set([
 					min,
 					Math.min(max, min + step),
 					Math.min(max, min + 4 * step),
 					max
-				])].map((n) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+				])].map((number) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 					type: "button",
+					"aria-pressed": value === number,
 					disabled: locked,
-					onClick: () => change(n),
-					className: `min-h-8 rounded-lg border px-1 text-[11px] font-bold tabular-nums ${value === n ? "border-lime bg-lime text-bg" : "border-line bg-raise text-mute"}`,
-					children: n.toLocaleString("vi-VN")
-				}, n))
+					onClick: () => change(number),
+					className: `min-h-9 rounded-lg border px-1 text-[11px] font-bold tabular-nums ${value === number ? "border-lime bg-lime text-bg" : "border-line bg-raise text-mute"}`,
+					children: format(number)
+				}, number))
 			})
 		]
 	});
@@ -464,54 +492,87 @@ function ShopNodeSelector({ node, path = [], onChange, ancestors = [], accountLi
 	});
 }
 // src/features/shop/BuyDialog.jsx
-function BuyDialog({ item, category, tabs, user, entries = [], editLine, maxQuantity = 100, now = Date.now(), onAdd, onRemove, onClose, onTopUp }) {
-	const getPath = () => editLine?.path ?? pathKeys(leafPaths(item).find((p) => !inspectPath(p, maxQuantity, now).error) || leafPaths(item)[0] || []).slice(1);
+var idFor = (path) => JSON.stringify(path);
+function BuyDialog({ item, category, tabs, user, entries = [], editLine, maxQuantity = 100, now = Date.now(), ready = true, onAdd, onRemove, onClose, onTopUp }) {
+	const paths = (0, import_react.useMemo)(() => leafPaths(item), [item]);
+	const getPath = () => editLine?.path ?? pathKeys(paths.find((path) => !inspectPath(path, maxQuantity, now).error) || paths[0] || []).slice(1);
 	const [path, setPath] = (0, import_react.useState)(getPath);
-	const selected = leafPaths(item).find((p) => JSON.stringify(pathKeys(p).slice(1)) === JSON.stringify(path)) || [];
+	const selected = paths.find((candidate) => idFor(pathKeys(candidate).slice(1)) === idFor(path)) || [];
 	const info = inspectPath(selected, maxQuantity, now);
 	const status = pathPurchaseStatus(selected, maxQuantity, now, info);
-	const existing = entries.find((e) => e.category === category?.id && e.key === item?.key && JSON.stringify(e.path) === JSON.stringify(path));
+	const existing = entries.find((entry) => entry.category === category?.id && entry.key === item?.key && idFor(entry.path) === idFor(path));
 	const [amount, setAmount] = (0, import_react.useState)(() => editLine?.amount ?? existing?.amount ?? info.rules?.min ?? 1);
-	const baseline = entries.filter((e) => e.lineId !== editLine?.lineId).map((e) => createCartLine(e.category, e.key, e.amount, e.path));
+	const baseline = (0, import_react.useMemo)(() => entries.filter((entry) => entry.lineId !== editLine?.lineId).map((entry) => createCartLine(entry.category, entry.key, entry.amount, entry.path)), [entries, editLine?.lineId]);
 	const line = createCartLine(category?.id, item?.key, amount, path);
-	let next = null, error = info.error || "", total = 0, max = info.rules?.max ?? 0;
+	const capacity = (0, import_react.useMemo)(() => {
+		if (!item || !category || info.error) return {
+			max: 0,
+			error: info.error || "Chưa chọn vật phẩm"
+		};
+		try {
+			const minimum = createCartLine(category.id, item.key, info.rules.min, path);
+			const initial = resolveCart(putInCart(baseline, minimum, tabs, maxQuantity, now), tabs, maxQuantity, now);
+			const current = initial.find((entry) => entry.lineId === cartLineId(minimum));
+			return {
+				max: current ? lineMaximum(current, initial) : 0,
+				error: ""
+			};
+		} catch (error) {
+			return {
+				max: 0,
+				error: error.message
+			};
+		}
+	}, [
+		item,
+		category,
+		path,
+		baseline,
+		tabs,
+		maxQuantity,
+		now,
+		info.error,
+		info.rules?.min
+	]);
+	let error = capacity.error;
+	let next = null;
+	let total = 0;
+	const max = capacity.max;
 	if (!error) try {
-		const minimum = createCartLine(category.id, item.key, info.rules.min, path);
-		const initial = resolveCart(putInCart(baseline, minimum, tabs, maxQuantity, now), tabs, maxQuantity, now);
-		const current = initial.find((e) => e.lineId === cartLineId(minimum));
-		max = lineMaximum(current, initial);
 		if (!validAmount(amount, {
 			...info.rules,
 			max
 		})) throw new Error("Số lượng không hợp lệ");
 		next = putInCart(baseline, line, tabs, maxQuantity, now);
 		total = cartTotal(resolveCart(next, tabs, maxQuantity, now));
-	} catch (e) {
-		error = e.message;
+	} catch (failure) {
+		error = failure.message;
 	}
 	const display = effectiveDisplay(selected.length ? selected : item ? [item] : []);
 	const rules = info.rules;
 	const unavailable = status.kind !== "available";
 	const owned = status.kind === "owned";
-	const errorMessage = unavailable ? status.message : error;
+	const target = rules?.mode === "target";
+	const delta = rules && validAmount(amount, {
+		...rules,
+		max
+	}) ? purchasedQuantity(rules, amount) : null;
+	const subtotal = delta == null ? null : subtotalFor(info, amount);
+	const conditions = selected.flatMap((node) => Array.isArray(node.conditions) ? node.conditions.filter(Boolean) : []);
+	const shortage = Number.isSafeInteger(user?.coins) && user.coins >= 0 && next ? Math.max(0, total - user.coins) : 0;
 	let buttonLabel = existing || editLine ? "Cập nhật giỏ" : "Thêm vào giỏ";
 	let BuyIcon = IconShoppingCart;
 	if (error) BuyIcon = IconLock;
 	if (owned) BuyIcon = IconCheck;
 	if (unavailable) buttonLabel = status.label;
-	const target = rules?.mode === "target";
-	const delta = rules && validAmount(amount, rules) ? purchasedQuantity(rules, amount) : null;
-	const subtotal = subtotalFor(info, amount);
-	const conditions = selected.flatMap((n) => n.conditions || []);
-	const shortage = Math.max(0, total - (user?.coins ?? 0));
 	const changePath = (nextPath) => {
-		const p = leafPaths(item).find((p) => JSON.stringify(pathKeys(p).slice(1)) === JSON.stringify(nextPath)) || [];
-		const old = entries.find((e) => e.category === category.id && e.key === item.key && JSON.stringify(e.path) === JSON.stringify(nextPath));
+		const candidate = paths.find((nodes) => idFor(pathKeys(nodes).slice(1)) === idFor(nextPath)) || [];
+		const old = entries.find((entry) => entry.category === category.id && entry.key === item.key && idFor(entry.path) === idFor(nextPath));
 		setPath(nextPath);
-		setAmount(old?.amount ?? inspectPath(p, maxQuantity, now).rules?.min ?? 1);
+		setAmount(old?.amount ?? inspectPath(candidate, maxQuantity, now).rules?.min ?? 1);
 	};
 	const add = () => {
-		if (next && !error) onAdd(line, editLine?.lineId ?? null);
+		if (ready && next && !error) onAdd(line, editLine?.lineId ?? null);
 	};
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Dialog, {
 		open: !!item,
@@ -545,7 +606,7 @@ function BuyDialog({ item, category, tabs, user, entries = [], editLine, maxQuan
 								children: [ownedLabel(item), typeof item.owned === "number" && item.unit ? ` ${item.unit}` : ""]
 							}),
 							display.description && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-								className: "mt-2 text-xs text-mute",
+								className: "mt-2 break-words text-xs text-mute",
 								children: display.description
 							})
 						]
@@ -559,35 +620,38 @@ function BuyDialog({ item, category, tabs, user, entries = [], editLine, maxQuan
 					now
 				}),
 				selected.length > 1 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-					className: "text-xs text-mute",
-					children: selected.slice(1).map((n) => n.name || n.key).join(" · ")
+					className: "break-words text-xs text-mute",
+					children: selected.slice(1).map((node) => node.name || node.key).join(" · ")
 				}),
 				conditions.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 					className: "space-y-2 rounded-xl border border-line bg-bg p-3",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 						className: "text-xs font-bold",
 						children: "Điều kiện mua"
-					}), conditions.map((c, i) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+					}), conditions.map((condition, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
 						className: "flex items-start gap-2 text-[11px]",
-						children: [c.met ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(IconCheck, {
+						children: [condition.met === true ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(IconCheck, {
 							size: 15,
 							className: "shrink-0 text-ok"
 						}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(IconX, {
 							size: 15,
 							className: "shrink-0 text-bad"
-						}), c.name]
-					}, i))]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "min-w-0 break-words",
+							children: condition.name || "Điều kiện chưa xác định"
+						})]
+					}, index))]
 				}),
-				selected.filter((n) => n.startTime != null || n.endTime != null).map((n, i) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				selected.filter((node) => node.startTime != null || node.endTime != null).map((node, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 					className: "text-[11px] text-mute",
 					children: [
-						n.name || n.key,
-						n.startTime != null && ` · Từ ${new Date(n.startTime).toLocaleString("vi-VN")}`,
-						n.endTime != null && ` · Đến ${new Date(n.endTime).toLocaleString("vi-VN")}`
+						node.name || node.key,
+						node.startTime != null && ` · Từ ${new Date(node.startTime).toLocaleString("vi-VN")}`,
+						node.endTime != null && ` · Đến ${new Date(node.endTime).toLocaleString("vi-VN")}`
 					]
-				}, i)),
+				}, index)),
 				target && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "rounded-lg border border-line bg-bg p-3 text-xs space-y-1",
+					className: "space-y-1 rounded-lg border border-line bg-bg p-3 text-xs",
 					children: [
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 							className: "font-bold",
@@ -610,35 +674,40 @@ function BuyDialog({ item, category, tabs, user, entries = [], editLine, maxQuan
 						] })
 					]
 				}),
-				rules?.quantity && max >= rules.min ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(QuantityPicker, {
+				rules?.quantity && max >= rules.min && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(QuantityPicker, {
 					label: target ? "Giá trị đích" : "Số lượng cộng thêm",
 					value: amount,
 					min: rules.min,
 					step: rules.step,
 					max,
 					unit: display.unit,
-					onChange: (n) => setAmount(clampCartQuantity(n, max, rules.min, rules.step)),
+					onChange: (value) => setAmount(clampCartQuantity(value, max, rules.min, rules.step)),
 					onEnter: add
-				}) : null,
-				selected.some((n) => n.limit != null) && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+				}),
+				selected.some((node) => node.limit != null) && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
 					className: "text-[11px] text-mute",
-					children: ["Giới hạn mua: ", Math.min(...selected.map((n) => n.limit ?? 1e400)).toLocaleString("vi-VN")]
+					children: ["Giới hạn mua: ", formatNumber(Math.min(...selected.map((node) => node.limit ?? 1e400)))]
 				}),
 				error && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 					role: owned ? "status" : "alert",
 					className: `rounded-lg border p-3 text-xs ${owned ? "border-ok/30 bg-ok/10 text-ok" : "border-bad/40 bg-bad/10 text-bad"}`,
-					children: errorMessage
+					children: unavailable ? status.message : error
+				}),
+				!ready && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					role: "status",
+					className: "text-xs text-mute",
+					children: "Chờ dữ liệu cửa hàng cập nhật trước khi thêm."
 				}),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 					className: "space-y-2 rounded-xl border border-line bg-bg p-3",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "flex items-center justify-between text-xs",
+						className: "flex items-center justify-between gap-2 text-xs",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: ["Đơn giá", rules?.fixed ? " / lần mua" : target ? " / đơn vị tăng thêm" : display.unit ? ` / ${display.unit}` : ""] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
 							className: "flex items-center gap-1 font-bold text-coin",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Coin, { size: 14 }), info.price == null ? "—" : formatNumber(info.price)]
 						})]
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "flex items-center justify-between border-t border-line pt-2",
+						className: "flex items-center justify-between gap-2 border-t border-line pt-2",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 							className: "text-xs font-bold",
 							children: "Thành tiền"
@@ -659,7 +728,7 @@ function BuyDialog({ item, category, tabs, user, entries = [], editLine, maxQuan
 					]
 				}),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: `grid gap-2 ${existing || editLine ? "grid-cols-2" : ""}`,
+					className: `grid gap-2 ${existing || editLine ? "sm:grid-cols-2" : ""}`,
 					children: [(existing || editLine) && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button, {
 						variant: "ghost",
 						className: "text-bad!",
@@ -669,7 +738,7 @@ function BuyDialog({ item, category, tabs, user, entries = [], editLine, maxQuan
 						},
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(IconTrash, { size: 15 }), " Xóa khỏi giỏ"]
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button, {
-						disabled: !next || !!error,
+						disabled: !ready || !next || !!error,
 						onClick: add,
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(BuyIcon, { size: 16 }), buttonLabel]
 					})]
@@ -679,20 +748,22 @@ function BuyDialog({ item, category, tabs, user, entries = [], editLine, maxQuan
 	});
 }
 // src/features/shop/CartDialog.jsx
-function CartDialog({ open, entries, coins, ready, buying, requestPending = false, accountLimit = 100, onClose, onQuantity, onEdit, onRemove, onClear, onBuy, onTopUp }) {
+function CartDialog({ open, entries, coins, ready, buying, uncertain = false, onReconcile, requestPending = false, accountLimit = 100, onClose, onQuantity, onEdit, onRemove, onClear, onBuy, onTopUp }) {
+	const { rows, pager } = usePaginatedData(entries, open);
 	const total = cartTotal(entries);
-	const shortage = Math.max(0, total - Number(coins || 0));
+	const validBalance = Number.isSafeInteger(coins) && coins >= 0;
+	const shortage = validBalance ? Math.max(0, total - coins) : null;
 	const invalid = entries.filter((entry) => entry.invalid);
-	const canBuy = entries.length > 0 && ready && !buying && !requestPending && invalid.length === 0 && shortage === 0 && Number.isSafeInteger(total) && entries.length <= 5e3;
+	const canBuy = entries.length > 0 && ready && !buying && !requestPending && !uncertain && invalid.length === 0 && validBalance && shortage === 0 && Number.isSafeInteger(total) && entries.length <= 5e3;
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Dialog, {
 		open,
 		title: "Giỏ hàng",
-		onClose: () => !buying && onClose(),
+		onClose,
 		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 			className: "space-y-3",
 			children: [
 				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "flex items-center justify-between gap-3",
+					className: "flex flex-wrap items-center justify-between gap-3",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
 						className: "text-[11px] text-mute",
 						children: [
@@ -710,15 +781,39 @@ function CartDialog({ open, entries, coins, ready, buying, requestPending = fals
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(IconTrash, { size: 14 }), " Xóa tất cả"]
 					})]
 				}),
-				entries.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				buying && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					role: "status",
+					className: "rounded-lg bg-bg p-3 text-xs text-mute",
+					children: "Đang xử lý đơn hàng. Bạn có thể đóng cửa sổ và xem trang khác."
+				}),
+				uncertain && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					role: "alert",
+					className: "space-y-2 rounded-xl border border-coin/30 bg-coin/10 p-3 text-xs",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: "font-bold text-coin",
+							children: "Chưa xác nhận được kết quả mua"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Không gửi lại đơn trước khi kiểm tra vật phẩm trong game và số dư. Tải dữ liệu mới để đối chiếu." }),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
+							requestAction: true,
+							variant: "ghost",
+							size: "sm",
+							disabled: buying,
+							onClick: onReconcile,
+							children: "Đã đối chiếu · Tải lại"
+						})
+					]
+				}),
+				!entries.length ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 					className: "flex flex-col items-center gap-2 rounded-xl border border-dashed border-line py-8 text-center text-xs text-mute",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(IconShoppingCart, {
 						size: 30,
 						stroke: 1.5
 					}), " Chưa có vật phẩm nào trong giỏ."]
 				}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
-					className: "max-h-[55dvh] space-y-2 overflow-y-auto overscroll-contain pr-1",
-					children: entries.map((entry) => {
+					className: "space-y-2",
+					children: rows.map((entry) => {
 						const max = lineMaximum(entry, entries, accountLimit);
 						const owned = entry.purchaseStatus?.kind === "owned";
 						const InvalidIcon = owned ? IconCheck : IconAlertTriangle;
@@ -728,7 +823,7 @@ function CartDialog({ open, entries, coins, ready, buying, requestPending = fals
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 									className: "flex items-start gap-3",
 									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Tile, { p: entry.node }),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Tile, { p: entry.display || entry.node }),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 											className: "min-w-0 flex-1",
 											children: [
@@ -737,7 +832,7 @@ function CartDialog({ open, entries, coins, ready, buying, requestPending = fals
 													children: entry.category
 												}),
 												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-													className: "line-clamp-2 text-xs font-bold",
+													className: "break-words text-xs font-bold",
 													children: entry.node?.name || entry.key
 												}),
 												entry.rules?.mode === "target" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
@@ -753,15 +848,14 @@ function CartDialog({ open, entries, coins, ready, buying, requestPending = fals
 													]
 												}),
 												entry.labels.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-													className: "mt-1 text-[11px] text-mute",
+													className: "mt-1 break-words text-[11px] text-mute",
 													children: entry.labels.join(" · ")
 												}),
 												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
 													className: "mt-1 flex items-center gap-1 text-[11px] text-coin",
 													children: [
 														/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Coin, { size: 13 }),
-														" ",
-														formatNumber(entry.unitPrice),
+														entry.rules ? formatNumber(entry.unitPrice) : "—",
 														" xu / ",
 														entry.rules?.fixed ? "lần mua" : entry.display?.unit || "đơn vị"
 													]
@@ -773,7 +867,7 @@ function CartDialog({ open, entries, coins, ready, buying, requestPending = fals
 											"aria-label": `Xóa ${entry.node?.name || entry.key} khỏi giỏ`,
 											disabled: buying,
 											onClick: () => onRemove(entry.lineId),
-											className: "grid size-8 shrink-0 cursor-pointer place-items-center rounded-lg text-mute hover:bg-bad/10 hover:text-bad disabled:opacity-50",
+											className: "grid size-9 shrink-0 cursor-pointer place-items-center rounded-lg text-mute hover:bg-bad/10 hover:text-bad disabled:opacity-50",
 											children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(IconX, { size: 16 })
 										})
 									]
@@ -803,11 +897,7 @@ function CartDialog({ open, entries, coins, ready, buying, requestPending = fals
 										})]
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
 										className: "flex items-center gap-1 text-xs font-bold text-coin tabular-nums",
-										children: [
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Coin, { size: 14 }),
-											" ",
-											formatNumber(entry.subtotal)
-										]
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Coin, { size: 14 }), entry.invalid ? "—" : formatNumber(entry.subtotal)]
 									})]
 								}),
 								entry.invalid && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
@@ -822,33 +912,30 @@ function CartDialog({ open, entries, coins, ready, buying, requestPending = fals
 						}, entry.lineId);
 					})
 				}),
+				pager,
 				entries.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("dl", {
 						className: "space-y-2 rounded-xl border border-line bg-bg p-3.5 text-xs",
 						children: [
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex items-center justify-between text-mute",
+								className: "flex items-center justify-between gap-2 text-mute",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("dt", { children: "Số dư hiện tại" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("dd", { children: formatNumber(coins) })]
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex items-center justify-between text-mute",
+								className: "flex items-center justify-between gap-2 text-mute",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("dt", { children: "Sau khi mua" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("dd", {
-									className: shortage ? "text-bad" : "",
-									children: shortage ? `Thiếu ${formatNumber(shortage)}` : formatNumber(coins - total)
+									className: shortage > 0 ? "text-bad" : "",
+									children: !validBalance || invalid.length || !ready ? "—" : shortage ? `Thiếu ${formatNumber(shortage)}` : formatNumber(coins - total)
 								})]
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex items-center justify-between border-t border-line pt-2.5",
+								className: "flex items-center justify-between gap-2 border-t border-line pt-2.5",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("dt", {
 									className: "font-extrabold",
 									children: "Tổng thanh toán"
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("dd", {
 									className: "flex items-center gap-1 text-lg font-extrabold text-coin",
-									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Coin, { size: 18 }),
-										" ",
-										formatNumber(total)
-									]
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Coin, { size: 18 }), invalid.length || !ready ? "—" : formatNumber(total)]
 								})]
 							})
 						]
@@ -856,13 +943,19 @@ function CartDialog({ open, entries, coins, ready, buying, requestPending = fals
 					invalid.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
 						className: "flex items-start gap-2 text-[11px] text-bad",
 						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(IconAlertTriangle, { size: 16 }),
-							" ",
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(IconAlertTriangle, {
+								size: 16,
+								className: "shrink-0"
+							}),
 							invalid.length,
-							" dòng không hợp lệ. Hãy chỉnh sửa hoặc xóa chúng trước khi mua."
+							" dòng không hợp lệ. Hãy chỉnh sửa hoặc xóa trước khi mua."
 						]
 					}),
-					shortage > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button, {
+					!validBalance && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						className: "text-xs text-mute",
+						children: "Chưa xác nhận được số dư tài khoản."
+					}),
+					shortage > 0 && ready && !invalid.length && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button, {
 						variant: "ghost",
 						disabled: buying,
 						onClick: onTopUp,
@@ -1004,75 +1097,68 @@ function ProductItem({ p, poor, cartQuantity = 0, onBuy, maxQuantity = 100, now 
 	let StatusIcon = IconLock;
 	if (status.kind === "owned") StatusIcon = IconCheck;
 	else if (["upcoming", "ended"].includes(status.kind)) StatusIcon = IconClock;
-	let ActionIcon = StatusIcon;
-	if (grouped) ActionIcon = IconChevronRight;
-	else if (available) ActionIcon = IconPlus;
-	let summary = null;
-	if (!available) summary = /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-		title: status.message,
-		className: `flex max-w-28 items-center gap-1 text-right text-[10px] font-semibold ${status.kind === "owned" ? "text-ok" : "text-mute"}`,
-		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusIcon, {
-			size: 14,
-			className: "shrink-0"
-		}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-			className: "wrap-break-word",
-			children: status.label
-		})]
-	});
-	else if (cartQuantity > 0) summary = /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Badge, {
-		Icon: IconShoppingCart,
-		tone: "accent",
-		children: [formatNumber(cartQuantity), " trong giỏ"]
-	});
-	else if (grouped) summary = /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-		className: "text-[11px] font-semibold text-mute",
-		children: "Chọn loại"
-	});
-	else if (hasValidPrice(p)) summary = /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-		className: `flex items-center gap-1 text-xs font-extrabold tabular-nums ${poor ? "text-mute" : "text-coin"}`,
-		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Coin, { size: 15 }),
-			" ",
-			formatNumber(p.price)
-		]
-	});
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-		type: "button",
-		onClick: onBuy,
-		className: "ui-panel group flex min-h-20 w-full cursor-pointer items-center gap-3 p-3 text-left transition-colors hover:border-mute/70 hover:bg-raise focus-visible:outline-2 focus-visible:outline-lime",
-		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Tile, { p }),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-				className: "min-w-0 flex-1",
-				children: [
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-						className: "line-clamp-2 text-[13px] leading-snug font-bold",
-						children: p.name || p.key
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-						className: "mt-0.5 block truncate font-mono text-[10px] text-mute",
-						children: p.key
-					}),
-					p.description?.trim() && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-						className: "mt-1 block line-clamp-2 text-[11px] text-mute",
-						children: p.description
-					}),
-					owned && !(status.kind === "owned" && p.owned === true) && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-						className: "mt-1 block truncate text-[11px] text-mute",
-						children: [owned, typeof p.owned === "number" && p.unit ? ` ${p.unit}` : ""]
-					})
-				]
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-				className: "flex shrink-0 flex-col items-end gap-1.5",
-				children: [summary, /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-					"aria-hidden": true,
-					className: "grid size-7 place-items-center rounded-lg bg-raise text-mute transition-colors group-hover:bg-line group-hover:text-fg",
+	const ActionIcon = grouped ? IconChevronRight : available ? IconPlus : StatusIcon;
+	const name = p.name || p.key;
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", {
+		className: "min-w-0",
+		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+			type: "button",
+			onClick: onBuy,
+			title: name,
+			className: "ui-panel group flex min-h-32 w-full min-w-0 cursor-pointer flex-col gap-3 p-3 text-left transition-colors hover:border-mute/70 hover:bg-raise focus-visible:outline-2 focus-visible:outline-lime",
+			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+				className: "flex min-w-0 flex-1 items-start gap-3",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Tile, { p }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+					className: "min-w-0 flex-1",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "line-clamp-2 break-words text-sm font-bold leading-snug",
+							children: name
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "mt-1 block truncate font-mono text-[10px] text-mute",
+							children: p.key
+						}),
+						typeof p.description === "string" && p.description.trim() && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "mt-1 block line-clamp-1 text-[11px] text-mute",
+							children: p.description
+						}),
+						owned && !(status.kind === "owned" && p.owned === true) && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+							className: "mt-1 block break-words text-[11px] text-mute",
+							children: [owned, typeof p.owned === "number" && p.unit ? ` ${p.unit}` : ""]
+						})
+					]
+				})]
+			}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+				className: "flex w-full min-w-0 items-center justify-between gap-2 border-t border-line/70 pt-2",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+					className: "flex min-w-0 flex-wrap items-center gap-1.5",
+					children: [!available ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+						title: status.message,
+						className: `flex items-center gap-1 text-xs font-semibold ${status.kind === "owned" ? "text-ok" : "text-mute"}`,
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusIcon, {
+							size: 14,
+							className: "shrink-0"
+						}), status.label]
+					}) : grouped ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						className: "text-xs font-semibold text-mute",
+						children: "Chọn loại"
+					}) : hasValidPrice(p) && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+						className: `flex items-center gap-1 text-xs font-bold tabular-nums ${poor ? "text-mute" : "text-coin"}`,
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Coin, { size: 15 }), formatNumber(p.price)]
+					}), cartQuantity > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Badge, {
+						Icon: IconShoppingCart,
+						tone: "accent",
+						children: [formatNumber(cartQuantity), " trong giỏ"]
+					})]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					"aria-hidden": "true",
+					className: "grid size-8 shrink-0 place-items-center rounded-lg bg-raise text-mute group-hover:bg-line group-hover:text-fg",
 					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ActionIcon, { size: 16 })
 				})]
-			})
-		]
-	}) });
+			})]
+		})
+	});
 }
 // src/features/shop/ShopToolbar.jsx
 function ShopToolbarLayout({ title, description, search, filter, pager, reload }) {
@@ -1084,23 +1170,23 @@ function ShopToolbarLayout({ title, description, search, filter, pager, reload }
 		}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 			role: "group",
 			"aria-label": "Công cụ cửa hàng",
-			className: "flex min-w-0 flex-wrap items-center gap-2 xl:flex-nowrap",
+			className: "flex min-w-0 flex-wrap items-center gap-2",
 			children: [
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					className: "min-w-40 flex-[1_1_14rem]",
+					className: "min-w-0 flex-[1_1_12rem]",
 					children: search
 				}),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					className: "min-w-38 flex-[1_1_9.5rem] sm:max-w-44 xl:flex-none",
+					className: "min-w-0 flex-[1_1_10rem] sm:max-w-48",
 					children: filter
-				}),
-				pager && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					className: "min-w-58 flex-[1_1_14.5rem] xl:ml-auto xl:flex-none",
-					children: pager
 				}),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 					className: "shrink-0",
 					children: reload
+				}),
+				pager && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "min-w-0 flex-[1_1_14rem]",
+					children: pager
 				})
 			]
 		})]
@@ -1113,20 +1199,20 @@ function ShopToolbarSkeleton() {
 			className: "mt-1 flex h-4 items-center",
 			children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "h-2.5 w-48 max-w-full" })
 		}),
-		search: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "h-10 w-full rounded-lg" }),
-		filter: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "h-10 w-full rounded-lg" }),
+		search: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "h-11 w-full rounded-lg" }),
+		filter: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "h-11 w-full rounded-lg" }),
 		pager: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			className: "flex min-h-10 items-center justify-between gap-2 xl:justify-end",
+			className: "flex min-h-11 items-center justify-between gap-2",
 			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "h-3 w-18 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 				className: "flex items-center gap-2",
 				children: [
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "h-8 w-8" }),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "size-9" }),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "h-3 w-12" }),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "h-8 w-8" })
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "size-9" })
 				]
 			})]
 		}),
-		reload: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "size-10 rounded-lg" })
+		reload: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "size-11 rounded-lg" })
 	});
 }
 function ShopToolbar({ title, count, ownedCount, query, onQuery, filter, onFilter, pager, loading, onReload }) {
@@ -1164,7 +1250,7 @@ function ShopToolbar({ title, count, ownedCount, query, onQuery, filter, onFilte
 		pager,
 		reload: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
 			variant: "ghost",
-			className: "size-10! min-h-10! max-h-10! min-w-10! max-w-10! p-0!",
+			className: "size-11! min-h-11! p-0!",
 			onClick: onReload,
 			requestAction: true,
 			disabled: loading,
@@ -1175,29 +1261,6 @@ function ShopToolbar({ title, count, ownedCount, query, onQuery, filter, onFilte
 	});
 }
 // src/features/shop/ShopSkeleton.jsx
-function ProductItemSkeleton({ index }) {
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", {
-		"aria-hidden": "true",
-		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			className: "ui-panel flex min-h-20 w-full items-center gap-3 p-3",
-			children: [
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "size-12 shrink-0 rounded-xl" }),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "min-w-0 flex-1 space-y-1.5",
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: `h-3.5 ${index % 3 === 0 ? "w-3/4" : "w-4/5"}` }),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "h-2.5 w-1/2" }),
-						index % 3 === 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "h-2.5 w-1/3" })
-					]
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "flex shrink-0 flex-col items-end gap-1.5",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "h-4 w-14 rounded-md" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "size-7 rounded-lg" })]
-				})
-			]
-		})
-	});
-}
 function ShopSkeleton() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
 		"aria-busy": "true",
@@ -1206,11 +1269,27 @@ function ShopSkeleton() {
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ShopToolbarSkeleton, {}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 				className: "mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-panel px-3 py-2.5",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "h-3 w-52 max-w-full" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "h-8 w-36 rounded-lg" })]
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "h-3 w-52 max-w-full" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "h-8 w-36" })]
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
-				className: "grid gap-2 sm:grid-cols-2 xl:grid-cols-3",
-				children: Array.from({ length: 10 }, (_, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ProductItemSkeleton, { index }, index))
+				className: "grid gap-3 grid-cols-[repeat(auto-fill,minmax(min(100%,17rem),1fr))]",
+				children: Array.from({ length: 10 }, (_, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
+					className: "ui-panel flex min-h-32 flex-col gap-3 p-3",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex min-w-0 flex-1 items-start gap-3",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "size-12 shrink-0 rounded-xl" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "min-w-0 flex-1 space-y-2",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "h-4 w-4/5" }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "h-3 w-1/2" }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "h-3 w-2/3" })
+							]
+						})]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex items-center justify-between border-t border-line/70 pt-2",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "h-4 w-24" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "size-8" })]
+					})]
+				}, index))
 			})
 		]
 	});
@@ -1233,41 +1312,50 @@ function GuideVideoDialog({ open, src, title = "Hướng dẫn", onClose }) {
 // src/features/shop/PurchaseDoneDialog.jsx
 var LOCK_SECONDS = 20;
 var VIDEO_URL = `/animalrestaurantshop/videos/done.mp4`;
-function PurchaseDoneDialog({ open, onClose }) {
+function PurchaseContent({ onClose }) {
+	const [deadline] = (0, import_react.useState)(() => Date.now() + LOCK_SECONDS * 1e3);
 	const [left, setLeft] = (0, import_react.useState)(LOCK_SECONDS);
+	const [videoFailed, setVideoFailed] = (0, import_react.useState)(false);
 	(0, import_react.useEffect)(() => {
-		if (!open) return;
-		setLeft(LOCK_SECONDS);
-		const timer = setInterval(() => {
-			setLeft((n) => Math.max(0, n - 1));
-		}, 1e3);
-		return () => clearInterval(timer);
-	}, [open]);
+		const update = () => setLeft(Math.max(0, Math.ceil((deadline - Date.now()) / 1e3)));
+		const timer = setInterval(update, 250);
+		document.addEventListener("visibilitychange", update);
+		return () => {
+			clearInterval(timer);
+			document.removeEventListener("visibilitychange", update);
+		};
+	}, [deadline]);
 	const locked = left > 0;
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Dialog, {
-		open,
+		open: true,
 		title: "Mua thành công",
-		onClose: () => !locked && onClose(),
+		closeDisabled: locked,
+		onClose,
 		children: [
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 				className: "flex items-start gap-3 rounded-xl bg-bg p-3 text-xs text-mute",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(IconCircleCheck, {
 					size: 18,
 					className: "mt-0.5 shrink-0 text-ok"
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-					className: "whitespace-pre-line",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("b", {
-						className: "text-fg",
-						children: "Đã mua vật phẩm thành công"
-					}), "Vui lòng tải lại dữ liệu trò chơi của bạn để vật phẩm được khả dụng."]
-				})]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					className: "font-bold text-fg",
+					children: "Đã mua vật phẩm thành công"
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					className: "mt-1",
+					children: "Vui lòng tải lại dữ liệu trò chơi để vật phẩm được khả dụng."
+				})] })]
 			}),
-			open && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("video", {
+			!videoFailed && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("video", {
 				src: VIDEO_URL,
 				controls: true,
 				autoPlay: true,
 				playsInline: true,
-				className: "max-h-[70dvh] w-full rounded-xl bg-black object-contain"
+				onError: () => setVideoFailed(true),
+				className: "max-h-[60dvh] w-full rounded-xl bg-black object-contain"
+			}),
+			videoFailed && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				className: "text-xs text-mute",
+				children: "Không tải được video. Bạn vẫn có thể đóng cửa sổ sau thời gian chờ."
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
 				block: true,
@@ -1278,40 +1366,46 @@ function PurchaseDoneDialog({ open, onClose }) {
 		]
 	});
 }
+function PurchaseDoneDialog({ open, onClose }) {
+	return open ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PurchaseContent, { onClose }) : null;
+}
 // src/features/shop/Shop.jsx
 var START_VIDEO = `/animalrestaurantshop/videos/start.mp4`;
+var EMPTY = [];
 var quantityId = (category, key) => JSON.stringify([category, key]);
-function Shop({ user, onUser, shop, onReload, onRefresh, onPurchase }) {
+function Shop({ user, onUser, shop, cartState, onReload, onRefresh, onPurchase }) {
 	const navigate = useNavigate();
 	const requestPending = useRequestPending();
 	const { section } = useParams();
-	const tabs = shop.tabs || [];
+	const { cart, setCart, buying, setBuying, uncertain, setUncertain } = cartState;
+	const tabs = shop.tabs || EMPTY;
 	const tabId = section || tabs[0]?.id || null;
 	const [query, setQuery] = (0, import_react.useState)("");
 	const [filter, setFilter] = (0, import_react.useState)("all");
-	const [now, setNow] = (0, import_react.useState)(() => Date.now());
+	const [now, setNow] = (0, import_react.useState)(Date.now);
 	const [editing, setEditing] = (0, import_react.useState)(null);
-	const [cart, setCart] = (0, import_react.useState)([]);
 	const [cartOpen, setCartOpen] = (0, import_react.useState)(false);
-	const [buying, setBuying] = (0, import_react.useState)(false);
 	const [guide, setGuide] = (0, import_react.useState)(false);
 	const [done, setDone] = (0, import_react.useState)(false);
+	const mounted = (0, import_react.useRef)(false);
 	const maxQuantity = isAdmin(user) ? ADMIN_MAX_QTY : 100;
-	const selectTab = (next) => navigate(`/shop/${next}`);
+	const selectTab = (next) => navigate(`/shop/${encodeURIComponent(next)}`);
 	(0, import_react.useEffect)(() => {
+		mounted.current = true;
 		const refreshClock = () => setNow(Date.now());
 		const interval = window.setInterval(refreshClock, 3e4);
 		window.addEventListener("focus", refreshClock);
 		document.addEventListener("visibilitychange", refreshClock);
 		return () => {
+			mounted.current = false;
 			window.clearInterval(interval);
 			window.removeEventListener("focus", refreshClock);
 			document.removeEventListener("visibilitychange", refreshClock);
 		};
 	}, []);
 	(0, import_react.useEffect)(() => {
-		if (!tabs.length) return;
-		if (!section || section !== "topup" && !tabs.some((tab) => tab.id === section)) navigate(`/shop/${tabs[0].id}`, { replace: true });
+		if (!tabs.length || section === "topup") return;
+		if (!section || !tabs.some((tab) => tab.id === section)) navigate(`/shop/${encodeURIComponent(tabs[0].id)}`, { replace: true });
 	}, [
 		tabs,
 		section,
@@ -1328,7 +1422,7 @@ function Shop({ user, onUser, shop, onReload, onRefresh, onPurchase }) {
 		editingItem,
 		shop.tabs
 	]);
-	const needle = query.trim().toLowerCase();
+	const needle = searchText(query);
 	const entries = (0, import_react.useMemo)(() => resolveCart(cart, shop.tabs, maxQuantity, now), [
 		cart,
 		shop.tabs,
@@ -1336,7 +1430,7 @@ function Shop({ user, onUser, shop, onReload, onRefresh, onPurchase }) {
 		now
 	]);
 	const total = cartTotal(entries);
-	const quantites = (0, import_react.useMemo)(() => {
+	const quantities = (0, import_react.useMemo)(() => {
 		const map = /* @__PURE__ */ new Map();
 		for (const entry of entries) {
 			const id = quantityId(entry.category, entry.key);
@@ -1344,21 +1438,12 @@ function Shop({ user, onUser, shop, onReload, onRefresh, onPurchase }) {
 		}
 		return map;
 	}, [entries]);
-	const productsIn = (category) => (category?.products || []).filter((product) => matches(product, needle) && matchesShopFilter(product, filter, {
+	const filtered = (0, import_react.useMemo)(() => new Map(tabs.map((tab) => [tab.id, tab.products.filter((product) => matches(product, needle) && matchesShopFilter(product, filter, {
 		cart,
-		category: category.id,
+		category: tab.id,
 		accountLimit: maxQuantity,
 		now
-	}));
-	const products = (0, import_react.useMemo)(() => productsIn(current), [
-		current,
-		needle,
-		filter,
-		cart,
-		maxQuantity,
-		now
-	]);
-	const hits = (0, import_react.useMemo)(() => Object.fromEntries(tabs.map((tab) => [tab.id, productsIn(tab).length])), [
+	}))])), [
 		tabs,
 		needle,
 		filter,
@@ -1366,35 +1451,52 @@ function Shop({ user, onUser, shop, onReload, onRefresh, onPurchase }) {
 		maxQuantity,
 		now
 	]);
-	const { rows: productRows, pager: productPager } = usePaginatedData(products, `${tabId}|${needle}|${filter}`);
-	const ownedCount = (current?.products || []).filter((product) => ownershipStatus(product) === true).length;
-	const categoryProducts = current?.products || [];
-	const eligible = categoryProducts.filter((node) => isDirectlyAvailable(node, now, maxQuantity));
-	const categoryAdded = eligible.filter((node) => cart.some((line) => line.category === current.id && line.key === node.key && line.path.length === 0)).length;
+	const products = filtered.get(tabId) || EMPTY;
+	const hits = (0, import_react.useMemo)(() => Object.fromEntries([...filtered].map(([id, nodes]) => [id, nodes.length])), [filtered]);
+	const { rows: productRows, pager: productPager } = usePaginatedData(products, JSON.stringify([
+		tabId,
+		needle,
+		filter
+	]));
+	const categoryProducts = current?.products || EMPTY;
+	const ownedCount = (0, import_react.useMemo)(() => categoryProducts.filter((product) => ownershipStatus(product) === true).length, [categoryProducts]);
+	const eligible = (0, import_react.useMemo)(() => categoryProducts.filter((node) => isDirectlyAvailable(node, now, maxQuantity)), [
+		categoryProducts,
+		now,
+		maxQuantity
+	]);
+	const addedKeys = (0, import_react.useMemo)(() => new Set(cart.filter((line) => line.category === tabId && line.path.length === 0).map((line) => line.key)), [cart, tabId]);
+	const categoryAdded = eligible.filter((node) => addedKeys.has(node.key)).length;
 	const allCategoryAdded = eligible.length > 0 && categoryAdded === eligible.length;
-	const cartReady = shop.ready === true && !shop.loading && !shop.error && Array.isArray(shop.tabs);
-	const canPurchase = cartReady && entries.length > 0 && entries.length <= 5e3 && entries.every((entry) => !entry.invalid) && Number.isSafeInteger(total) && total <= user.coins && !requestPending;
+	const catalogReady = shop.ready === true && !shop.loading && !shop.error && Array.isArray(shop.tabs);
+	const cartReady = catalogReady && !uncertain;
+	const validBalance = Number.isSafeInteger(user.coins) && user.coins >= 0;
+	const canPurchase = cartReady && entries.length > 0 && entries.length <= 5e3 && entries.every((entry) => !entry.invalid) && Number.isSafeInteger(total) && validBalance && total <= user.coins && !requestPending;
 	const addToCart = (line, replaceLineId = null) => {
-		if (buying) return;
+		if (buying || !catalogReady) return;
 		try {
 			const baseline = replaceLineId ? cart.filter((entry) => cartLineId(entry) !== replaceLineId) : cart;
-			const next = putInCart(baseline, line, shop.tabs, maxQuantity, now);
+			const next = putInCart(baseline, line, shop.tabs, maxQuantity, Date.now());
 			setCart(next);
 			setEditing(null);
 			toast("Đã cập nhật giỏ hàng");
 		} catch (error) {
-			toast(error.message || "Không thể thêm vào giỏ", "err");
+			toastError(error);
 		}
 	};
 	const toggleCategoryCart = () => {
-		if (!current || !shop.tabs || shop.ready !== true || buying || !eligible.length) return;
+		if (!current || !catalogReady || buying || !eligible.length) return;
 		if (allCategoryAdded) {
 			setCart(removeCategoryFromCart(cart, current.id));
 			toast("Đã xóa vật phẩm thuộc danh mục khỏi giỏ");
-		} else {
-			const next = addCategoryToCart(cart, current.id, categoryProducts, shop.tabs, maxQuantity, now);
+			return;
+		}
+		try {
+			const next = addCategoryToCart(cart, current.id, categoryProducts, shop.tabs, maxQuantity, Date.now());
 			setCart(next);
-			toast(`Đã thêm ${next.length - cart.length} loại vật phẩm vào giỏ`);
+			toast(next.length === cart.length ? "Không có vật phẩm hợp lệ để thêm" : `Đã thêm ${next.length - cart.length} loại vật phẩm vào giỏ`, next.length === cart.length ? "info" : "ok");
+		} catch (error) {
+			toastError(error);
 		}
 	};
 	const removeFromCart = (id) => {
@@ -1404,49 +1506,68 @@ function Shop({ user, onUser, shop, onReload, onRefresh, onPurchase }) {
 		if (!next.length) setCartOpen(false);
 	};
 	const clearCart = () => {
-		if (!buying) {
-			setCart([]);
-			setCartOpen(false);
-		}
+		if (buying) return;
+		setCart([]);
+		setCartOpen(false);
 	};
 	const updateAmount = (id, amount) => {
 		if (buying) return;
-		setCart((currentCart) => currentCart.map((entry) => cartLineId(entry) === id ? {
+		setCart((previous) => previous.map((entry) => cartLineId(entry) === id ? {
 			...entry,
 			amount
 		} : entry));
 	};
 	const editEntry = (entry) => {
+		const category = tabs.find((tab) => tab.id === entry.category);
+		if (buying || !category || !entry.node) return;
 		setCartOpen(false);
 		setEditing({
 			item: entry.node,
-			category: tabs.find((tab) => tab.id === entry.category),
+			category,
 			line: entry
 		});
+	};
+	const reconcile = async () => {
+		if (buying || getPendingRequestCount() > 0) return;
+		if (!await onReload?.()) return;
+		if (!await onRefresh?.({ coin: true })) return;
+		setUncertain(false);
+		toast("Đã cập nhật dữ liệu. Kiểm tra vật phẩm và số xu trước khi đặt đơn mới.", "info");
 	};
 	const purchase = async () => {
 		if (!canPurchase || buying || getPendingRequestCount() > 0) return;
 		const fresh = resolveCart(cart, shop.tabs, maxQuantity, Date.now());
-		if (fresh.some((entry) => entry.invalid) || cartTotal(fresh) > user.coins) {
+		const freshTotal = cartTotal(fresh);
+		if (fresh.some((entry) => entry.invalid) || !Number.isSafeInteger(freshTotal) || freshTotal > user.coins || freshTotal !== total) {
 			setNow(Date.now());
-			toast("Giỏ hàng không còn hợp lệ; hãy kiểm tra lại", "err");
+			toast("Giỏ hàng đã thay đổi; hãy kiểm tra lại", "err");
 			return;
 		}
 		setBuying(true);
 		try {
 			const response = await buy(cartPayload(fresh));
-			if (Number.isSafeInteger(response.coin)) onUser({
-				...user,
+			if (Number.isSafeInteger(response.coin) && response.coin >= 0) onUser({
 				coin: response.coin,
 				coins: response.coin
 			});
 			setCart([]);
-			setCartOpen(false);
-			setDone(true);
+			setUncertain(false);
+			if (mounted.current) {
+				setCartOpen(false);
+				setDone(true);
+			}
 			toast(response.message || "Mua thành công");
 			await onPurchase?.();
+			if (!Number.isSafeInteger(response.coin)) await onRefresh?.({ coin: true });
 		} catch (error) {
-			toastError(error);
+			if ([
+				"NETWORK",
+				"TIMEOUT",
+				"INVALID_RESPONSE"
+			].includes(error.code) || error.status >= 500) {
+				setUncertain(true);
+				toast("Chưa xác nhận được kết quả mua. Đối chiếu dữ liệu trò chơi và số dư trước khi mua lại.", "err");
+			} else toastError(error);
 		} finally {
 			setBuying(false);
 		}
@@ -1482,11 +1603,12 @@ function Shop({ user, onUser, shop, onReload, onRefresh, onPurchase }) {
 				]
 			})
 		});
-		if (!shop.tabs) return shop.error ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ErrorState, {
+		if (shop.error && !shop.tabs) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ErrorState, {
 			message: shop.error,
 			onRetry: onReload,
 			loading: shop.loading
-		}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ShopSkeleton, {});
+		});
+		if (!shop.tabs) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ShopSkeleton, {});
 		return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ShopToolbar, {
 				title: current?.name,
@@ -1496,14 +1618,38 @@ function Shop({ user, onUser, shop, onReload, onRefresh, onPurchase }) {
 				onQuery: setQuery,
 				filter,
 				onFilter: setFilter,
-				pager: products.length ? productPager : null,
+				pager: productPager,
 				loading: shop.loading,
 				onReload
+			}),
+			shop.error && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				role: "alert",
+				className: "mb-3 rounded-xl border border-bad/30 bg-bad/10 p-3 text-xs text-bad",
+				children: ["Dữ liệu cũ đang được hiển thị. ", shop.error]
+			}),
+			uncertain && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				role: "alert",
+				className: "mb-3 space-y-2 rounded-xl border border-coin/30 bg-coin/10 p-3 text-xs",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						className: "text-coin font-bold",
+						children: "Chưa xác nhận kết quả đơn hàng trước"
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Hãy kiểm tra dữ liệu trong game và số dư trước khi tiếp tục. Không tự gửi lại đơn cũ." }),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
+						requestAction: true,
+						variant: "ghost",
+						size: "sm",
+						disabled: buying,
+						onClick: reconcile,
+						children: "Đã đối chiếu · Tải lại"
+					})
+				]
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 				className: "mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-panel px-3 py-2.5",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-					className: "text-[11px] text-mute",
+					className: "min-w-0 text-[11px] text-mute",
 					children: [
 						"Trong danh mục: ",
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("strong", {
@@ -1524,7 +1670,7 @@ function Shop({ user, onUser, shop, onReload, onRefresh, onPurchase }) {
 					size: "sm",
 					variant: allCategoryAdded ? "ghost" : "solid",
 					className: allCategoryAdded ? "text-bad!" : "",
-					disabled: shop.ready !== true || buying || !eligible.length,
+					disabled: !catalogReady || buying || !eligible.length,
 					onClick: toggleCategoryCart,
 					children: [allCategoryAdded ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(IconTrash, { size: 15 }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(IconShoppingCart, { size: 15 }), allCategoryAdded ? "Xóa tất cả" : "Thêm tất cả vào giỏ"]
 				})]
@@ -1535,26 +1681,28 @@ function Shop({ user, onUser, shop, onReload, onRefresh, onPurchase }) {
 				hits,
 				onSelect: selectTab
 			}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
-				className: "grid animate-fade gap-2 transition-opacity sm:grid-cols-2 xl:grid-cols-3",
-				children: productRows.map((product, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ProductItem, {
+				className: "grid animate-fade gap-3 grid-cols-[repeat(auto-fill,minmax(min(100%,17rem),1fr))]",
+				"aria-busy": shop.loading,
+				children: productRows.map((product) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ProductItem, {
 					p: product,
-					poor: hasPrice(product) && product.price > user.coins,
-					cartQuantity: quantites.get(quantityId(current.id, product.key)) || 0,
+					poor: hasPrice(product) && validBalance && product.price > user.coins,
+					cartQuantity: quantities.get(quantityId(current.id, product.key)) || 0,
 					maxQuantity,
+					now,
 					onBuy: () => !buying && setEditing({
 						item: product,
 						category: current,
 						line: null
-					}),
-					now
-				}, `${product.key}-${index}`))
+					})
+				}, product.key))
 			}, tabId)
 		] });
 	};
+	const showNav = shop.ready !== false || topup;
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: shop.ready === false ? "md:px-6 md:py-6" : "md:grid md:grid-cols-[220px_1fr] md:gap-6 md:px-6 md:py-6",
+		className: showNav ? "md:grid md:grid-cols-[220px_minmax(0,1fr)] md:gap-6 md:px-6 md:py-6" : "md:px-6 md:py-6",
 		children: [
-			shop.ready !== false && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CategoryNav, {
+			showNav && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CategoryNav, {
 				tabs: shop.tabs,
 				tabId,
 				hits,
@@ -1562,7 +1710,7 @@ function Shop({ user, onUser, shop, onReload, onRefresh, onPurchase }) {
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("section", {
 				className: `app-screen min-w-0 md:p-0 ${cart.length ? "pb-28 md:pb-24" : ""}`,
-				children: topup && shop.ready !== false ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TopUp, {
+				children: topup ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TopUp, {
 					user,
 					onPaid: onRefresh
 				}) : renderCatalogue()
@@ -1584,21 +1732,17 @@ function Shop({ user, onUser, shop, onReload, onRefresh, onPurchase }) {
 								className: "block text-xs font-extrabold",
 								children: [
 									"Giỏ hàng · ",
-									formatNumber(cartCount(entries)),
-									" vật phẩm"
+									formatNumber(cart.length),
+									" dòng"
 								]
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
 								className: "mt-0.5 flex items-center gap-1 text-xs font-bold text-coin",
-								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Coin, { size: 13 }),
-									" ",
-									formatNumber(total)
-								]
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Coin, { size: 13 }), catalogReady ? formatNumber(total) : "Chờ cập nhật"]
 							})]
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-							className: "shrink-0 rounded-lg bg-lime px-3 py-2 text-[11px] font-extrabold text-bg",
-							children: "Xem giỏ & mua"
+							className: "shrink-0 rounded-lg bg-lime px-2 py-2 text-[11px] font-extrabold text-bg",
+							children: "Xem giỏ"
 						})
 					]
 				})
@@ -1612,6 +1756,7 @@ function Shop({ user, onUser, shop, onReload, onRefresh, onPurchase }) {
 				editLine: editing?.line,
 				maxQuantity,
 				now,
+				ready: catalogReady && !buying,
 				onAdd: addToCart,
 				onRemove: removeFromCart,
 				onClose: () => setEditing(null),
@@ -1619,13 +1764,19 @@ function Shop({ user, onUser, shop, onReload, onRefresh, onPurchase }) {
 					setEditing(null);
 					selectTab(TOPUP);
 				}
-			}, `${editing?.category?.id || ""}:${editing?.item?.key || ""}:${editing?.line?.lineId || ""}`),
+			}, JSON.stringify([
+				editing?.category?.id,
+				editing?.item?.key,
+				editing?.line?.lineId
+			])),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CartDialog, {
 				open: cartOpen,
 				entries,
 				coins: user.coins,
 				ready: cartReady,
 				buying,
+				uncertain,
+				onReconcile: reconcile,
 				requestPending,
 				accountLimit: maxQuantity,
 				onClose: () => setCartOpen(false),
