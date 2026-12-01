@@ -1,8 +1,7 @@
-import { Ot as createReactComponent, n as compareByTime } from "./index.js";
-import { n as IconMusic, r as IconDeviceGamepad2, t as IconUsers } from "./IconUsers.js";
+import { n as compareByTime, on as createReactComponent } from "./index.js";
 import { t as IconUser } from "./IconUser.js";
 /**
-* @license @tabler/icons-react v3.53.0 - MIT
+* @license @tabler/icons-react v3.54.0 - MIT
 *
 * This source code is licensed under the MIT license.
 * See the LICENSE file in the root directory of this source tree.
@@ -22,62 +21,87 @@ var IconDatabase = /* @__PURE__ */ createReactComponent("outline", "database", "
 	}]
 ]);
 /**
-* @license @tabler/icons-react v3.53.0 - MIT
+* @license @tabler/icons-react v3.54.0 - MIT
 *
 * This source code is licensed under the MIT license.
 * See the LICENSE file in the root directory of this source tree.
 */
-var IconFileText = /* @__PURE__ */ createReactComponent("outline", "file-text", "FileText", [
+var IconDeviceGamepad2 = /* @__PURE__ */ createReactComponent("outline", "device-gamepad-2", "DeviceGamepad2", [
 	["path", {
-		"d": "M14 3v4a1 1 0 0 0 1 1h4",
+		"d": "M12 5h3.5a5 5 0 0 1 0 10h-5.5l-4.015 4.227a2.3 2.3 0 0 1 -3.923 -2.035l1.634 -8.173a5 5 0 0 1 4.904 -4.019h3.4",
 		"key": "svg-0"
 	}],
 	["path", {
-		"d": "M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2",
+		"d": "M14 15l4.07 4.284a2.3 2.3 0 0 0 3.925 -2.023l-1.6 -8.232",
 		"key": "svg-1"
 	}],
 	["path", {
-		"d": "M9 9l1 0",
+		"d": "M8 9v2",
 		"key": "svg-2"
 	}],
 	["path", {
-		"d": "M9 13l6 0",
+		"d": "M7 10h2",
 		"key": "svg-3"
 	}],
 	["path", {
-		"d": "M9 17l6 0",
+		"d": "M14 10h2",
 		"key": "svg-4"
 	}]
 ]);
 /**
-* @license @tabler/icons-react v3.53.0 - MIT
+* @license @tabler/icons-react v3.54.0 - MIT
 *
 * This source code is licensed under the MIT license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var IconTicket = /* @__PURE__ */ createReactComponent("outline", "ticket", "Ticket", [
+	["path", {
+		"d": "M15 5l0 2",
+		"key": "svg-0"
+	}],
+	["path", {
+		"d": "M15 11l0 2",
+		"key": "svg-1"
+	}],
+	["path", {
+		"d": "M15 17l0 2",
+		"key": "svg-2"
+	}],
+	["path", {
+		"d": "M5 5h14a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-3a2 2 0 0 0 0 -4v-3a2 2 0 0 1 2 -2",
+		"key": "svg-3"
+	}]
+]);
+/**
+* @license @tabler/icons-react v3.54.0 - MIT
+*
+* This source code is licensed under the MIT license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var IconUsers = /* @__PURE__ */ createReactComponent("outline", "users", "Users", [
+	["path", {
+		"d": "M5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0",
+		"key": "svg-0"
+	}],
+	["path", {
+		"d": "M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2",
+		"key": "svg-1"
+	}],
+	["path", {
+		"d": "M16 3.13a4 4 0 0 1 0 7.75",
+		"key": "svg-2"
+	}],
+	["path", {
+		"d": "M21 21v-2a4 4 0 0 0 -3 -3.85",
+		"key": "svg-3"
+	}]
+]);
 // src/features/administration/config.js
 var ADMIN_TABS = [
 	[
 		"giftcodes",
 		"Mã đổi thưởng",
-		/* @__PURE__ */ createReactComponent("outline", "ticket", "Ticket", [
-			["path", {
-				"d": "M15 5l0 2",
-				"key": "svg-0"
-			}],
-			["path", {
-				"d": "M15 11l0 2",
-				"key": "svg-1"
-			}],
-			["path", {
-				"d": "M15 17l0 2",
-				"key": "svg-2"
-			}],
-			["path", {
-				"d": "M5 5h14a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-3a2 2 0 0 0 0 -4v-3a2 2 0 0 1 2 -2",
-				"key": "svg-3"
-			}]
-		])
+		IconTicket
 	],
 	[
 		"users",
@@ -171,26 +195,4 @@ var PLAYER_TABS = [
 		IconDatabase
 	]
 ];
-var DATA_TABS = [
-	[
-		"musicians",
-		"Khách mời",
-		IconMusic
-	],
-	[
-		"texts",
-		"Văn bản",
-		IconFileText
-	],
-	[
-		"data",
-		"Dữ liệu",
-		IconDatabase
-	],
-	[
-		"dolls",
-		"Búp bê",
-		IconDeviceGamepad2
-	]
-];
-export { EMPTY_USER_FORM as a, EMPTY_GIFT_CODE as i, COIN_PRESETS as n, PLAYER_TABS as o, DATA_TABS as r, USER_SORTS as s, ADMIN_TABS as t };
+export { PLAYER_TABS as a, EMPTY_USER_FORM as i, COIN_PRESETS as n, USER_SORTS as o, EMPTY_GIFT_CODE as r, ADMIN_TABS as t };

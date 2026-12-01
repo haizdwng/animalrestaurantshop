@@ -60,7 +60,11 @@ function AppContent() {
     return (
       <div>
         <Toaster />
-        <BootScreen error={session.bootError} onRetry={session.boot} onSwitchAccount={session.abandonBoot} />
+        <BootScreen
+          error={session.bootError}
+          onRetry={session.boot}
+          onSwitchAccount={session.abandonBoot}
+        />
       </div>
     );
   };
@@ -95,29 +99,64 @@ function AppContent() {
       style={{ '--app-header-h': '3.5rem', '--app-bottom-nav-h': '4rem' }}
     >
       <Toaster />
-      <AppHeader nav={navigationItems} current={activeTab} onNavigate={(next) => navigate(`/${next}`)} coins={user.coins} syncing={requestsPending} coinSyncing={coinSyncing} onRefresh={refreshUser} badgeKeys={checkin.showBadge ? ['user'] : []} />
+      <AppHeader
+        nav={navigationItems}
+        current={activeTab}
+        onNavigate={(next) => navigate(`/${next}`)}
+        coins={user.coins}
+        syncing={requestsPending}
+        coinSyncing={coinSyncing}
+        onRefresh={refreshUser}
+        badgeKeys={checkin.showBadge ? ['user'] : []}
+      />
       <main className='mx-auto w-full max-w-6xl'>
         <Suspense fallback={null}>
           <Routes>
             <Route path='/' element={<StartRoute />} />
-            <Route path='/shop/:section?' element={<Shop user={user} onUser={setUser} shop={shop} onReload={loadShop} onRefresh={refreshUser} onPurchase={updateShopAfterPurchase} />} />
-            <Route path='/administrator' element={admin ? <AdminPanel /> : <Navigate to='/shop' replace />}>
+            <Route
+              path='/shop/:section?'
+              element={<Shop
+                user={user}
+                onUser={setUser}
+                shop={shop}
+                onReload={loadShop}
+                onRefresh={refreshUser}
+                onPurchase={updateShopAfterPurchase}
+              />}
+            />
+            <Route
+              path='/administrator'
+              element={admin ? <AdminPanel /> : <Navigate to='/shop' replace />}
+            >
               <Route index element={<Navigate to='giftcodes' replace />} />
               <Route path='giftcodes' element={<AdminGiftCodes />} />
               <Route path='users' element={<AdminUsers />} />
               <Route path='players' element={<AdminPlayers />} />
               <Route path='players/:openid' element={<PlayerRouteRedirect />} />
               <Route path='players/:openid/:section' element={<AdminPlayers />} />
-              <Route path='data' element={<Navigate to='/administrator/data/musicians' replace />} />
-              <Route path='data/:section' element={<AdminData />} />
+              <Route path='data/:section?' element={<AdminData />} />
               <Route path='*' element={<Navigate to='/administrator/giftcodes' replace />} />
             </Route>
-            <Route path='/user' element={<Account user={user} onUser={setUser} onRefresh={refreshUser} onLogout={session.logout} checkin={checkin} />} />
+            <Route
+              path='/user'
+              element={<Account
+                user={user}
+                onUser={setUser}
+                onRefresh={refreshUser}
+                onLogout={session.logout}
+                checkin={checkin}
+              />}
+            />
             <Route path='*' element={<Navigate to='/shop' replace />} />
           </Routes>
         </Suspense>
       </main>
-      <BottomNav nav={navigationItems} current={activeTab} onNavigate={(next) => navigate(`/${next}`)} badgeKeys={checkin.showBadge ? ['user'] : []} />
+      <BottomNav
+        nav={navigationItems}
+        current={activeTab}
+        onNavigate={(next) => navigate(`/${next}`)}
+        badgeKeys={checkin.showBadge ? ['user'] : []}
+      />
     </div>
   );
 };

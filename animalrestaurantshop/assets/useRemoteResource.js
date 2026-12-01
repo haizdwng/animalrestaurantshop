@@ -1,4 +1,4 @@
-import { It as require_react, Lt as __toESM } from "./index.js";
+import { hn as __toESM, mn as require_react } from "./index.js";
 // src/shared/hooks/useRemoteResource.js
 var import_react = /* @__PURE__ */ __toESM(require_react(), 1);
 function useRemoteResource(fetcher, enabled = true) {

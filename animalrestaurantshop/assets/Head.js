@@ -1,4 +1,4 @@
-import { At as require_jsx_runtime, It as require_react, Lt as __toESM, yt as Button } from "./index.js";
+import { Yt as Button, cn as require_jsx_runtime, hn as __toESM, mn as require_react } from "./index.js";
 // src/features/administration/Head.jsx
 var import_react = /* @__PURE__ */ __toESM(require_react(), 1);
 var import_jsx_runtime = require_jsx_runtime();
