@@ -25,11 +25,7 @@ function imageUrl(value) {
 	if (typeof value !== "string" || !value.trim()) return "";
 	const name = value.trim();
 	if (/^https?:\/\//i.test(name) || /^data:image\/(png|jpeg|webp|gif);base64,/i.test(name)) return name;
-	if (name.startsWith("/") && !name.startsWith("//")) return name;
-	if (/[:?#\\]/.test(name)) return "";
-	const parts = name.split("/");
-	if (parts.some((part) => !part || part === "." || part === "..")) return "";
-	return `${API_BASE_URL.replace(/\/+$/, "")}/images/${parts.map(encodeURIComponent).join("/")}`;
+	return `${API_BASE_URL.replace(/\/api\/?$/, "")}/${name.replace(/^\/+/, "")}`;
 }
 function rememberFailure(src) {
 	FAILED.delete(src);
