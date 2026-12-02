@@ -1,4 +1,4 @@
-import { Ht as Tabs, fn as require_jsx_runtime, hn as useNavigate, mn as useLocation, pn as Outlet } from "./index.js";
+import { Wt as Tabs, _n as useNavigate, gn as useLocation, hn as Outlet, mn as require_jsx_runtime } from "./index.js";
 import { t as ADMIN_TABS } from "./config.js";
 // src/features/administration/AdminPanel.jsx
 var import_jsx_runtime = require_jsx_runtime();

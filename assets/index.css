@@ -1078,6 +1078,10 @@
     max-height: calc(100dvh - env(safe-area-inset-top) - .75rem);
   }
 
+  .max-h-\[min\(44dvh\,24rem\)\] {
+    max-height: min(44dvh, 24rem);
+  }
+
   .max-h-dvh {
     max-height: 100dvh;
   }
@@ -2868,6 +2872,10 @@
   }
 
   @media (min-width: 40rem) {
+    .sm\:col-span-2 {
+      grid-column: span 2 / span 2;
+    }
+
     .sm\:flex {
       display: flex;
     }

@@ -16869,7 +16869,8 @@ var ACTION_MODES = new Map([
 		"letter",
 		"frame",
 		"specialty_fish",
-		"battle_order"
+		"battle_order",
+		"building"
 	].map((type) => [type, "fixed"]),
 	...[
 		"set_data",
@@ -16894,6 +16895,7 @@ var ACTION_MODES = new Map([
 function operationFor(action) {
 	const mode = ACTION_MODES.get(action?.type);
 	if (!mode || !object(action.params)) fail("Nghiệp vụ chưa được hỗ trợ");
+	if (action.type === "building" && (!own(action.params, "value") || !nonnegative(action.params.value) || typeof action.params.key !== "string" || !action.params.key.trim())) fail("Định danh action không hợp lệ");
 	return own(action.params, "value") ? "fixed" : mode;
 }
 var purchasedQuantity = (rules, amount) => rules?.mode === "target" ? amount - rules.current : amount;
@@ -17174,8 +17176,7 @@ var createCartLine = (category, key, amount, path = []) => ({
 });
 function payloadFor(action, rules, amount) {
 	const params = { ...action.params };
-	delete params.value;
-	if (rules.quantity) params.value = amount;
+	if (!own(params, "value") && rules.quantity) params.value = amount;
 	return {
 		type: action.type,
 		params
@@ -17217,7 +17218,11 @@ function resolveCart(cart, tabs, accountLimit = 100, now = Date.now()) {
 			payload: result.action ? payloadFor(result.action, result.rules, line.amount) : null
 		};
 	});
-	const counts = /* @__PURE__ */ new Map(), singles = /* @__PURE__ */ new Map(), identities = /* @__PURE__ */ new Map(), actions = /* @__PURE__ */ new Map();
+	const counts = /* @__PURE__ */ new Map();
+	const singles = /* @__PURE__ */ new Map();
+	const identities = /* @__PURE__ */ new Map();
+	const actions = /* @__PURE__ */ new Map();
+	const payloads = /* @__PURE__ */ new Map();
 	for (const e of entries) {
 		const add = (map, k) => {
 			if (!map.has(k)) map.set(k, []);
@@ -17226,8 +17231,9 @@ function resolveCart(cart, tabs, accountLimit = 100, now = Date.now()) {
 		add(identities, e.lineId);
 		if (e.payload) {
 			const base = { ...e.payload.params };
-			delete base.value;
+			if (e.rules?.quantity) delete base.value;
 			add(actions, signature([e.payload.type, base]));
+			add(payloads, signature([e.payload.type, e.payload.params]));
 		}
 		for (const [i, [id, n]] of usageKeys(e.category, e.pathNodes).entries()) {
 			if (n.limit != null) add(counts, id);
@@ -17239,7 +17245,11 @@ function resolveCart(cart, tabs, accountLimit = 100, now = Date.now()) {
 			}
 		}
 	}
-	for (const list of [...identities.values(), ...actions.values()]) if (list.length > 1) list.forEach((e) => e.invalid ||= "Action hoặc dòng đơn hàng bị trùng");
+	for (const list of [
+		...identities.values(),
+		...actions.values(),
+		...payloads.values()
+	]) if (list.length > 1) list.forEach((e) => e.invalid ||= "Action hoặc dòng đơn hàng bị trùng");
 	for (const [id, list] of counts) {
 		const cap = usageKeys(list[0].category, list[0].pathNodes).find(([k]) => k === id)[1].limit;
 		const sum = list.reduce((s, e) => s + e.purchased, 0);
@@ -17257,7 +17267,7 @@ function lineMaximum(entry, entries) {
 	}
 	return max < entry.rules.min ? 0 : entry.rules.min + Math.floor((max - entry.rules.min) / entry.rules.step) * entry.rules.step;
 }
-function putInCart(cart, line, tabs, accountLimit = 100, now = Date.now()) {
+function mergeCartLine(cart, line, tabs) {
 	const existing = cart.filter((e) => cartLineId(e) !== cartLineId(line));
 	const selected = locate(tabs, line);
 	const next = existing.filter((e) => {
@@ -17266,11 +17276,28 @@ function putInCart(cart, line, tabs, accountLimit = 100, now = Date.now()) {
 		return !selected.some((n, i) => nodeType(n) === "single" && signature(pathKeys(p).slice(0, i + 1)) === signature(pathKeys(selected).slice(0, i + 1)) && p[i + 1]?.key !== selected[i + 1]?.key);
 	});
 	next.push(line);
-	const checked = resolveCart(next, tabs, accountLimit, now);
-	if (checked.length > 5e3) fail("Đơn hàng vượt 5.000 dòng");
-	const bad = checked.find((e) => e.invalid);
+	return next;
+}
+function putManyInCart(cart, lines, tabs, accountLimit = 100, now = Date.now()) {
+	const next = lines.reduce((current, line) => mergeCartLine(current, line, tabs), cart);
+	if (next.length > 5e3) fail("Đơn hàng vượt 5.000 dòng");
+	const bad = resolveCart(next, tabs, accountLimit, now).find((e) => e.invalid);
 	if (bad) fail(bad.invalid);
 	return next;
+}
+function putInCart(cart, line, tabs, accountLimit = 100, now = Date.now()) {
+	return putManyInCart(cart, [line], tabs, accountLimit, now);
+}
+function hasFixedMultipleOptions(node) {
+	if (nodeType(node) !== "multiple" || !hasOptions(node)) return false;
+	return nodeOptions(node).every((child) => {
+		if (nodeType(child) !== "default" || hasOptions(child)) return false;
+		try {
+			return operationFor(child.action) === "fixed";
+		} catch {
+			return false;
+		}
+	});
 }
 var removeCategoryFromCart = (cart, category) => cart.filter((e) => e.category !== category);
 function addCategoryToCart(cart, category, products, tabs, accountLimit = 100, now = Date.now()) {
@@ -18548,4 +18575,4 @@ function App() {
 // src/main.jsx
 (0, import_disable_devtool_min.default)({ md5: "b750a6e2b3d860ae46efcc050e03db3b" });
 (0, import_client.createRoot)(document.getElementById("root")).render(/* @__PURE__ */ (0, import_jsx_runtime.jsx)(HashRouter, { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(App, {}) }));
-export { fileToAvatar as $, getPendingRequestCount as $t, adminUpdatePlayerAvatar as A, Coin as At, changeOpenid as B, Ft as Bt, adminGiftCodes as C, priceUnitLabel as Ct, adminRecord as D, resolveCart as Dt, adminPlayers as E, removeCategoryFromCart as Et, createTransaction as F, PagerSkeleton as Ft, submitInvite as G, Menu as Gt, getFriendLink as H, Tabs as Ht, getTransaction as I, RowSkeleton as It, login as J, toast as Jt, updateAvatar as K, Dialog as Kt, getTransactions as L, Skeleton as Lt, MAX_DATA_FILE_BYTES as M, SearchInput as Mt, parseDataFile as N, JsonEditor as Nt, adminSaveData as O, subtotalFor as Ot, cancelTransaction as P, Line as Pt, signupOtp as Q, useRequestPending as Qt, ADMIN_MAX_QTY as R, ErrorState as Rt, adminEncryptRecordValue as S, pathPurchaseStatus as St, adminPlayerFriends as T, putInCart as Tt, openidOtp as U, Select as Ut, getBuffetLink as V, Pager as Vt, redeemGiftCode as W, SortSelect as Wt, resetPassword as X, Field as Xt, passwordOtp as Y, toastError as Yt, signup as Z, Button as Zt, adminDeletePlayerFriend as _, require_react_dom as _n, nodeOptions as _t, formatNumber as a, IconInfoCircle as an, cartTotal as at, adminEditPlayer as b, ownedValue as bt, adminAddCoin as c, IconChevronRight as cn, effectiveDisplay as ct, adminAddPlayerStar as d, Badge as dn, inspectPath as dt, getSessionGeneration as en, isAdmin as et, adminCreateGiftCode as f, require_jsx_runtime as fn, isAvailable as ft, adminDeleteGiftCode as g, useParams as gn, minimumSubtotal as gt, adminDecryptRecordValue as h, useNavigate as hn, lineMaximum as ht, formatDateTime as i, IconRefresh as in, cartPayload as it, adminUsers as j, Logo as jt, adminSaveRecord as k, validAmount as kt, adminAddPlayerFriend as l, IconAlertTriangle as ln, hasOptions as lt, adminData as m, useLocation as mn, leafPaths as mt, compareByTime as n, IconX as nn, cartCount as nt, formatShortDateTime as o, IconFileUpload as on, clampCartQuantity as ot, adminCreateUser as p, Outlet as pn, isDirectlyAvailable as pt, updateUser as q, OtpButton as qt, formatDate as r, IconSearch as rn, cartLineId as rt, formatVietnameseDong as s, IconCircleCheck as sn, createCartLine as st, __vitePreload as t, API_BASE_URL as tn, addCategoryToCart as tt, adminAddPlayerLike as u, createReactComponent as un, hasValidPrice as ut, adminDeleteUser as v, require_react as vn, nodePurchaseStatus as vt, adminPlayer as w, purchasedQuantity as wt, adminEditUser as x, pathKeys as xt, adminEditGiftCode as y, __toESM as yn, ownedLabel as yt, buy as z, Spinner as zt };
+export { fileToAvatar as $, Button as $t, adminUpdatePlayerAvatar as A, subtotalFor as At, changeOpenid as B, ErrorState as Bt, adminGiftCodes as C, pathPurchaseStatus as Ct, adminRecord as D, putManyInCart as Dt, adminPlayers as E, putInCart as Et, createTransaction as F, JsonEditor as Ft, submitInvite as G, Select as Gt, getFriendLink as H, Ft as Ht, getTransaction as I, Line as It, login as J, Dialog as Jt, updateAvatar as K, SortSelect as Kt, getTransactions as L, PagerSkeleton as Lt, MAX_DATA_FILE_BYTES as M, Coin as Mt, parseDataFile as N, Logo as Nt, adminSaveData as O, removeCategoryFromCart as Ot, cancelTransaction as P, SearchInput as Pt, signupOtp as Q, Field as Qt, ADMIN_MAX_QTY as R, RowSkeleton as Rt, adminEncryptRecordValue as S, pathKeys as St, adminPlayerFriends as T, purchasedQuantity as Tt, openidOtp as U, Pager as Ut, getBuffetLink as V, Spinner as Vt, redeemGiftCode as W, Tabs as Wt, resetPassword as X, toast as Xt, passwordOtp as Y, OtpButton as Yt, signup as Z, toastError as Zt, adminDeletePlayerFriend as _, useNavigate as _n, minimumSubtotal as _t, formatNumber as a, IconSearch as an, cartTotal as at, adminEditPlayer as b, require_react as bn, ownedLabel as bt, adminAddCoin as c, IconFileUpload as cn, effectiveDisplay as ct, adminAddPlayerStar as d, IconAlertTriangle as dn, hasValidPrice as dt, useRequestPending as en, isAdmin as et, adminCreateGiftCode as f, createReactComponent as fn, inspectPath as ft, adminDeleteGiftCode as g, useLocation as gn, lineMaximum as gt, adminDecryptRecordValue as h, Outlet as hn, leafPaths as ht, formatDateTime as i, IconX as in, cartPayload as it, adminUsers as j, validAmount as jt, adminSaveRecord as k, resolveCart as kt, adminAddPlayerFriend as l, IconCircleCheck as ln, hasFixedMultipleOptions as lt, adminData as m, require_jsx_runtime as mn, isDirectlyAvailable as mt, compareByTime as n, getSessionGeneration as nn, cartCount as nt, formatShortDateTime as o, IconRefresh as on, clampCartQuantity as ot, adminCreateUser as p, Badge as pn, isAvailable as pt, updateUser as q, Menu as qt, formatDate as r, API_BASE_URL as rn, cartLineId as rt, formatVietnameseDong as s, IconInfoCircle as sn, createCartLine as st, __vitePreload as t, getPendingRequestCount as tn, addCategoryToCart as tt, adminAddPlayerLike as u, IconChevronRight as un, hasOptions as ut, adminDeleteUser as v, useParams as vn, nodeOptions as vt, adminPlayer as w, priceUnitLabel as wt, adminEditUser as x, __toESM as xn, ownedValue as xt, adminEditGiftCode as y, require_react_dom as yn, nodePurchaseStatus as yt, buy as z, Skeleton as zt };

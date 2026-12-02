@@ -1,4 +1,4 @@
-import { $t as getPendingRequestCount, At as Coin, Ct as priceUnitLabel, Dt as resolveCart, Et as removeCategoryFromCart, F as createTransaction, Jt as toast, Kt as Dialog, Lt as Skeleton, Mt as SearchInput, Ot as subtotalFor, Qt as useRequestPending, R as ADMIN_MAX_QTY, Rt as ErrorState, St as pathPurchaseStatus, Tt as putInCart, Ut as Select, Xt as Field, Yt as toastError, Zt as Button, _t as nodeOptions, a as formatNumber, at as cartTotal, bt as ownedValue, cn as IconChevronRight, ct as effectiveDisplay, dn as Badge, dt as inspectPath, et as isAdmin, fn as require_jsx_runtime, ft as isAvailable, gn as useParams, gt as minimumSubtotal, hn as useNavigate, ht as lineMaximum, in as IconRefresh, it as cartPayload, kt as validAmount, ln as IconAlertTriangle, lt as hasOptions, mt as leafPaths, nn as IconX, nt as cartCount, ot as clampCartQuantity, pt as isDirectlyAvailable, rt as cartLineId, s as formatVietnameseDong, sn as IconCircleCheck, st as createCartLine, tt as addCategoryToCart, un as createReactComponent, ut as hasValidPrice, vn as require_react, vt as nodePurchaseStatus, wt as purchasedQuantity, xt as pathKeys, yn as __toESM, yt as ownedLabel, z as buy, zt as Spinner } from "./index.js";
+import { $t as Button, At as subtotalFor, Bt as ErrorState, Ct as pathPurchaseStatus, Dt as putManyInCart, Et as putInCart, F as createTransaction, Gt as Select, Jt as Dialog, Mt as Coin, Ot as removeCategoryFromCart, Pt as SearchInput, Qt as Field, R as ADMIN_MAX_QTY, St as pathKeys, Tt as purchasedQuantity, Vt as Spinner, Xt as toast, Zt as toastError, _n as useNavigate, _t as minimumSubtotal, a as formatNumber, at as cartTotal, bn as require_react, bt as ownedLabel, ct as effectiveDisplay, dn as IconAlertTriangle, dt as hasValidPrice, en as useRequestPending, et as isAdmin, fn as createReactComponent, ft as inspectPath, gt as lineMaximum, ht as leafPaths, in as IconX, it as cartPayload, jt as validAmount, kt as resolveCart, ln as IconCircleCheck, lt as hasFixedMultipleOptions, mn as require_jsx_runtime, mt as isDirectlyAvailable, nt as cartCount, on as IconRefresh, ot as clampCartQuantity, pn as Badge, pt as isAvailable, rt as cartLineId, s as formatVietnameseDong, st as createCartLine, tn as getPendingRequestCount, tt as addCategoryToCart, un as IconChevronRight, ut as hasOptions, vn as useParams, vt as nodeOptions, wt as priceUnitLabel, xn as __toESM, xt as ownedValue, yt as nodePurchaseStatus, z as buy, zt as Skeleton } from "./index.js";
 import { t as IconTrash } from "./IconTrash.js";
 import { n as IconPencil, t as usePaginatedData } from "./usePaginatedData.js";
 import { o as IconQrcode, s as IconClock, t as PaymentDialog } from "./PaymentDialog.js";
@@ -491,9 +491,268 @@ function ShopNodeSelector({ node, path = [], onChange, ancestors = [], accountLi
 		]
 	});
 }
+// src/features/shop/FixedOptionsDialog.jsx
+function FixedOptionsDialog({ item, category, tabs, user, entries = [], maxQuantity = 100, now = Date.now(), ready = true, onAdd, onClose, onTopUp }) {
+	const [selected, setSelected] = (0, import_react.useState)(() => /* @__PURE__ */ new Set());
+	const [query, setQuery] = (0, import_react.useState)("");
+	const [onlyAvailable, setOnlyAvailable] = (0, import_react.useState)(false);
+	const baseline = (0, import_react.useMemo)(() => entries.map((entry) => createCartLine(entry.category, entry.key, entry.amount, entry.path)), [entries]);
+	const existing = (0, import_react.useMemo)(() => new Set(entries.map((entry) => entry.lineId)), [entries]);
+	const options = (0, import_react.useMemo)(() => nodeOptions(item).map((child) => {
+		const path = [item, child];
+		const info = inspectPath(path, maxQuantity, now);
+		const status = pathPurchaseStatus(path, maxQuantity, now, info);
+		const line = createCartLine(category?.id, item.key, info.rules?.min ?? 1, [child.key]);
+		const inCart = existing.has(cartLineId(line));
+		return {
+			child,
+			line,
+			status,
+			inCart,
+			available: status.kind === "available" && !inCart,
+			price: info.error ? null : subtotalFor(info, line.amount)
+		};
+	}), [
+		item,
+		category?.id,
+		existing,
+		maxQuantity,
+		now
+	]);
+	const needle = searchText(query);
+	const visible = options.filter(({ child, available }) => (!onlyAvailable || available) && searchText(`${child.name || ""} ${child.key}`).includes(needle));
+	const selectable = visible.filter((option) => option.available);
+	const chosen = options.filter((option) => option.available && selected.has(option.child.key));
+	const lines = chosen.map((option) => option.line);
+	const selectedTotal = chosen.reduce((sum, option) => sum + option.price, 0);
+	const allVisibleSelected = selectable.length > 0 && selectable.every(({ child }) => selected.has(child.key));
+	const preview = (() => {
+		if (!lines.length) return {
+			total: cartTotal(entries),
+			error: ""
+		};
+		try {
+			const next = putManyInCart(baseline, lines, tabs, maxQuantity, now);
+			const total = cartTotal(resolveCart(next, tabs, maxQuantity, now));
+			if (!Number.isSafeInteger(total)) throw new Error("Tổng tiền không hợp lệ");
+			return {
+				total,
+				error: ""
+			};
+		} catch (error) {
+			return {
+				total: null,
+				error: error.message
+			};
+		}
+	})();
+	const toggle = (key) => {
+		setSelected((previous) => {
+			const next = new Set(previous);
+			if (next.has(key)) next.delete(key);
+			else next.add(key);
+			return next;
+		});
+	};
+	const toggleVisible = () => {
+		setSelected((previous) => {
+			const next = new Set(previous);
+			for (const { child } of selectable) if (allVisibleSelected) next.delete(child.key);
+			else next.add(child.key);
+			return next;
+		});
+	};
+	const shortage = Number.isSafeInteger(user?.coins) && user.coins >= 0 && preview.total != null ? Math.max(0, preview.total - user.coins) : 0;
+	const canAdd = ready && chosen.length > 0 && !preview.error && Number.isSafeInteger(selectedTotal);
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Dialog, {
+		open: Boolean(item),
+		title: "Chọn vật phẩm",
+		onClose,
+		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "space-y-4",
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex min-w-0 items-start gap-3",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Tile, {
+						p: item,
+						size: "lg"
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "min-w-0 flex-1",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "text-[11px] text-mute",
+								children: category?.name
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+								className: "wrap-break-word text-base font-extrabold",
+								children: item.name || item.key
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+								className: "mt-1 text-xs text-mute",
+								children: [
+									options.length,
+									" lựa chọn · ",
+									options.filter((option) => option.available).length,
+									" có thể thêm"
+								]
+							})
+						]
+					})]
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "space-y-2",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SearchInput, {
+						label: "Tìm lựa chọn",
+						placeholder: "Tìm theo tên hoặc mã…",
+						value: query,
+						onChange: setQuery
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex flex-wrap items-center justify-between gap-2",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+							className: "flex cursor-pointer items-center gap-2 text-xs text-mute",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+								type: "checkbox",
+								checked: onlyAvailable,
+								onChange: (event) => setOnlyAvailable(event.target.checked),
+								className: "size-4 accent-lime"
+							}), "Chỉ hiện lựa chọn có thể thêm"]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
+							variant: "ghost",
+							size: "sm",
+							disabled: !selectable.length,
+							onClick: toggleVisible,
+							children: allVisibleSelected ? "Bỏ chọn kết quả" : "Chọn tất cả kết quả"
+						})]
+					})]
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "grid max-h-[min(44dvh,24rem)] gap-2 overflow-y-auto overscroll-contain rounded-lg sm:grid-cols-2",
+					children: [visible.map(({ child, status, inCart, available, price }) => {
+						const checked = available && selected.has(child.key);
+						const owned = ownedLabel(child);
+						return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+							title: status.message,
+							className: `flex min-w-0 items-start gap-2 rounded-lg border p-3 ${checked ? "border-lime bg-lime/10" : "border-line bg-bg"} ${available ? "cursor-pointer" : ""}`,
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+								type: "checkbox",
+								checked: checked || inCart,
+								disabled: !available,
+								onChange: () => toggle(child.key),
+								className: "mt-0.5 size-4 shrink-0 accent-lime"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+								className: "min-w-0 flex-1",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "block wrap-break-word text-xs font-bold",
+										children: child.name || child.key
+									}),
+									owned && !(status.kind === "owned" && child.owned === true) && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "mt-1 block wrap-break-word text-[11px] text-mute",
+										children: owned
+									}),
+									inCart && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "mt-1 block text-[11px] text-lime",
+										children: "Trong giỏ hàng"
+									}),
+									status.kind !== "available" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: `mt-1 block text-[11px] ${status.kind === "owned" ? "text-ok" : "text-mute"}`,
+										children: status.label
+									}),
+									price != null && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+										className: "mt-1 flex items-center gap-1 text-[11px] text-coin",
+										children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Coin, { size: 13 }),
+											formatNumber(price),
+											" xu"
+										]
+									})
+								]
+							})]
+						}, child.key);
+					}), !visible.length && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						className: "p-4 text-center text-xs text-mute sm:col-span-2",
+						children: "Không có lựa chọn phù hợp."
+					})]
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "space-y-2 rounded-xl border border-line bg-bg p-3 text-xs",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex flex-wrap items-center justify-between gap-2",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+								"Đã chọn ",
+								formatNumber(chosen.length),
+								" lựa chọn"
+							] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
+								variant: "quiet",
+								size: "sm",
+								disabled: !selected.size,
+								onClick: () => setSelected(/* @__PURE__ */ new Set()),
+								children: "Bỏ chọn tất cả"
+							})]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex items-center justify-between gap-2 border-t border-line pt-2",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "font-bold",
+								children: "Thành tiền"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+								className: "flex items-center gap-1 font-bold text-coin",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Coin, { size: 16 }),
+									formatNumber(selectedTotal),
+									" xu"
+								]
+							})]
+						}),
+						preview.total != null && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+							className: "text-mute",
+							children: [
+								"Tổng giỏ hàng sau khi thêm: ",
+								formatNumber(preview.total),
+								" xu"
+							]
+						})
+					]
+				}),
+				preview.error && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					role: "alert",
+					className: "text-xs text-bad",
+					children: preview.error
+				}),
+				!ready && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					role: "status",
+					className: "text-xs text-mute",
+					children: "Chờ dữ liệu cửa hàng cập nhật trước khi thêm."
+				}),
+				shortage > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button, {
+					variant: "ghost",
+					className: "w-full",
+					onClick: onTopUp,
+					children: [
+						"Thiếu ",
+						formatNumber(shortage),
+						" xu · Mua xu"
+					]
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button, {
+					className: "w-full",
+					disabled: !canAdd,
+					onClick: () => onAdd(lines),
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(IconShoppingCart, { size: 16 }),
+						" Thêm ",
+						formatNumber(chosen.length),
+						" lựa chọn vào giỏ"
+					]
+				})
+			]
+		})
+	});
+}
 // src/features/shop/BuyDialog.jsx
 var idFor = (path) => JSON.stringify(path);
-function BuyDialog({ item, category, tabs, user, entries = [], editLine, maxQuantity = 100, now = Date.now(), ready = true, onAdd, onRemove, onClose, onTopUp }) {
+function SingleOptionDialog({ item, category, tabs, user, entries = [], editLine, maxQuantity = 100, now = Date.now(), ready = true, onAdd, onRemove, onClose, onTopUp }) {
 	const paths = (0, import_react.useMemo)(() => leafPaths(item), [item]);
 	const getPath = () => editLine?.path ?? pathKeys(paths.find((path) => !inspectPath(path, maxQuantity, now).error) || paths[0] || []).slice(1);
 	const [path, setPath] = (0, import_react.useState)(getPath);
@@ -559,7 +818,7 @@ function BuyDialog({ item, category, tabs, user, entries = [], editLine, maxQuan
 	}) ? purchasedQuantity(rules, amount) : null;
 	const subtotal = delta == null ? null : subtotalFor(info, amount);
 	const priceUnit = priceUnitLabel(rules, display.unit);
-	const conditions = selected.flatMap((node) => Array.isArray(node.conditions) ? node.conditions.filter(Boolean) : []);
+	const conditions = selected.flatMap((node) => Array.isArray(node.conditions) ? node.conditions.filter((condition) => condition && (condition.met !== true || (typeof condition.name === "string" ? condition.name.trim() : ""))) : []);
 	const shortage = Number.isSafeInteger(user?.coins) && user.coins >= 0 && next ? Math.max(0, total - user.coins) : 0;
 	let buttonLabel = existing || editLine ? "Cập nhật giỏ" : "Thêm vào giỏ";
 	let BuyIcon = IconShoppingCart;
@@ -639,7 +898,7 @@ function BuyDialog({ item, category, tabs, user, entries = [], editLine, maxQuan
 							className: "shrink-0 text-bad"
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 							className: "min-w-0 break-words",
-							children: condition.name || "Điều kiện chưa xác định"
+							children: (typeof condition.name === "string" ? condition.name.trim() : "") || "Chưa đáp ứng điều kiện mua"
 						})]
 					}, index))]
 				}),
@@ -750,6 +1009,10 @@ function BuyDialog({ item, category, tabs, user, entries = [], editLine, maxQuan
 			]
 		})
 	});
+}
+function BuyDialog(props) {
+	if (!props.editLine && hasFixedMultipleOptions(props.item)) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(FixedOptionsDialog, { ...props });
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SingleOptionDialog, { ...props });
 }
 // src/features/shop/CartDialog.jsx
 function CartDialog({ open, entries, coins, ready, buying, uncertain = false, onReconcile, requestPending = false, accountLimit = 100, onClose, onQuantity, onEdit, onRemove, onClear, onBuy, onTopUp }) {
@@ -1038,7 +1301,7 @@ function CategoryNav({ tabs, tabId, hits, onSelect }) {
 					count: hits[id],
 					active: tabId === id,
 					onSelect
-				}, id)) : Array.from({ length: 12 }, (_, i) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				}, id)) : Array.from({ length: 13 }, (_, i) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 					"aria-hidden": "true",
 					className: "ui-nav-item flex h-9 w-27 max-w-full shrink-0 items-center gap-2 md:w-full",
 					children: [
@@ -1487,11 +1750,11 @@ function Shop({ user, onUser, shop, cartState, onReload, onRefresh, onPurchase }
 	const cartReady = catalogReady && !uncertain;
 	const validBalance = Number.isSafeInteger(user.coins) && user.coins >= 0;
 	const canPurchase = cartReady && entries.length > 0 && entries.length <= 5e3 && entries.every((entry) => !entry.invalid) && Number.isSafeInteger(total) && validBalance && total <= user.coins && !requestPending;
-	const addToCart = (line, replaceLineId = null) => {
+	const addToCart = (selection, replaceLineId = null) => {
 		if (buying || !catalogReady) return;
 		try {
 			const baseline = replaceLineId ? cart.filter((entry) => cartLineId(entry) !== replaceLineId) : cart;
-			const next = putInCart(baseline, line, shop.tabs, maxQuantity, Date.now());
+			const next = putManyInCart(baseline, Array.isArray(selection) ? selection : [selection], shop.tabs, maxQuantity, Date.now());
 			setCart(next);
 			setEditing(null);
 			toast("Đã cập nhật giỏ hàng");
