@@ -1,7 +1,7 @@
-import { cn as createReactComponent, n as compareByTime } from "./index.js";
+import { n as compareByTime, un as createReactComponent } from "./index.js";
 import { t as IconUser } from "./IconUser.js";
 /**
-* @license @tabler/icons-react v3.54.0 - MIT
+* @license @tabler/icons-react v3.55.0 - MIT
 *
 * This source code is licensed under the MIT license.
 * See the LICENSE file in the root directory of this source tree.
@@ -21,7 +21,7 @@ var IconDatabase = /* @__PURE__ */ createReactComponent("outline", "database", "
 	}]
 ]);
 /**
-* @license @tabler/icons-react v3.54.0 - MIT
+* @license @tabler/icons-react v3.55.0 - MIT
 *
 * This source code is licensed under the MIT license.
 * See the LICENSE file in the root directory of this source tree.
@@ -49,7 +49,7 @@ var IconDeviceGamepad2 = /* @__PURE__ */ createReactComponent("outline", "device
 	}]
 ]);
 /**
-* @license @tabler/icons-react v3.54.0 - MIT
+* @license @tabler/icons-react v3.55.0 - MIT
 *
 * This source code is licensed under the MIT license.
 * See the LICENSE file in the root directory of this source tree.
@@ -73,7 +73,7 @@ var IconTicket = /* @__PURE__ */ createReactComponent("outline", "ticket", "Tick
 	}]
 ]);
 /**
-* @license @tabler/icons-react v3.54.0 - MIT
+* @license @tabler/icons-react v3.55.0 - MIT
 *
 * This source code is licensed under the MIT license.
 * See the LICENSE file in the root directory of this source tree.

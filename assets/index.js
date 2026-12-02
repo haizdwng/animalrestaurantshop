@@ -14253,7 +14253,7 @@ function Badge({ tone = "neutral", Icon, children, className = "" }) {
 }
 // node_modules/@tabler/icons-react/dist/esm/defaultAttributes.mjs
 /**
-* @license @tabler/icons-react v3.54.0 - MIT
+* @license @tabler/icons-react v3.55.0 - MIT
 *
 * This source code is licensed under the MIT license.
 * See the LICENSE file in the root directory of this source tree.
@@ -14281,7 +14281,7 @@ var defaultAttributes = {
 };
 // node_modules/@tabler/icons-react/dist/esm/createReactComponent.mjs
 /**
-* @license @tabler/icons-react v3.54.0 - MIT
+* @license @tabler/icons-react v3.55.0 - MIT
 *
 * This source code is licensed under the MIT license.
 * See the LICENSE file in the root directory of this source tree.
@@ -14311,7 +14311,7 @@ var createReactComponent = (type, iconName, iconNamePascal, iconNode) => {
 	return Component;
 };
 /**
-* @license @tabler/icons-react v3.54.0 - MIT
+* @license @tabler/icons-react v3.55.0 - MIT
 *
 * This source code is licensed under the MIT license.
 * See the LICENSE file in the root directory of this source tree.
@@ -14331,7 +14331,7 @@ var IconAlertTriangle = /* @__PURE__ */ createReactComponent("outline", "alert-t
 	}]
 ]);
 /**
-* @license @tabler/icons-react v3.54.0 - MIT
+* @license @tabler/icons-react v3.55.0 - MIT
 *
 * This source code is licensed under the MIT license.
 * See the LICENSE file in the root directory of this source tree.
@@ -14344,7 +14344,7 @@ var IconArrowsSort = /* @__PURE__ */ createReactComponent("outline", "arrows-sor
 	"key": "svg-1"
 }]]);
 /**
-* @license @tabler/icons-react v3.54.0 - MIT
+* @license @tabler/icons-react v3.55.0 - MIT
 *
 * This source code is licensed under the MIT license.
 * See the LICENSE file in the root directory of this source tree.
@@ -14357,7 +14357,7 @@ var IconBraces = /* @__PURE__ */ createReactComponent("outline", "braces", "Brac
 	"key": "svg-1"
 }]]);
 /**
-* @license @tabler/icons-react v3.54.0 - MIT
+* @license @tabler/icons-react v3.55.0 - MIT
 *
 * This source code is licensed under the MIT license.
 * See the LICENSE file in the root directory of this source tree.
@@ -14385,7 +14385,7 @@ var IconBuildingStore = /* @__PURE__ */ createReactComponent("outline", "buildin
 	}]
 ]);
 /**
-* @license @tabler/icons-react v3.54.0 - MIT
+* @license @tabler/icons-react v3.55.0 - MIT
 *
 * This source code is licensed under the MIT license.
 * See the LICENSE file in the root directory of this source tree.
@@ -14395,7 +14395,7 @@ var IconChevronLeft = /* @__PURE__ */ createReactComponent("outline", "chevron-l
 	"key": "svg-0"
 }]]);
 /**
-* @license @tabler/icons-react v3.54.0 - MIT
+* @license @tabler/icons-react v3.55.0 - MIT
 *
 * This source code is licensed under the MIT license.
 * See the LICENSE file in the root directory of this source tree.
@@ -14405,7 +14405,7 @@ var IconChevronRight = /* @__PURE__ */ createReactComponent("outline", "chevron-
 	"key": "svg-0"
 }]]);
 /**
-* @license @tabler/icons-react v3.54.0 - MIT
+* @license @tabler/icons-react v3.55.0 - MIT
 *
 * This source code is licensed under the MIT license.
 * See the LICENSE file in the root directory of this source tree.
@@ -14418,7 +14418,7 @@ var IconCircleCheck = /* @__PURE__ */ createReactComponent("outline", "circle-ch
 	"key": "svg-1"
 }]]);
 /**
-* @license @tabler/icons-react v3.54.0 - MIT
+* @license @tabler/icons-react v3.55.0 - MIT
 *
 * This source code is licensed under the MIT license.
 * See the LICENSE file in the root directory of this source tree.
@@ -14431,7 +14431,7 @@ var IconCloudOff = /* @__PURE__ */ createReactComponent("outline", "cloud-off", 
 	"key": "svg-1"
 }]]);
 /**
-* @license @tabler/icons-react v3.54.0 - MIT
+* @license @tabler/icons-react v3.55.0 - MIT
 *
 * This source code is licensed under the MIT license.
 * See the LICENSE file in the root directory of this source tree.
@@ -14451,7 +14451,7 @@ var IconDeviceFloppy = /* @__PURE__ */ createReactComponent("outline", "device-f
 	}]
 ]);
 /**
-* @license @tabler/icons-react v3.54.0 - MIT
+* @license @tabler/icons-react v3.55.0 - MIT
 *
 * This source code is licensed under the MIT license.
 * See the LICENSE file in the root directory of this source tree.
@@ -14471,7 +14471,7 @@ var IconDotsVertical = /* @__PURE__ */ createReactComponent("outline", "dots-ver
 	}]
 ]);
 /**
-* @license @tabler/icons-react v3.54.0 - MIT
+* @license @tabler/icons-react v3.55.0 - MIT
 *
 * This source code is licensed under the MIT license.
 * See the LICENSE file in the root directory of this source tree.
@@ -14491,7 +14491,7 @@ var IconEyeOff = /* @__PURE__ */ createReactComponent("outline", "eye-off", "Eye
 	}]
 ]);
 /**
-* @license @tabler/icons-react v3.54.0 - MIT
+* @license @tabler/icons-react v3.55.0 - MIT
 *
 * This source code is licensed under the MIT license.
 * See the LICENSE file in the root directory of this source tree.
@@ -14504,7 +14504,7 @@ var IconEye = /* @__PURE__ */ createReactComponent("outline", "eye", "Eye", [["p
 	"key": "svg-1"
 }]]);
 /**
-* @license @tabler/icons-react v3.54.0 - MIT
+* @license @tabler/icons-react v3.55.0 - MIT
 *
 * This source code is licensed under the MIT license.
 * See the LICENSE file in the root directory of this source tree.
@@ -14528,7 +14528,7 @@ var IconFileUpload = /* @__PURE__ */ createReactComponent("outline", "file-uploa
 	}]
 ]);
 /**
-* @license @tabler/icons-react v3.54.0 - MIT
+* @license @tabler/icons-react v3.55.0 - MIT
 *
 * This source code is licensed under the MIT license.
 * See the LICENSE file in the root directory of this source tree.
@@ -14548,7 +14548,7 @@ var IconHexagonLetterA = /* @__PURE__ */ createReactComponent("outline", "hexago
 	}]
 ]);
 /**
-* @license @tabler/icons-react v3.54.0 - MIT
+* @license @tabler/icons-react v3.55.0 - MIT
 *
 * This source code is licensed under the MIT license.
 * See the LICENSE file in the root directory of this source tree.
@@ -14568,7 +14568,7 @@ var IconInfoCircle = /* @__PURE__ */ createReactComponent("outline", "info-circl
 	}]
 ]);
 /**
-* @license @tabler/icons-react v3.54.0 - MIT
+* @license @tabler/icons-react v3.55.0 - MIT
 *
 * This source code is licensed under the MIT license.
 * See the LICENSE file in the root directory of this source tree.
@@ -14578,7 +14578,7 @@ var IconLoader2 = /* @__PURE__ */ createReactComponent("outline", "loader-2", "L
 	"key": "svg-0"
 }]]);
 /**
-* @license @tabler/icons-react v3.54.0 - MIT
+* @license @tabler/icons-react v3.55.0 - MIT
 *
 * This source code is licensed under the MIT license.
 * See the LICENSE file in the root directory of this source tree.
@@ -14591,7 +14591,7 @@ var IconRefresh = /* @__PURE__ */ createReactComponent("outline", "refresh", "Re
 	"key": "svg-1"
 }]]);
 /**
-* @license @tabler/icons-react v3.54.0 - MIT
+* @license @tabler/icons-react v3.55.0 - MIT
 *
 * This source code is licensed under the MIT license.
 * See the LICENSE file in the root directory of this source tree.
@@ -14604,7 +14604,7 @@ var IconSearch = /* @__PURE__ */ createReactComponent("outline", "search", "Sear
 	"key": "svg-1"
 }]]);
 /**
-* @license @tabler/icons-react v3.54.0 - MIT
+* @license @tabler/icons-react v3.55.0 - MIT
 *
 * This source code is licensed under the MIT license.
 * See the LICENSE file in the root directory of this source tree.
@@ -14617,7 +14617,7 @@ var IconSelector = /* @__PURE__ */ createReactComponent("outline", "selector", "
 	"key": "svg-1"
 }]]);
 /**
-* @license @tabler/icons-react v3.54.0 - MIT
+* @license @tabler/icons-react v3.55.0 - MIT
 *
 * This source code is licensed under the MIT license.
 * See the LICENSE file in the root directory of this source tree.
@@ -14630,7 +14630,7 @@ var IconSend = /* @__PURE__ */ createReactComponent("outline", "send", "Send", [
 	"key": "svg-1"
 }]]);
 /**
-* @license @tabler/icons-react v3.54.0 - MIT
+* @license @tabler/icons-react v3.55.0 - MIT
 *
 * This source code is licensed under the MIT license.
 * See the LICENSE file in the root directory of this source tree.
@@ -14643,7 +14643,7 @@ var IconSettings = /* @__PURE__ */ createReactComponent("outline", "settings", "
 	"key": "svg-1"
 }]]);
 /**
-* @license @tabler/icons-react v3.54.0 - MIT
+* @license @tabler/icons-react v3.55.0 - MIT
 *
 * This source code is licensed under the MIT license.
 * See the LICENSE file in the root directory of this source tree.
@@ -14663,7 +14663,7 @@ var IconUserCircle = /* @__PURE__ */ createReactComponent("outline", "user-circl
 	}]
 ]);
 /**
-* @license @tabler/icons-react v3.54.0 - MIT
+* @license @tabler/icons-react v3.55.0 - MIT
 *
 * This source code is licensed under the MIT license.
 * See the LICENSE file in the root directory of this source tree.
@@ -16897,7 +16897,38 @@ function operationFor(action) {
 	return own(action.params, "value") ? "fixed" : mode;
 }
 var purchasedQuantity = (rules, amount) => rules?.mode === "target" ? amount - rules.current : amount;
-var subtotalFor = (info, amount) => info.rules && validAmount(amount, info.rules) ? info.price * purchasedQuantity(info.rules, amount) : null;
+function subtotalFor(info, amount) {
+	const { rules, price } = info;
+	if (!rules || !validAmount(amount, rules) || !nonnegative(price)) return null;
+	if (rules.fixed || rules.priceStep === null) return price;
+	if (!positive(rules.priceStep)) return null;
+	const quantity = purchasedQuantity(rules, amount);
+	if (!positive(quantity)) return null;
+	const step = BigInt(rules.priceStep);
+	const value = BigInt(quantity);
+	const unitPrice = BigInt(price);
+	let subtotal;
+	if (rules.mode === "target") subtotal = unitPrice * ((value + step - 1n) / step);
+	else {
+		const numerator = unitPrice * value;
+		if (numerator % step !== 0n) return null;
+		subtotal = numerator / step;
+	}
+	return subtotal <= BigInt(Number.MAX_SAFE_INTEGER) ? Number(subtotal) : null;
+}
+function priceUnitLabel(rules, unit) {
+	if (!rules) return "";
+	if (rules.fixed || rules.priceStep === null) return "lần mua";
+	if (!positive(rules.priceStep)) return "";
+	const name = unit || "đơn vị";
+	if (rules.priceStep === 1) return name;
+	return `${rules.priceStep.toLocaleString("vi-VN")} ${name}`;
+}
+function minimumSubtotal(node, accountLimit = 100, now = Date.now()) {
+	if (!node || hasOptions(node)) return null;
+	const info = inspectPath([node], accountLimit, now);
+	return info.error ? null : subtotalFor(info, info.rules.min);
+}
 var canonical = (v) => Array.isArray(v) ? v.map(canonical) : object(v) ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, canonical(v[k])])) : v;
 var signature = (v) => JSON.stringify(canonical(v));
 var nodeType = (v) => v?.type ?? (v?.options?.length ? null : "default");
@@ -16992,6 +17023,7 @@ function quantityRules(path, fallbackMax = 100) {
 	if (own(action.params, "value") && action.params.value === void 0) fail("Giá trị action không hợp lệ");
 	const mode = operationFor(action);
 	const fixed = mode === "fixed";
+	const priceStep = leaf.step ?? null;
 	const current = mode === "target" ? leaf.owned : 0;
 	if (!nonnegative(current) || mode === "target" && current === Number.MAX_SAFE_INTEGER) fail("Giá trị hiện tại không hợp lệ");
 	const declaredMin = Math.max(1, ...path.map((n) => n.min ?? 1));
@@ -17009,6 +17041,7 @@ function quantityRules(path, fallbackMax = 100) {
 			min: minFloor,
 			max: 0,
 			step: 1,
+			priceStep,
 			quantity,
 			fixed,
 			mode,
@@ -17020,6 +17053,7 @@ function quantityRules(path, fallbackMax = 100) {
 		min: minFloor,
 		max: 0,
 		step: 1,
+		priceStep,
 		quantity,
 		fixed,
 		mode,
@@ -17030,6 +17064,7 @@ function quantityRules(path, fallbackMax = 100) {
 		min: minFloor,
 		max: 0,
 		step: 1,
+		priceStep,
 		quantity,
 		fixed,
 		mode,
@@ -17040,6 +17075,7 @@ function quantityRules(path, fallbackMax = 100) {
 		min: Number(first),
 		max: Number(last),
 		step: period > BigInt(Number.MAX_SAFE_INTEGER) ? 1 : Number(period),
+		priceStep,
 		quantity,
 		fixed,
 		mode,
@@ -17071,12 +17107,14 @@ function inspectPath(path, accountLimit = 100, now = Date.now()) {
 		if (rules.max < rules.min) fail("Không còn số lượng hợp lệ");
 		const display = effectiveDisplay(path);
 		if (!hasValidPrice(display)) fail("Giá vật phẩm không hợp lệ");
-		return {
+		const info = {
 			rules,
 			display,
 			price: display.price,
 			action: path.at(-1).action
 		};
+		if (subtotalFor(info, rules.min) === null) fail("Thành tiền không hợp lệ");
+		return info;
 	} catch (error) {
 		return { error: error.message };
 	}
@@ -18510,4 +18548,4 @@ function App() {
 // src/main.jsx
 (0, import_disable_devtool_min.default)({ md5: "b750a6e2b3d860ae46efcc050e03db3b" });
 (0, import_client.createRoot)(document.getElementById("root")).render(/* @__PURE__ */ (0, import_jsx_runtime.jsx)(HashRouter, { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(App, {}) }));
-export { fileToAvatar as $, API_BASE_URL as $t, adminUpdatePlayerAvatar as A, SearchInput as At, changeOpenid as B, Tabs as Bt, adminGiftCodes as C, putInCart as Ct, adminRecord as D, validAmount as Dt, adminPlayers as E, subtotalFor as Et, createTransaction as F, Skeleton as Ft, submitInvite as G, OtpButton as Gt, getFriendLink as H, SortSelect as Ht, getTransaction as I, ErrorState as It, login as J, Field as Jt, updateAvatar as K, toast as Kt, getTransactions as L, Spinner as Lt, MAX_DATA_FILE_BYTES as M, Line as Mt, parseDataFile as N, PagerSkeleton as Nt, adminSaveData as O, Coin as Ot, cancelTransaction as P, RowSkeleton as Pt, signupOtp as Q, getSessionGeneration as Qt, ADMIN_MAX_QTY as R, Ft as Rt, adminEncryptRecordValue as S, purchasedQuantity as St, adminPlayerFriends as T, resolveCart as Tt, openidOtp as U, Menu as Ut, getBuffetLink as V, Select as Vt, redeemGiftCode as W, Dialog as Wt, resetPassword as X, useRequestPending as Xt, passwordOtp as Y, Button as Yt, signup as Z, getPendingRequestCount as Zt, adminDeletePlayerFriend as _, __toESM as _n, nodePurchaseStatus as _t, formatNumber as a, IconCircleCheck as an, cartTotal as at, adminEditPlayer as b, pathKeys as bt, adminAddCoin as c, createReactComponent as cn, effectiveDisplay as ct, adminAddPlayerStar as d, Outlet as dn, inspectPath as dt, IconX as en, isAdmin as et, adminCreateGiftCode as f, useLocation as fn, isAvailable as ft, adminDeleteGiftCode as g, require_react as gn, nodeOptions as gt, adminDecryptRecordValue as h, require_react_dom as hn, lineMaximum as ht, formatDateTime as i, IconFileUpload as in, cartPayload as it, adminUsers as j, JsonEditor as jt, adminSaveRecord as k, Logo as kt, adminAddPlayerFriend as l, Badge as ln, hasOptions as lt, adminData as m, useParams as mn, leafPaths as mt, compareByTime as n, IconRefresh as nn, cartCount as nt, formatShortDateTime as o, IconChevronRight as on, clampCartQuantity as ot, adminCreateUser as p, useNavigate as pn, isDirectlyAvailable as pt, updateUser as q, toastError as qt, formatDate as r, IconInfoCircle as rn, cartLineId as rt, formatVietnameseDong as s, IconAlertTriangle as sn, createCartLine as st, __vitePreload as t, IconSearch as tn, addCategoryToCart as tt, adminAddPlayerLike as u, require_jsx_runtime as un, hasValidPrice as ut, adminDeleteUser as v, ownedLabel as vt, adminPlayer as w, removeCategoryFromCart as wt, adminEditUser as x, pathPurchaseStatus as xt, adminEditGiftCode as y, ownedValue as yt, buy as z, Pager as zt };
+export { fileToAvatar as $, getPendingRequestCount as $t, adminUpdatePlayerAvatar as A, Coin as At, changeOpenid as B, Ft as Bt, adminGiftCodes as C, priceUnitLabel as Ct, adminRecord as D, resolveCart as Dt, adminPlayers as E, removeCategoryFromCart as Et, createTransaction as F, PagerSkeleton as Ft, submitInvite as G, Menu as Gt, getFriendLink as H, Tabs as Ht, getTransaction as I, RowSkeleton as It, login as J, toast as Jt, updateAvatar as K, Dialog as Kt, getTransactions as L, Skeleton as Lt, MAX_DATA_FILE_BYTES as M, SearchInput as Mt, parseDataFile as N, JsonEditor as Nt, adminSaveData as O, subtotalFor as Ot, cancelTransaction as P, Line as Pt, signupOtp as Q, useRequestPending as Qt, ADMIN_MAX_QTY as R, ErrorState as Rt, adminEncryptRecordValue as S, pathPurchaseStatus as St, adminPlayerFriends as T, putInCart as Tt, openidOtp as U, Select as Ut, getBuffetLink as V, Pager as Vt, redeemGiftCode as W, SortSelect as Wt, resetPassword as X, Field as Xt, passwordOtp as Y, toastError as Yt, signup as Z, Button as Zt, adminDeletePlayerFriend as _, require_react_dom as _n, nodeOptions as _t, formatNumber as a, IconInfoCircle as an, cartTotal as at, adminEditPlayer as b, ownedValue as bt, adminAddCoin as c, IconChevronRight as cn, effectiveDisplay as ct, adminAddPlayerStar as d, Badge as dn, inspectPath as dt, getSessionGeneration as en, isAdmin as et, adminCreateGiftCode as f, require_jsx_runtime as fn, isAvailable as ft, adminDeleteGiftCode as g, useParams as gn, minimumSubtotal as gt, adminDecryptRecordValue as h, useNavigate as hn, lineMaximum as ht, formatDateTime as i, IconRefresh as in, cartPayload as it, adminUsers as j, Logo as jt, adminSaveRecord as k, validAmount as kt, adminAddPlayerFriend as l, IconAlertTriangle as ln, hasOptions as lt, adminData as m, useLocation as mn, leafPaths as mt, compareByTime as n, IconX as nn, cartCount as nt, formatShortDateTime as o, IconFileUpload as on, clampCartQuantity as ot, adminCreateUser as p, Outlet as pn, isDirectlyAvailable as pt, updateUser as q, OtpButton as qt, formatDate as r, IconSearch as rn, cartLineId as rt, formatVietnameseDong as s, IconCircleCheck as sn, createCartLine as st, __vitePreload as t, API_BASE_URL as tn, addCategoryToCart as tt, adminAddPlayerLike as u, createReactComponent as un, hasValidPrice as ut, adminDeleteUser as v, require_react as vn, nodePurchaseStatus as vt, adminPlayer as w, purchasedQuantity as wt, adminEditUser as x, pathKeys as xt, adminEditGiftCode as y, __toESM as yn, ownedLabel as yt, buy as z, Spinner as zt };
