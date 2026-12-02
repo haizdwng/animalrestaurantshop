@@ -8,7 +8,7 @@ const fail = (message) => {
 };
 
 const ACTION_MODES = new Map([
-  ...['letter', 'frame', 'specialty_fish', 'battle_order'].map(type => [type, 'fixed']),
+  ...['letter', 'frame', 'specialty_fish', 'battle_order', 'building'].map(type => [type, 'fixed']),
   ...['set_data', 'musician', 'doll', 'film'].map(type => [type, 'target']),
   ...[
     'add_data',
@@ -28,6 +28,11 @@ const ACTION_MODES = new Map([
 export function operationFor(action) {
   const mode = ACTION_MODES.get(action?.type);
   if (!mode || !object(action.params)) fail('Nghiệp vụ chưa được hỗ trợ');
+
+  if (action.type === 'building' && (!own(action.params, 'value')
+    || !nonnegative(action.params.value)
+    || typeof action.params.key !== 'string'
+    || !action.params.key.trim())) fail('Định danh action không hợp lệ');
 
   return own(action.params, 'value') ? 'fixed' : mode;
 };
@@ -399,8 +404,7 @@ export const createCartLine = (category, key, amount, path = []) => ({
 
 export function payloadFor(action, rules, amount) {
   const params = { ...action.params };
-  delete params.value;
-  if (rules.quantity) params.value = amount;
+  if (!own(params, 'value') && rules.quantity) params.value = amount;
 
   return { type: action.type, params };
 };
@@ -446,7 +450,11 @@ export function resolveCart(cart, tabs, accountLimit = 100, now = Date.now()) {
       payload: result.action ? payloadFor(result.action, result.rules, line.amount) : null
     };
   });
-  const counts = new Map(), singles = new Map(), identities = new Map(), actions = new Map();
+  const counts = new Map();
+  const singles = new Map();
+  const identities = new Map();
+  const actions = new Map();
+  const payloads = new Map();
 
   for (const e of entries) {
     const add = (map, k) => {
@@ -457,8 +465,9 @@ export function resolveCart(cart, tabs, accountLimit = 100, now = Date.now()) {
 
     if (e.payload) {
       const base = { ...e.payload.params };
-      delete base.value;
+      if (e.rules?.quantity) delete base.value;
       add(actions, signature([e.payload.type, base]));
+      add(payloads, signature([e.payload.type, e.payload.params]));
     };
 
     for (const [i, [id, n]] of usageKeys(e.category, e.pathNodes).entries()) {
@@ -473,7 +482,7 @@ export function resolveCart(cart, tabs, accountLimit = 100, now = Date.now()) {
     };
   };
 
-  for (const list of [...identities.values(), ...actions.values()]) if (list.length > 1) list.forEach(e => e.invalid ||= 'Action hoặc dòng đơn hàng bị trùng');
+  for (const list of [...identities.values(), ...actions.values(), ...payloads.values()]) if (list.length > 1) list.forEach(e => e.invalid ||= 'Action hoặc dòng đơn hàng bị trùng');
 
   for (const [id, list] of counts) {
     const cap = usageKeys(list[0].category, list[0].pathNodes).find(([k]) => k === id)[1].limit;
@@ -500,7 +509,7 @@ export function lineMaximum(entry, entries) {
     : entry.rules.min + Math.floor((max - entry.rules.min) / entry.rules.step) * entry.rules.step;
 };
 
-export function putInCart(cart, line, tabs, accountLimit = 100, now = Date.now()) {
+function mergeCartLine(cart, line, tabs) {
   const existing = cart.filter(e => cartLineId(e) !== cartLineId(line));
   const selected = locate(tabs, line);
   const next = existing.filter(e => {
@@ -512,12 +521,36 @@ export function putInCart(cart, line, tabs, accountLimit = 100, now = Date.now()
       && p[i + 1]?.key !== selected[i + 1]?.key);
   });
   next.push(line);
+
+  return next;
+};
+
+export function putManyInCart(cart, lines, tabs, accountLimit = 100, now = Date.now()) {
+  const next = lines.reduce((current, line) => mergeCartLine(current, line, tabs), cart);
+  if (next.length > 5000) fail('Đơn hàng vượt 5.000 dòng');
   const checked = resolveCart(next, tabs, accountLimit, now);
-  if (checked.length > 5000) fail('Đơn hàng vượt 5.000 dòng');
   const bad = checked.find(e => e.invalid);
   if (bad) fail(bad.invalid);
 
   return next;
+};
+
+export function putInCart(cart, line, tabs, accountLimit = 100, now = Date.now()) {
+  return putManyInCart(cart, [line], tabs, accountLimit, now);
+};
+
+export function hasFixedMultipleOptions(node) {
+  if (nodeType(node) !== 'multiple' || !hasOptions(node)) return false;
+
+  return nodeOptions(node).every((child) => {
+    if (nodeType(child) !== 'default' || hasOptions(child)) return false;
+
+    try {
+      return operationFor(child.action) === 'fixed';
+    } catch {
+      return false;
+    };
+  });
 };
 
 export const removeCategoryFromCart = (cart, category) => cart.filter(e => e.category !== category);
@@ -546,7 +579,7 @@ export function validateActionOrder(tabs, items, accountLimit = 100, now = Date.
     if (result.error) continue;
     const { action, rules } = result;
     const base = { ...action.params };
-    delete base.value;
+    if (rules.quantity) delete base.value;
     const key = signature([action.type, base]);
     if (!index.has(key)) index.set(key, []);
     index.get(key).push({
@@ -566,10 +599,13 @@ export function validateActionOrder(tabs, items, accountLimit = 100, now = Date.
     for (const match of index.get(signature([item.type, params])) ?? []) if (!match.rules.quantity) candidates.push({ ...match, amount: 1 });
 
     if (own(params, 'value')) {
-      const amount = params.value;
-      delete params.value;
+      const { value: amount, ...dynamicParams } = params;
 
-      for (const match of index.get(signature([item.type, params])) ?? []) if (match.rules.quantity && validAmount(amount, match.rules)) candidates.push({ ...match, amount });
+      for (const match of index.get(signature([item.type, dynamicParams])) ?? []) {
+        if (match.rules.quantity && validAmount(amount, match.rules)) {
+          candidates.push({ ...match, amount });
+        };
+      };
     };
     if (candidates.length !== 1) fail('Vật phẩm hoặc action không hợp lệ / không duy nhất');
     const { tab, node, path, amount } = candidates[0];
@@ -583,10 +619,7 @@ export function validateActionOrder(tabs, items, accountLimit = 100, now = Date.
 
   return {
     total,
-    items: entries.map(e => ({
-      type: e.pathNodes.at(-1).action.type,
-      params: { ...e.pathNodes.at(-1).action.params, ...(e.rules.quantity ? { value: e.amount } : {}) }
-    })),
+    items: items.map(item => ({ type: item.type, params: { ...item.params } })),
     entries
   };
 };

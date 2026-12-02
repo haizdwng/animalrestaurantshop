@@ -18,7 +18,7 @@ import {
   createCartLine,
   isDirectlyAvailable,
   minimumSubtotal,
-  putInCart,
+  putManyInCart,
   removeCategoryFromCart,
   resolveCart
 } from '@/features/shop/cartUtils';
@@ -113,11 +113,12 @@ export default function Shop({ user, onUser, shop, cartState, onReload, onRefres
     && entries.every((entry) => !entry.invalid) && Number.isSafeInteger(total)
     && validBalance && total <= user.coins && !requestPending;
 
-  const addToCart = (line, replaceLineId = null) => {
+  const addToCart = (selection, replaceLineId = null) => {
     if (buying || !catalogReady) return;
     try {
       const baseline = replaceLineId ? cart.filter((entry) => cartLineId(entry) !== replaceLineId) : cart;
-      const next = putInCart(baseline, line, shop.tabs, maxQuantity, Date.now());
+      const lines = Array.isArray(selection) ? selection : [selection];
+      const next = putManyInCart(baseline, lines, shop.tabs, maxQuantity, Date.now());
       setCart(next);
       setEditing(null);
       toast('Đã cập nhật giỏ hàng');

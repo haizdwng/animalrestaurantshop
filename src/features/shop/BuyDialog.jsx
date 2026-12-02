@@ -9,6 +9,7 @@ import {
   leafPaths,
   pathKeys,
   hasOptions,
+  hasFixedMultipleOptions,
   inspectPath,
   pathPurchaseStatus,
   ownedLabel,
@@ -25,10 +26,11 @@ import {
 import QuantityPicker from '@/features/shop/QuantityPicker';
 import ShopNodeSelector from '@/features/shop/ShopNodeSelector';
 import Tile from '@/features/shop/Tile';
+import FixedOptionsDialog from '@/features/shop/FixedOptionsDialog';
 
 const idFor = (path) => JSON.stringify(path);
 
-export default function BuyDialog({ item, category, tabs, user, entries = [], editLine, maxQuantity = 100,
+function SingleOptionDialog({ item, category, tabs, user, entries = [], editLine, maxQuantity = 100,
   now = Date.now(), ready = true, onAdd, onRemove, onClose, onTopUp }) {
   const paths = useMemo(() => leafPaths(item), [item]);
   const getPath = () => editLine?.path ?? pathKeys(paths.find((path) => !inspectPath(path, maxQuantity, now).error) || paths[0] || []).slice(1);
@@ -75,7 +77,7 @@ export default function BuyDialog({ item, category, tabs, user, entries = [], ed
   const delta = rules && validAmount(amount, { ...rules, max }) ? purchasedQuantity(rules, amount) : null;
   const subtotal = delta == null ? null : subtotalFor(info, amount);
   const priceUnit = priceUnitLabel(rules, display.unit);
-  const conditions = selected.flatMap((node) => Array.isArray(node.conditions) ? node.conditions.filter(Boolean) : []);
+  const conditions = selected.flatMap((node) => Array.isArray(node.conditions) ? node.conditions.filter((condition) => condition && (condition.met !== true || (typeof condition.name === 'string' ? condition.name.trim() : ''))) : []);
   const validBalance = Number.isSafeInteger(user?.coins) && user.coins >= 0;
   const shortage = validBalance && next ? Math.max(0, total - user.coins) : 0;
   let buttonLabel = existing || editLine ? 'Cập nhật giỏ' : 'Thêm vào giỏ';
@@ -117,7 +119,7 @@ export default function BuyDialog({ item, category, tabs, user, entries = [], ed
               {conditions.map((condition, index) => (
                 <p key={index} className='flex items-start gap-2 text-[11px]'>
                   {condition.met === true ? <IconCheck size={15} className='shrink-0 text-ok' /> : <IconX size={15} className='shrink-0 text-bad' />}
-                  <span className='min-w-0 break-words'>{condition.name || 'Điều kiện chưa xác định'}</span>
+                  <span className='min-w-0 break-words'>{(typeof condition.name === 'string' ? condition.name.trim() : '') || 'Chưa đáp ứng điều kiện mua'}</span>
                 </p>
               ))}
             </div>
@@ -170,4 +172,12 @@ export default function BuyDialog({ item, category, tabs, user, entries = [], ed
       )}
     </Dialog>
   );
+};
+
+export default function BuyDialog(props) {
+  if (!props.editLine && hasFixedMultipleOptions(props.item)) {
+    return <FixedOptionsDialog {...props} />;
+  };
+
+  return <SingleOptionDialog {...props} />;
 };

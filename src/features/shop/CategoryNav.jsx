@@ -50,7 +50,7 @@ export default function CategoryNav({ tabs, tabId, hits, onSelect }) {
               onSelect={onSelect}
             />
           ))
-          : Array.from({ length: 12 }, (_, i) => (
+          : Array.from({ length: 13 }, (_, i) => (
             <div
               key={i}
               aria-hidden='true'
