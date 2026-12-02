@@ -4,7 +4,7 @@ import { Button, Coin, Dialog } from '@/shared/components/ui';
 import usePaginatedData from '@/shared/hooks/usePaginatedData';
 import Tile from '@/features/shop/Tile';
 import QuantityPicker from '@/features/shop/QuantityPicker';
-import { cartCount, cartTotal, lineMaximum } from '@/features/shop/cartUtils';
+import { cartCount, cartTotal, lineMaximum, priceUnitLabel } from '@/features/shop/cartUtils';
 
 export default function CartDialog({
   open, entries, coins, ready, buying, uncertain = false, onReconcile,
@@ -52,7 +52,11 @@ export default function CartDialog({
                       <p className='break-words text-xs font-bold'>{entry.node?.name || entry.key}</p>
                       {entry.rules?.mode === 'target' && <p className='mt-1 text-[11px] text-mute'>Hiện tại {formatNumber(entry.rules.current)} → {formatNumber(entry.amount)} · +{formatNumber(entry.purchased)}{entry.display?.unit ? ` ${entry.display.unit}` : ''}</p>}
                       {entry.labels.length > 0 && <p className='mt-1 break-words text-[11px] text-mute'>{entry.labels.join(' · ')}</p>}
-                      <p className='mt-1 flex items-center gap-1 text-[11px] text-coin'><Coin size={13} />{entry.rules ? formatNumber(entry.unitPrice) : '—'} xu / {entry.rules?.fixed ? 'lần mua' : entry.display?.unit || 'đơn vị'}</p>
+                      <p className='mt-1 flex flex-wrap items-center gap-1 text-[11px] text-coin'>
+                        <Coin size={13} />
+                        {entry.rules ? formatNumber(entry.unitPrice) : '—'} xu
+                        {entry.rules && <span className='text-mute'>/ {priceUnitLabel(entry.rules, entry.display?.unit)}</span>}
+                      </p>
                     </div>
                     <button
                       type='button'

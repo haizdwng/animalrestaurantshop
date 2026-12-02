@@ -9,7 +9,7 @@ import { matchesShopFilter, ownershipStatus } from '@/features/shop/shopFilters'
 import * as api from '@/shared/library/api';
 import TopUp from '@/shared/components/payment/TopUp';
 import { TOPUP } from '@/features/shop/config';
-import { hasPrice, matches, searchText } from '@/features/shop/shopUtilities';
+import { matches, searchText } from '@/features/shop/shopUtilities';
 import {
   addCategoryToCart,
   cartLineId,
@@ -17,6 +17,7 @@ import {
   cartTotal,
   createCartLine,
   isDirectlyAvailable,
+  minimumSubtotal,
   putInCart,
   removeCategoryFromCart,
   resolveCart
@@ -270,7 +271,7 @@ export default function Shop({ user, onUser, shop, cartState, onReload, onRefres
               <ProductItem
                 key={product.key}
                 p={product}
-                poor={hasPrice(product) && validBalance && product.price > user.coins}
+                poor={validBalance && (minimumSubtotal(product, maxQuantity, now) ?? 0) > user.coins}
                 cartQuantity={quantities.get(quantityId(current.id, product.key)) || 0}
                 maxQuantity={maxQuantity}
                 now={now}

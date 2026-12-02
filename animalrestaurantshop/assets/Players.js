@@ -1,4 +1,4 @@
-import { $ as fileToAvatar, A as adminUpdatePlayerAvatar, At as SearchInput, Bt as Tabs, D as adminRecord, E as adminPlayers, Ft as Skeleton, It as ErrorState, Jt as Field, Kt as toast, Lt as Spinner, Mt as Line, Nt as PagerSkeleton, Pt as RowSkeleton, S as adminEncryptRecordValue, T as adminPlayerFriends, Ut as Menu, Vt as Select, Wt as Dialog, Yt as Button, _ as adminDeletePlayerFriend, _n as __toESM, a as formatNumber, b as adminEditPlayer, cn as createReactComponent, d as adminAddPlayerStar, gn as require_react, h as adminDecryptRecordValue, jt as JsonEditor, k as adminSaveRecord, l as adminAddPlayerFriend, mn as useParams, nn as IconRefresh, pn as useNavigate, qt as toastError, rn as IconInfoCircle, tn as IconSearch, u as adminAddPlayerLike, un as require_jsx_runtime, w as adminPlayer } from "./index.js";
+import { $ as fileToAvatar, A as adminUpdatePlayerAvatar, D as adminRecord, E as adminPlayers, Ft as PagerSkeleton, Gt as Menu, Ht as Tabs, It as RowSkeleton, Jt as toast, Kt as Dialog, Lt as Skeleton, Mt as SearchInput, Nt as JsonEditor, Pt as Line, Rt as ErrorState, S as adminEncryptRecordValue, T as adminPlayerFriends, Ut as Select, Xt as Field, Yt as toastError, Zt as Button, _ as adminDeletePlayerFriend, a as formatNumber, an as IconInfoCircle, b as adminEditPlayer, d as adminAddPlayerStar, fn as require_jsx_runtime, gn as useParams, h as adminDecryptRecordValue, hn as useNavigate, in as IconRefresh, k as adminSaveRecord, l as adminAddPlayerFriend, rn as IconSearch, u as adminAddPlayerLike, un as createReactComponent, vn as require_react, w as adminPlayer, yn as __toESM, zt as Spinner } from "./index.js";
 import { n as IconArrowLeft, t as IconArrowRight } from "./IconArrowRight.js";
 import { a as PLAYER_TABS } from "./config.js";
 import { t as IconStarFilled } from "./IconStarFilled.js";
@@ -12,7 +12,7 @@ import { n as IconPencil, t as usePaginatedData } from "./usePaginatedData.js";
 import { t as useRemoteResource } from "./useRemoteResource.js";
 import { i as validate } from "./validate.js";
 /**
-* @license @tabler/icons-react v3.54.0 - MIT
+* @license @tabler/icons-react v3.55.0 - MIT
 *
 * This source code is licensed under the MIT license.
 * See the LICENSE file in the root directory of this source tree.
@@ -32,7 +32,7 @@ var IconLockOpen = /* @__PURE__ */ createReactComponent("outline", "lock-open", 
 	}]
 ]);
 /**
-* @license @tabler/icons-react v3.54.0 - MIT
+* @license @tabler/icons-react v3.55.0 - MIT
 *
 * This source code is licensed under the MIT license.
 * See the LICENSE file in the root directory of this source tree.
@@ -42,7 +42,7 @@ var IconStar = /* @__PURE__ */ createReactComponent("outline", "star", "Star", [
 	"key": "svg-0"
 }]]);
 /**
-* @license @tabler/icons-react v3.54.0 - MIT
+* @license @tabler/icons-react v3.55.0 - MIT
 *
 * This source code is licensed under the MIT license.
 * See the LICENSE file in the root directory of this source tree.
@@ -52,7 +52,7 @@ var IconThumbUp = /* @__PURE__ */ createReactComponent("outline", "thumb-up", "T
 	"key": "svg-0"
 }]]);
 /**
-* @license @tabler/icons-react v3.54.0 - MIT
+* @license @tabler/icons-react v3.55.0 - MIT
 *
 * This source code is licensed under the MIT license.
 * See the LICENSE file in the root directory of this source tree.

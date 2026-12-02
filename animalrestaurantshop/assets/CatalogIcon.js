@@ -1,6 +1,6 @@
-import { cn as createReactComponent, un as require_jsx_runtime } from "./index.js";
+import { fn as require_jsx_runtime, un as createReactComponent } from "./index.js";
 /**
-* @license @tabler/icons-react v3.54.0 - MIT
+* @license @tabler/icons-react v3.55.0 - MIT
 *
 * This source code is licensed under the MIT license.
 * See the LICENSE file in the root directory of this source tree.

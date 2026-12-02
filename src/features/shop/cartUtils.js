@@ -34,9 +34,51 @@ export function operationFor(action) {
 
 export const purchasedQuantity = (rules, amount) => rules?.mode === 'target' ? amount - rules.current : amount;
 
-export const subtotalFor = (info, amount) => info.rules && validAmount(amount, info.rules)
-  ? info.price * purchasedQuantity(info.rules, amount)
-  : null;
+export function subtotalFor(info, amount) {
+  const { rules, price } = info;
+  if (!rules || !validAmount(amount, rules) || !nonnegative(price)) return null;
+
+  // A fixed action or a null catalog step is charged once per order line.
+  if (rules.fixed || rules.priceStep === null) return price;
+  if (!positive(rules.priceStep)) return null;
+
+  const quantity = purchasedQuantity(rules, amount);
+  if (!positive(quantity)) return null;
+
+  // Integer arithmetic keeps the amount of coins exact, even at large values.
+  const step = BigInt(rules.priceStep);
+  const value = BigInt(quantity);
+  const unitPrice = BigInt(price);
+  let subtotal;
+
+  if (rules.mode === 'target') {
+    const count = (value + step - 1n) / step;
+    subtotal = unitPrice * count;
+  } else {
+    const numerator = unitPrice * value;
+    if (numerator % step !== 0n) return null;
+    subtotal = numerator / step;
+  };
+
+  return subtotal <= BigInt(Number.MAX_SAFE_INTEGER) ? Number(subtotal) : null;
+};
+
+export function priceUnitLabel(rules, unit) {
+  if (!rules) return '';
+  if (rules.fixed || rules.priceStep === null) return 'lần mua';
+  if (!positive(rules.priceStep)) return '';
+
+  const name = unit || 'đơn vị';
+  if (rules.priceStep === 1) return name;
+
+  return `${rules.priceStep.toLocaleString('vi-VN')} ${name}`;
+};
+
+export function minimumSubtotal(node, accountLimit = 100, now = Date.now()) {
+  if (!node || hasOptions(node)) return null;
+  const info = inspectPath([node], accountLimit, now);
+  return info.error ? null : subtotalFor(info, info.rules.min);
+};
 
 export const canonical = (v) => Array.isArray(v)
   ? v.map(canonical)
@@ -158,6 +200,7 @@ export function quantityRules(path, fallbackMax = 100) {
   if (own(action.params, 'value') && action.params.value === undefined) fail('Giá trị action không hợp lệ');
   const mode = operationFor(action);
   const fixed = mode === 'fixed';
+  const priceStep = leaf.step ?? null;
   const current = mode === 'target' ? leaf.owned : 0;
   if (!nonnegative(current) || (mode === 'target' && current === Number.MAX_SAFE_INTEGER)) fail('Giá trị hiện tại không hợp lệ');
   const declaredMin = Math.max(1, ...path.map(n => n.min ?? 1));
@@ -180,6 +223,7 @@ export function quantityRules(path, fallbackMax = 100) {
       min: minFloor,
       max: 0,
       step: 1,
+      priceStep,
       quantity,
       fixed,
       mode,
@@ -191,6 +235,7 @@ export function quantityRules(path, fallbackMax = 100) {
     min: minFloor,
     max: 0,
     step: 1,
+    priceStep,
     quantity,
     fixed,
     mode,
@@ -201,6 +246,7 @@ export function quantityRules(path, fallbackMax = 100) {
     min: minFloor,
     max: 0,
     step: 1,
+    priceStep,
     quantity,
     fixed,
     mode,
@@ -212,6 +258,7 @@ export function quantityRules(path, fallbackMax = 100) {
     min: Number(first),
     max: Number(last),
     step: period > BigInt(Number.MAX_SAFE_INTEGER) ? 1 : Number(period),
+    priceStep,
     quantity,
     fixed,
     mode,
@@ -252,12 +299,15 @@ export function inspectPath(path, accountLimit = 100, now = Date.now()) {
     const display = effectiveDisplay(path);
     if (!hasValidPrice(display)) fail('Giá vật phẩm không hợp lệ');
 
-    return {
+    const info = {
       rules,
       display,
       price: display.price,
       action: path.at(-1).action
     };
+    if (subtotalFor(info, rules.min) === null) fail('Thành tiền không hợp lệ');
+
+    return info;
   } catch (error) {
     return { error: error.message };
   }

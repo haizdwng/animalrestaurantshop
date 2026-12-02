@@ -1,14 +1,14 @@
-import { At as SearchInput, Ct as putInCart, Dt as validAmount, Et as subtotalFor, F as createTransaction, Ft as Skeleton, It as ErrorState, Jt as Field, Kt as toast, Lt as Spinner, Ot as Coin, R as ADMIN_MAX_QTY, St as purchasedQuantity, Tt as resolveCart, Vt as Select, Wt as Dialog, Xt as useRequestPending, Yt as Button, Zt as getPendingRequestCount, _n as __toESM, _t as nodePurchaseStatus, a as formatNumber, an as IconCircleCheck, at as cartTotal, bt as pathKeys, cn as createReactComponent, ct as effectiveDisplay, dt as inspectPath, en as IconX, et as isAdmin, ft as isAvailable, gn as require_react, gt as nodeOptions, ht as lineMaximum, it as cartPayload, ln as Badge, lt as hasOptions, mn as useParams, mt as leafPaths, nn as IconRefresh, nt as cartCount, on as IconChevronRight, ot as clampCartQuantity, pn as useNavigate, pt as isDirectlyAvailable, qt as toastError, rt as cartLineId, s as formatVietnameseDong, sn as IconAlertTriangle, st as createCartLine, tt as addCategoryToCart, un as require_jsx_runtime, ut as hasValidPrice, vt as ownedLabel, wt as removeCategoryFromCart, xt as pathPurchaseStatus, yt as ownedValue, z as buy } from "./index.js";
+import { $t as getPendingRequestCount, At as Coin, Ct as priceUnitLabel, Dt as resolveCart, Et as removeCategoryFromCart, F as createTransaction, Jt as toast, Kt as Dialog, Lt as Skeleton, Mt as SearchInput, Ot as subtotalFor, Qt as useRequestPending, R as ADMIN_MAX_QTY, Rt as ErrorState, St as pathPurchaseStatus, Tt as putInCart, Ut as Select, Xt as Field, Yt as toastError, Zt as Button, _t as nodeOptions, a as formatNumber, at as cartTotal, bt as ownedValue, cn as IconChevronRight, ct as effectiveDisplay, dn as Badge, dt as inspectPath, et as isAdmin, fn as require_jsx_runtime, ft as isAvailable, gn as useParams, gt as minimumSubtotal, hn as useNavigate, ht as lineMaximum, in as IconRefresh, it as cartPayload, kt as validAmount, ln as IconAlertTriangle, lt as hasOptions, mt as leafPaths, nn as IconX, nt as cartCount, ot as clampCartQuantity, pt as isDirectlyAvailable, rt as cartLineId, s as formatVietnameseDong, sn as IconCircleCheck, st as createCartLine, tt as addCategoryToCart, un as createReactComponent, ut as hasValidPrice, vn as require_react, vt as nodePurchaseStatus, wt as purchasedQuantity, xt as pathKeys, yn as __toESM, yt as ownedLabel, z as buy, zt as Spinner } from "./index.js";
 import { t as IconTrash } from "./IconTrash.js";
 import { n as IconPencil, t as usePaginatedData } from "./usePaginatedData.js";
 import { o as IconQrcode, s as IconClock, t as PaymentDialog } from "./PaymentDialog.js";
-import { i as searchText, n as hasPrice, r as matches, t as Tile } from "./Tile.js";
+import { n as matches, r as searchText, t as Tile } from "./Tile.js";
 import { t as IconCheck } from "./IconCheck.js";
 import { n as IconLock } from "./clipboard.js";
 import { t as IconPlus } from "./IconPlus.js";
 import { t as CatalogIcon } from "./CatalogIcon.js";
 /**
-* @license @tabler/icons-react v3.54.0 - MIT
+* @license @tabler/icons-react v3.55.0 - MIT
 *
 * This source code is licensed under the MIT license.
 * See the LICENSE file in the root directory of this source tree.
@@ -18,7 +18,7 @@ var IconMinus = /* @__PURE__ */ createReactComponent("outline", "minus", "Minus"
 	"key": "svg-0"
 }]]);
 /**
-* @license @tabler/icons-react v3.54.0 - MIT
+* @license @tabler/icons-react v3.55.0 - MIT
 *
 * This source code is licensed under the MIT license.
 * See the LICENSE file in the root directory of this source tree.
@@ -50,7 +50,7 @@ var IconPackageOff = /* @__PURE__ */ createReactComponent("outline", "package-of
 	}]
 ]);
 /**
-* @license @tabler/icons-react v3.54.0 - MIT
+* @license @tabler/icons-react v3.55.0 - MIT
 *
 * This source code is licensed under the MIT license.
 * See the LICENSE file in the root directory of this source tree.
@@ -60,7 +60,7 @@ var IconPlayerPlay = /* @__PURE__ */ createReactComponent("outline", "player-pla
 	"key": "svg-0"
 }]]);
 /**
-* @license @tabler/icons-react v3.54.0 - MIT
+* @license @tabler/icons-react v3.55.0 - MIT
 *
 * This source code is licensed under the MIT license.
 * See the LICENSE file in the root directory of this source tree.
@@ -558,6 +558,7 @@ function BuyDialog({ item, category, tabs, user, entries = [], editLine, maxQuan
 		max
 	}) ? purchasedQuantity(rules, amount) : null;
 	const subtotal = delta == null ? null : subtotalFor(info, amount);
+	const priceUnit = priceUnitLabel(rules, display.unit);
 	const conditions = selected.flatMap((node) => Array.isArray(node.conditions) ? node.conditions.filter(Boolean) : []);
 	const shortage = Number.isSafeInteger(user?.coins) && user.coins >= 0 && next ? Math.max(0, total - user.coins) : 0;
 	let buttonLabel = existing || editLine ? "Cập nhật giỏ" : "Thêm vào giỏ";
@@ -702,7 +703,10 @@ function BuyDialog({ item, category, tabs, user, entries = [], editLine, maxQuan
 					className: "space-y-2 rounded-xl border border-line bg-bg p-3",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 						className: "flex items-center justify-between gap-2 text-xs",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: ["Đơn giá", rules?.fixed ? " / lần mua" : target ? " / đơn vị tăng thêm" : display.unit ? ` / ${display.unit}` : ""] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+							className: "min-w-0 break-words",
+							children: ["Đơn giá", priceUnit ? ` / ${priceUnit}` : ""]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
 							className: "flex items-center gap-1 font-bold text-coin",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Coin, { size: 14 }), info.price == null ? "—" : formatNumber(info.price)]
 						})]
@@ -852,12 +856,15 @@ function CartDialog({ open, entries, coins, ready, buying, uncertain = false, on
 													children: entry.labels.join(" · ")
 												}),
 												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-													className: "mt-1 flex items-center gap-1 text-[11px] text-coin",
+													className: "mt-1 flex flex-wrap items-center gap-1 text-[11px] text-coin",
 													children: [
 														/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Coin, { size: 13 }),
 														entry.rules ? formatNumber(entry.unitPrice) : "—",
-														" xu / ",
-														entry.rules?.fixed ? "lần mua" : entry.display?.unit || "đơn vị"
+														" xu",
+														entry.rules && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+															className: "text-mute",
+															children: ["/ ", priceUnitLabel(entry.rules, entry.display?.unit)]
+														})
 													]
 												})
 											]
@@ -1094,6 +1101,8 @@ function ProductItem({ p, poor, cartQuantity = 0, onBuy, maxQuantity = 100, now 
 	const available = status.kind === "available";
 	const grouped = hasOptions(p);
 	const owned = ownedLabel(p);
+	const info = available && !grouped ? inspectPath([p], maxQuantity, now) : null;
+	const priceUnit = priceUnitLabel(info?.rules, info?.display?.unit);
 	let StatusIcon = IconLock;
 	if (status.kind === "owned") StatusIcon = IconCheck;
 	else if (["upcoming", "ended"].includes(status.kind)) StatusIcon = IconClock;
@@ -1144,8 +1153,14 @@ function ProductItem({ p, poor, cartQuantity = 0, onBuy, maxQuantity = 100, now 
 						className: "text-xs font-semibold text-mute",
 						children: "Chọn loại"
 					}) : hasValidPrice(p) && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-						className: `flex items-center gap-1 text-xs font-bold tabular-nums ${poor ? "text-mute" : "text-coin"}`,
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Coin, { size: 15 }), formatNumber(p.price)]
+						className: `flex min-w-0 flex-wrap items-center gap-1 text-xs font-bold tabular-nums ${poor ? "text-mute" : "text-coin"}`,
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+							className: "flex items-center gap-1",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Coin, { size: 15 }), formatNumber(p.price)]
+						}), priceUnit && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+							className: "text-[10px] font-medium text-mute",
+							children: ["/ ", priceUnit]
+						})]
 					}), cartQuantity > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Badge, {
 						Icon: IconShoppingCart,
 						tone: "accent",
@@ -1685,7 +1700,7 @@ function Shop({ user, onUser, shop, cartState, onReload, onRefresh, onPurchase }
 				"aria-busy": shop.loading,
 				children: productRows.map((product) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ProductItem, {
 					p: product,
-					poor: hasPrice(product) && validBalance && product.price > user.coins,
+					poor: validBalance && (minimumSubtotal(product, maxQuantity, now) ?? 0) > user.coins,
 					cartQuantity: quantities.get(quantityId(current.id, product.key)) || 0,
 					maxQuantity,
 					now,

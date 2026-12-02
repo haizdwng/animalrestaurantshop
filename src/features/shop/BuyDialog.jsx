@@ -19,7 +19,8 @@ import {
   clampCartQuantity,
   lineMaximum,
   subtotalFor,
-  purchasedQuantity
+  purchasedQuantity,
+  priceUnitLabel
 } from '@/features/shop/cartUtils';
 import QuantityPicker from '@/features/shop/QuantityPicker';
 import ShopNodeSelector from '@/features/shop/ShopNodeSelector';
@@ -73,6 +74,7 @@ export default function BuyDialog({ item, category, tabs, user, entries = [], ed
   const target = rules?.mode === 'target';
   const delta = rules && validAmount(amount, { ...rules, max }) ? purchasedQuantity(rules, amount) : null;
   const subtotal = delta == null ? null : subtotalFor(info, amount);
+  const priceUnit = priceUnitLabel(rules, display.unit);
   const conditions = selected.flatMap((node) => Array.isArray(node.conditions) ? node.conditions.filter(Boolean) : []);
   const validBalance = Number.isSafeInteger(user?.coins) && user.coins >= 0;
   const shortage = validBalance && next ? Math.max(0, total - user.coins) : 0;
@@ -151,7 +153,7 @@ export default function BuyDialog({ item, category, tabs, user, entries = [], ed
           {!ready && <p role='status' className='text-xs text-mute'>Chờ dữ liệu cửa hàng cập nhật trước khi thêm.</p>}
           <div className='space-y-2 rounded-xl border border-line bg-bg p-3'>
             <div className='flex items-center justify-between gap-2 text-xs'>
-              <span>Đơn giá{rules?.fixed ? ' / lần mua' : target ? ' / đơn vị tăng thêm' : display.unit ? ` / ${display.unit}` : ''}</span>
+              <span className='min-w-0 break-words'>Đơn giá{priceUnit ? ` / ${priceUnit}` : ''}</span>
               <span className='flex items-center gap-1 font-bold text-coin'><Coin size={14} />{info.price == null ? '—' : formatNumber(info.price)}</span>
             </div>
             <div className='flex items-center justify-between gap-2 border-t border-line pt-2'>
