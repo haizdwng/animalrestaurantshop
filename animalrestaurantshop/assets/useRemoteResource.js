@@ -1,4 +1,4 @@
-import { vn as require_react, yn as __toESM } from "./index.js";
+import { bn as require_react, xn as __toESM } from "./index.js";
 // src/shared/hooks/useRemoteResource.js
 var import_react = /* @__PURE__ */ __toESM(require_react(), 1);
 var initial = (enabled, key) => ({
