@@ -1,4 +1,4 @@
-import { Xt as toast, fn as createReactComponent } from "./index.js";
+import { Zt as toast, pn as createReactComponent } from "./index.js";
 /**
 * @license @tabler/icons-react v3.55.0 - MIT
 *

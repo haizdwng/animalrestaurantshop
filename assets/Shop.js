@@ -1,4 +1,4 @@
-import { $t as Button, At as subtotalFor, Bt as ErrorState, Ct as pathPurchaseStatus, Dt as putManyInCart, Et as putInCart, F as createTransaction, Gt as Select, Jt as Dialog, Mt as Coin, Ot as removeCategoryFromCart, Pt as SearchInput, Qt as Field, R as ADMIN_MAX_QTY, St as pathKeys, Tt as purchasedQuantity, Vt as Spinner, Xt as toast, Zt as toastError, _n as useNavigate, _t as minimumSubtotal, a as formatNumber, at as cartTotal, bn as require_react, bt as ownedLabel, ct as effectiveDisplay, dn as IconAlertTriangle, dt as hasValidPrice, en as useRequestPending, et as isAdmin, fn as createReactComponent, ft as inspectPath, gt as lineMaximum, ht as leafPaths, in as IconX, it as cartPayload, jt as validAmount, kt as resolveCart, ln as IconCircleCheck, lt as hasFixedMultipleOptions, mn as require_jsx_runtime, mt as isDirectlyAvailable, nt as cartCount, on as IconRefresh, ot as clampCartQuantity, pn as Badge, pt as isAvailable, rt as cartLineId, s as formatVietnameseDong, st as createCartLine, tn as getPendingRequestCount, tt as addCategoryToCart, un as IconChevronRight, ut as hasOptions, vn as useParams, vt as nodeOptions, wt as priceUnitLabel, xn as __toESM, xt as ownedValue, yt as nodePurchaseStatus, z as buy, zt as Skeleton } from "./index.js";
+import { $t as Field, At as resolveCart, Bt as Skeleton, Ct as pathKeys, Dt as putInCart, Et as purchasedQuantity, F as createTransaction, Ft as SearchInput, Ht as Spinner, Kt as Select, Mt as validAmount, Nt as Coin, Ot as putManyInCart, Qt as toastError, R as ADMIN_MAX_QTY, Sn as __toESM, St as ownedValue, Tt as priceUnitLabel, Vt as ErrorState, Yt as Dialog, Zt as toast, _t as minimumSubtotal, a as formatNumber, an as IconX, at as cartTotal, bt as nodeType, ct as effectiveDisplay, dn as IconChevronRight, dt as hasValidPrice, en as Button, et as isAdmin, fn as IconAlertTriangle, ft as inspectPath, gt as lineMaximum, hn as require_jsx_runtime, ht as leafPaths, it as cartPayload, jt as subtotalFor, kt as removeCategoryFromCart, lt as hasMultipleOptions, mn as Badge, mt as isDirectlyAvailable, nn as getPendingRequestCount, nt as cartCount, ot as clampCartQuantity, pn as createReactComponent, pt as isAvailable, rt as cartLineId, s as formatVietnameseDong, sn as IconRefresh, st as createCartLine, tn as useRequestPending, tt as addCategoryToCart, un as IconCircleCheck, ut as hasOptions, vn as useNavigate, vt as nodeOptions, wt as pathPurchaseStatus, xn as require_react, xt as ownedLabel, yn as useParams, yt as nodePurchaseStatus, z as buy } from "./index.js";
 import { t as IconTrash } from "./IconTrash.js";
 import { n as IconPencil, t as usePaginatedData } from "./usePaginatedData.js";
 import { o as IconQrcode, s as IconClock, t as PaymentDialog } from "./PaymentDialog.js";
@@ -491,9 +491,9 @@ function ShopNodeSelector({ node, path = [], onChange, ancestors = [], accountLi
 		]
 	});
 }
-// src/features/shop/FixedOptionsDialog.jsx
-function FixedOptionsDialog({ item, category, tabs, user, entries = [], maxQuantity = 100, now = Date.now(), ready = true, onAdd, onClose, onTopUp }) {
-	const [selected, setSelected] = (0, import_react.useState)(() => /* @__PURE__ */ new Set());
+// src/features/shop/MultipleOptionsDialog.jsx
+function MultipleOptionsDialog({ item, category, tabs, user, entries = [], maxQuantity = 100, now = Date.now(), ready = true, onAdd, onClose, onTopUp }) {
+	const [selected, setSelected] = (0, import_react.useState)(() => /* @__PURE__ */ new Map());
 	const [query, setQuery] = (0, import_react.useState)("");
 	const [onlyAvailable, setOnlyAvailable] = (0, import_react.useState)(false);
 	const baseline = (0, import_react.useMemo)(() => entries.map((entry) => createCartLine(entry.category, entry.key, entry.amount, entry.path)), [entries]);
@@ -506,6 +506,7 @@ function FixedOptionsDialog({ item, category, tabs, user, entries = [], maxQuant
 		const inCart = existing.has(cartLineId(line));
 		return {
 			child,
+			info,
 			line,
 			status,
 			inCart,
@@ -523,8 +524,14 @@ function FixedOptionsDialog({ item, category, tabs, user, entries = [], maxQuant
 	const visible = options.filter(({ child, available }) => (!onlyAvailable || available) && searchText(`${child.name || ""} ${child.key}`).includes(needle));
 	const selectable = visible.filter((option) => option.available);
 	const chosen = options.filter((option) => option.available && selected.has(option.child.key));
-	const lines = chosen.map((option) => option.line);
-	const selectedTotal = chosen.reduce((sum, option) => sum + option.price, 0);
+	const lines = chosen.map(({ child, line }) => ({
+		...line,
+		amount: selected.get(child.key)
+	}));
+	const selectedTotal = chosen.reduce((sum, { child, info }) => {
+		const subtotal = subtotalFor(info, selected.get(child.key));
+		return subtotal == null ? NaN : sum + subtotal;
+	}, 0);
 	const allVisibleSelected = selectable.length > 0 && selectable.every(({ child }) => selected.has(child.key));
 	const preview = (() => {
 		if (!lines.length) return {
@@ -546,19 +553,29 @@ function FixedOptionsDialog({ item, category, tabs, user, entries = [], maxQuant
 			};
 		}
 	})();
-	const toggle = (key) => {
+	const toggle = (option) => {
 		setSelected((previous) => {
-			const next = new Set(previous);
+			const next = new Map(previous);
+			const key = option.child.key;
 			if (next.has(key)) next.delete(key);
-			else next.add(key);
+			else if (option.available) next.set(key, option.line.amount);
 			return next;
 		});
 	};
 	const toggleVisible = () => {
 		setSelected((previous) => {
-			const next = new Set(previous);
-			for (const { child } of selectable) if (allVisibleSelected) next.delete(child.key);
-			else next.add(child.key);
+			const next = new Map(previous);
+			for (const { child, line } of selectable) if (allVisibleSelected) next.delete(child.key);
+			else if (!next.has(child.key)) next.set(child.key, line.amount);
+			return next;
+		});
+	};
+	const changeAmount = (key, value, rules) => {
+		if (!validAmount(value, rules)) return;
+		setSelected((previous) => {
+			if (!previous.has(key)) return previous;
+			const next = new Map(previous);
+			next.set(key, value);
 			return next;
 		});
 	};
@@ -627,47 +644,101 @@ function FixedOptionsDialog({ item, category, tabs, user, entries = [], maxQuant
 				}),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 					className: "grid max-h-[min(44dvh,24rem)] gap-2 overflow-y-auto overscroll-contain rounded-lg sm:grid-cols-2",
-					children: [visible.map(({ child, status, inCart, available, price }) => {
+					children: [visible.map((option) => {
+						const { child, status, inCart, available, price, info } = option;
 						const checked = available && selected.has(child.key);
 						const owned = ownedLabel(child);
-						return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-							title: status.message,
-							className: `flex min-w-0 items-start gap-2 rounded-lg border p-3 ${checked ? "border-lime bg-lime/10" : "border-line bg-bg"} ${available ? "cursor-pointer" : ""}`,
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-								type: "checkbox",
-								checked: checked || inCart,
-								disabled: !available,
-								onChange: () => toggle(child.key),
-								className: "mt-0.5 size-4 shrink-0 accent-lime"
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-								className: "min-w-0 flex-1",
-								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "block wrap-break-word text-xs font-bold",
-										children: child.name || child.key
-									}),
-									owned && !(status.kind === "owned" && child.owned === true) && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "mt-1 block wrap-break-word text-[11px] text-mute",
-										children: owned
-									}),
-									inCart && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "mt-1 block text-[11px] text-lime",
-										children: "Trong giỏ hàng"
-									}),
-									status.kind !== "available" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: `mt-1 block text-[11px] ${status.kind === "owned" ? "text-ok" : "text-mute"}`,
-										children: status.label
-									}),
-									price != null && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-										className: "mt-1 flex items-center gap-1 text-[11px] text-coin",
-										children: [
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Coin, { size: 13 }),
-											formatNumber(price),
-											" xu"
-										]
-									})
-								]
-							})]
+						const rules = info.rules;
+						const amount = checked ? selected.get(child.key) : option.line.amount;
+						const subtotal = checked ? subtotalFor(info, amount) : price;
+						const unit = priceUnitLabel(rules, info.display?.unit);
+						return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: `min-w-0 space-y-2 rounded-lg border p-3 ${checked ? "border-lime bg-lime/10" : "border-line bg-bg"}`,
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+									title: status.message,
+									className: `flex min-w-0 items-start gap-2 ${available ? "cursor-pointer" : ""}`,
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+											type: "checkbox",
+											checked: checked || inCart,
+											disabled: !available,
+											onChange: () => toggle(option),
+											className: "mt-1 size-4 shrink-0 accent-lime"
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Tile, { p: info.display || child }),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+											className: "min-w-0 flex-1",
+											children: [
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: "block wrap-break-word text-xs font-bold",
+													children: child.name || child.key
+												}),
+												owned && !(status.kind === "owned" && child.owned === true) && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+													className: "mt-1 block wrap-break-word text-[11px] text-mute",
+													children: [owned, typeof child.owned === "number" && child.unit ? ` ${child.unit}` : ""]
+												}),
+												inCart && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: "mt-1 block text-[11px] text-lime",
+													children: "Trong giỏ hàng"
+												}),
+												status.kind !== "available" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: `mt-1 block text-[11px] ${status.kind === "owned" ? "text-ok" : "text-mute"}`,
+													children: status.label
+												}),
+												info.price != null && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+													className: "mt-1 flex flex-wrap items-center gap-1 text-[11px] text-coin",
+													children: [
+														/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Coin, { size: 13 }),
+														formatNumber(info.price),
+														" xu",
+														unit ? ` / ${unit}` : ""
+													]
+												})
+											]
+										})
+									]
+								}),
+								checked && rules?.quantity && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "space-y-1.5",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+											className: "text-[11px] text-mute",
+											children: [
+												rules.mode === "target" ? "Giá trị đích" : "Số lượng cộng thêm",
+												" · ",
+												formatNumber(rules.min),
+												"–",
+												formatNumber(rules.max),
+												" · Bước ",
+												formatNumber(rules.step)
+											]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)(QuantityPicker, {
+											compact: true,
+											label: `${child.name || child.key} — ${rules.mode === "target" ? "giá trị đích" : "số lượng"}`,
+											value: amount,
+											min: rules.min,
+											max: rules.max,
+											step: rules.step,
+											unit: info.display?.unit,
+											onChange: (value) => changeAmount(child.key, value, rules)
+										}),
+										rules.mode === "target" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+											className: "text-[11px] text-mute",
+											children: ["Tăng thêm: ", formatNumber(purchasedQuantity(rules, amount))]
+										})
+									]
+								}),
+								checked && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+									className: "text-right text-xs font-bold text-coin",
+									children: [
+										"Thành tiền: ",
+										subtotal == null ? "—" : formatNumber(subtotal),
+										" xu"
+									]
+								})
+							]
 						}, child.key);
 					}), !visible.length && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 						className: "p-4 text-center text-xs text-mute sm:col-span-2",
@@ -687,7 +758,7 @@ function FixedOptionsDialog({ item, category, tabs, user, entries = [], maxQuant
 								variant: "quiet",
 								size: "sm",
 								disabled: !selected.size,
-								onClick: () => setSelected(/* @__PURE__ */ new Set()),
+								onClick: () => setSelected(/* @__PURE__ */ new Map()),
 								children: "Bỏ chọn tất cả"
 							})]
 						}),
@@ -700,7 +771,7 @@ function FixedOptionsDialog({ item, category, tabs, user, entries = [], maxQuant
 								className: "flex items-center gap-1 font-bold text-coin",
 								children: [
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Coin, { size: 16 }),
-									formatNumber(selectedTotal),
+									Number.isSafeInteger(selectedTotal) ? formatNumber(selectedTotal) : "—",
 									" xu"
 								]
 							})]
@@ -1011,7 +1082,7 @@ function SingleOptionDialog({ item, category, tabs, user, entries = [], editLine
 	});
 }
 function BuyDialog(props) {
-	if (!props.editLine && hasFixedMultipleOptions(props.item)) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(FixedOptionsDialog, { ...props });
+	if (!props.editLine && hasMultipleOptions(props.item)) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(MultipleOptionsDialog, { ...props });
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SingleOptionDialog, { ...props });
 }
 // src/features/shop/CartDialog.jsx
@@ -1414,7 +1485,7 @@ function ProductItem({ p, poor, cartQuantity = 0, onBuy, maxQuantity = 100, now 
 						}), status.label]
 					}) : grouped ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 						className: "text-xs font-semibold text-mute",
-						children: "Chọn loại"
+						children: nodeType(p) === "multiple" ? "Chọn nhiều loại" : "Chọn một loại"
 					}) : hasValidPrice(p) && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
 						className: `flex min-w-0 flex-wrap items-center gap-1 text-xs font-bold tabular-nums ${poor ? "text-mute" : "text-coin"}`,
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {

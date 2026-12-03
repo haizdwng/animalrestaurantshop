@@ -1,4 +1,4 @@
-import { fn as createReactComponent } from "./index.js";
+import { pn as createReactComponent } from "./index.js";
 /**
 * @license @tabler/icons-react v3.55.0 - MIT
 *

@@ -1,4 +1,4 @@
-import { Ut as Pager, bn as require_react, fn as createReactComponent, mn as require_jsx_runtime, xn as __toESM } from "./index.js";
+import { Sn as __toESM, Wt as Pager, hn as require_jsx_runtime, pn as createReactComponent, xn as require_react } from "./index.js";
 /**
 * @license @tabler/icons-react v3.55.0 - MIT
 *
