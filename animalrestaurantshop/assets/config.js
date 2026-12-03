@@ -1,4 +1,4 @@
-import { fn as createReactComponent, n as compareByTime } from "./index.js";
+import { n as compareByTime, pn as createReactComponent } from "./index.js";
 import { t as IconUser } from "./IconUser.js";
 /**
 * @license @tabler/icons-react v3.55.0 - MIT

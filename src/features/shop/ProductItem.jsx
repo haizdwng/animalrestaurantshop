@@ -1,7 +1,7 @@
 import { IconCheck, IconChevronRight, IconClock, IconLock, IconPlus, IconShoppingCart } from '@tabler/icons-react';
 import { formatNumber } from '@/shared/library/format';
 import { Badge, Coin } from '@/shared/components/ui';
-import { hasOptions, hasValidPrice, inspectPath, nodePurchaseStatus, ownedLabel, priceUnitLabel } from '@/features/shop/cartUtils';
+import { hasOptions, hasValidPrice, nodeType, inspectPath, nodePurchaseStatus, ownedLabel, priceUnitLabel } from '@/features/shop/cartUtils';
 import Tile from '@/features/shop/Tile';
 
 export default function ProductItem({ p, poor, cartQuantity = 0, onBuy, maxQuantity = 100, now = Date.now() }) {
@@ -44,7 +44,7 @@ export default function ProductItem({ p, poor, cartQuantity = 0, onBuy, maxQuant
               <span title={status.message} className={`flex items-center gap-1 text-xs font-semibold ${status.kind === 'owned' ? 'text-ok' : 'text-mute'}`}>
                 <StatusIcon size={14} className='shrink-0' />{status.label}
               </span>
-            ) : grouped ? <span className='text-xs font-semibold text-mute'>Chọn loại</span> : hasValidPrice(p) && (
+            ) : grouped ? <span className='text-xs font-semibold text-mute'>{nodeType(p) === 'multiple' ? 'Chọn nhiều loại' : 'Chọn một loại'}</span> : hasValidPrice(p) && (
               <span className={`flex min-w-0 flex-wrap items-center gap-1 text-xs font-bold tabular-nums ${poor ? 'text-mute' : 'text-coin'}`}>
                 <span className='flex items-center gap-1'><Coin size={15} />{formatNumber(p.price)}</span>
                 {priceUnit && <span className='text-[10px] font-medium text-mute'>/ {priceUnit}</span>}

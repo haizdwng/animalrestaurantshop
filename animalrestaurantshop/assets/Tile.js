@@ -1,4 +1,4 @@
-import { bn as require_react, mn as require_jsx_runtime, rn as API_BASE_URL, vt as nodeOptions, xn as __toESM, zt as Skeleton } from "./index.js";
+import { Bt as Skeleton, Sn as __toESM, hn as require_jsx_runtime, in as API_BASE_URL, vt as nodeOptions, xn as require_react } from "./index.js";
 // src/features/shop/shopUtilities.js
 var import_react = /* @__PURE__ */ __toESM(require_react(), 1);
 var initials = (name) => String(name || "").trim().split(/\s+/).filter(Boolean).slice(0, 2).map((word) => Array.from(word)[0]).join("").toUpperCase();

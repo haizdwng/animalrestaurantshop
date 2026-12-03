@@ -9,7 +9,7 @@ import {
   leafPaths,
   pathKeys,
   hasOptions,
-  hasFixedMultipleOptions,
+  hasMultipleOptions,
   inspectPath,
   pathPurchaseStatus,
   ownedLabel,
@@ -26,7 +26,7 @@ import {
 import QuantityPicker from '@/features/shop/QuantityPicker';
 import ShopNodeSelector from '@/features/shop/ShopNodeSelector';
 import Tile from '@/features/shop/Tile';
-import FixedOptionsDialog from '@/features/shop/FixedOptionsDialog';
+import MultipleOptionsDialog from '@/features/shop/MultipleOptionsDialog';
 
 const idFor = (path) => JSON.stringify(path);
 
@@ -175,8 +175,8 @@ function SingleOptionDialog({ item, category, tabs, user, entries = [], editLine
 };
 
 export default function BuyDialog(props) {
-  if (!props.editLine && hasFixedMultipleOptions(props.item)) {
-    return <FixedOptionsDialog {...props} />;
+  if (!props.editLine && hasMultipleOptions(props.item)) {
+    return <MultipleOptionsDialog {...props} />;
   };
 
   return <SingleOptionDialog {...props} />;

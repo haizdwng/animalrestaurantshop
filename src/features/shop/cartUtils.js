@@ -7,27 +7,12 @@ const fail = (message) => {
   throw new Error(message);
 };
 
-const ACTION_MODES = new Map([
-  ...['letter', 'frame', 'specialty_fish', 'battle_order', 'building'].map(type => [type, 'fixed']),
-  ...['set_data', 'musician', 'doll', 'film'].map(type => [type, 'target']),
-  ...[
-    'add_data',
-    'take_out_food',
-    'fish',
-    'seed',
-    'sprinkler',
-    'flower',
-    'vegetable_seed',
-    'vegetable',
-    'card',
-    'terrace_prop',
-    'pet_consumable'
-  ].map(type => [type, 'increment'])
-]);
+const VALID_ACTION_MODES = new Set(['fixed', 'target', 'increment']);
 
 export function operationFor(action) {
-  const mode = ACTION_MODES.get(action?.type);
-  if (!mode || !object(action.params)) fail('Nghiệp vụ chưa được hỗ trợ');
+  const mode = action?.mode;
+  if (!object(action) || typeof action.type !== 'string' || !action.type.trim()
+    || !VALID_ACTION_MODES.has(mode) || !object(action.params)) fail('Action hoặc mode không hợp lệ');
 
   if (action.type === 'building' && (!own(action.params, 'value')
     || !nonnegative(action.params.value)
@@ -90,7 +75,12 @@ export const canonical = (v) => Array.isArray(v)
   : object(v) ? Object.fromEntries(Object.keys(v).sort().map(k => [k, canonical(v[k])])) : v;
 
 export const signature = (v) => JSON.stringify(canonical(v));
-export const nodeType = (v) => v?.type ?? (v?.options?.length ? null : 'default');
+export const nodeType = (v) => {
+  if (v?.type === 'select') return ['single', 'multiple'].includes(v.mode) ? v.mode : null;
+  if ((v?.type === 'default' || v?.type == null) && v?.mode == null && !v?.options?.length) return 'default';
+
+  return null;
+};
 export const nodeOptions = (v) => Array.isArray(v?.options) ? v.options : [];
 export const hasOptions = (v) => nodeOptions(v).length > 0;
 export const hasValidPrice = (v) => nonnegative(v?.price);
@@ -106,10 +96,18 @@ export const ownedLabel = (v) => typeof v?.owned === 'boolean'
     : typeof v?.owned === 'string' && v.owned.trim() ? `Đang sở hữu: ${v.owned}` : '';
 
 function normalizeNode(source, depth = 0) {
-  if (Array.isArray(source) && source.length === 2 && typeof source[0] === 'string'
+  if (depth > 0 && Array.isArray(source) && source.length === 2 && typeof source[0] === 'string'
     && source[1]?.key === source[0]) source = source[1];
   if (!object(source) || typeof source.key !== 'string' || !source.key.trim() || depth > 62) fail('Cấu hình vật phẩm không hợp lệ');
   if (source.options != null && !Array.isArray(source.options)) fail('Options phải là mảng');
+  const kind = nodeType(source);
+  if (!kind || (depth === 0 && source.type == null)) fail('Type hoặc mode lựa chọn không hợp lệ');
+  if (kind === 'default') {
+    if (source.options?.length) fail('Vật phẩm trực tiếp không được chứa options');
+    operationFor(source.action);
+  } else if (!source.options?.length || source.action != null) {
+    fail('Nhóm lựa chọn phải có options và không có action trực tiếp');
+  };
   const node = { ...source, options: (source.options ?? []).map(v => normalizeNode(v, depth + 1)) };
   const unique = new Map();
 
@@ -206,6 +204,19 @@ export function quantityRules(path, fallbackMax = 100) {
   const mode = operationFor(action);
   const fixed = mode === 'fixed';
   const priceStep = leaf.step ?? null;
+  if (fixed) {
+    const allowed = path.every(node => node.max !== 0 && node.limit !== 0);
+    return {
+      min: 1,
+      max: allowed ? 1 : 0,
+      step: 1,
+      priceStep,
+      quantity: false,
+      fixed: true,
+      mode,
+      current: 0
+    };
+  };
   const current = mode === 'target' ? leaf.owned : 0;
   if (!nonnegative(current) || (mode === 'target' && current === Number.MAX_SAFE_INTEGER)) fail('Giá trị hiện tại không hợp lệ');
   const declaredMin = Math.max(1, ...path.map(n => n.min ?? 1));
@@ -539,18 +550,9 @@ export function putInCart(cart, line, tabs, accountLimit = 100, now = Date.now()
   return putManyInCart(cart, [line], tabs, accountLimit, now);
 };
 
-export function hasFixedMultipleOptions(node) {
-  if (nodeType(node) !== 'multiple' || !hasOptions(node)) return false;
-
-  return nodeOptions(node).every((child) => {
-    if (nodeType(child) !== 'default' || hasOptions(child)) return false;
-
-    try {
-      return operationFor(child.action) === 'fixed';
-    } catch {
-      return false;
-    };
-  });
+export function hasMultipleOptions(node) {
+  return nodeType(node) === 'multiple' && hasOptions(node)
+    && nodeOptions(node).every(child => nodeType(child) === 'default' && !hasOptions(child));
 };
 
 export const removeCategoryFromCart = (cart, category) => cart.filter(e => e.category !== category);
