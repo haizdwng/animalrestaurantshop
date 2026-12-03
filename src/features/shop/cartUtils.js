@@ -96,8 +96,6 @@ export const ownedLabel = (v) => typeof v?.owned === 'boolean'
     : typeof v?.owned === 'string' && v.owned.trim() ? `Đang sở hữu: ${v.owned}` : '';
 
 function normalizeNode(source, depth = 0) {
-  if (depth > 0 && Array.isArray(source) && source.length === 2 && typeof source[0] === 'string'
-    && source[1]?.key === source[0]) source = source[1];
   if (!object(source) || typeof source.key !== 'string' || !source.key.trim() || depth > 62) fail('Cấu hình vật phẩm không hợp lệ');
   if (source.options != null && !Array.isArray(source.options)) fail('Options phải là mảng');
   const kind = nodeType(source);

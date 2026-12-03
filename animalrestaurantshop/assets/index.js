@@ -16921,7 +16921,6 @@ var hasValidPrice = (v) => nonnegative(v?.price);
 var ownedValue = (v) => typeof v === "boolean" ? v : typeof v === "number" && Number.isFinite(v) ? v > 0 : typeof v === "string" ? !!v.trim() : null;
 var ownedLabel = (v) => typeof v?.owned === "boolean" ? v.owned ? "Đã sở hữu" : "Chưa sở hữu" : typeof v?.owned === "number" && Number.isFinite(v.owned) ? `Đang có: ${v.owned.toLocaleString("vi-VN")}` : typeof v?.owned === "string" && v.owned.trim() ? `Đang sở hữu: ${v.owned}` : "";
 function normalizeNode(source, depth = 0) {
-	if (depth > 0 && Array.isArray(source) && source.length === 2 && typeof source[0] === "string" && source[1]?.key === source[0]) source = source[1];
 	if (!object(source) || typeof source.key !== "string" || !source.key.trim() || depth > 62) fail("Cấu hình vật phẩm không hợp lệ");
 	if (source.options != null && !Array.isArray(source.options)) fail("Options phải là mảng");
 	const kind = nodeType(source);
