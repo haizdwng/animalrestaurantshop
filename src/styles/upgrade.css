@@ -1,47 +1,115 @@
-/* Shared responsive controls; preserve the current Tailwind theme and shimmer. */
+/* Shared UI system: retain the application's dark/lime palette. */
 :root {
   accent-color: var(--color-lime);
-  --ui-focus: 0 0 0 3px color-mix(in srgb, var(--color-lime) 25%, transparent);
+  --ui-radius-small: .7rem;
+  --ui-radius: 1rem;
+  --ui-radius-large: 1.25rem;
+  --ui-focus: 0 0 0 3px color-mix(in srgb, var(--color-lime) 23%, transparent);
+  --ui-shadow: 0 18px 56px rgb(0 0 0 / 42%);
 }
 
 @layer base {
-  input[type='checkbox'], input[type='radio'], input[type='range'] {
-    accent-color: var(--color-lime);
-  }
-
-  input[type='checkbox'], input[type='radio'] {
-    cursor: pointer;
+  html { scroll-padding-top: calc(var(--app-header-h, 3.5rem) + 1rem); }
+  body { min-width: 0; }
+  button, input, select, textarea { max-width: 100%; }
+  :where(input, select, textarea):disabled { cursor: not-allowed; }
+  :where(main, section, article, aside, header, footer) { min-width: 0; }
+  :where(pre) { max-width: 100%; overflow: auto; }
+  :where(input[type='checkbox'], input[type='radio']) {
+    appearance: none;
+    display: inline-grid;
+    place-content: center;
+    width: 1.125rem;
+    height: 1.125rem;
     flex-shrink: 0;
+    vertical-align: middle;
+    border: 1px solid var(--color-mute);
+    background-color: var(--color-bg);
+    cursor: pointer;
+    transition: background-color var(--ui-transition), border-color var(--ui-transition);
   }
-
+  input[type='checkbox'] { border-radius: .3rem; }
+  input[type='radio'] { border-radius: 50%; }
+  :where(input[type='checkbox'], input[type='radio']):checked {
+    background-color: var(--color-lime);
+    border-color: var(--color-lime);
+  }
+  input[type='checkbox']:checked::before {
+    content: '';
+    width: .55rem;
+    height: .31rem;
+    border-bottom: 2px solid var(--color-bg);
+    border-left: 2px solid var(--color-bg);
+    transform: translateY(-1px) rotate(-45deg);
+  }
+  input[type='checkbox']:indeterminate { background: var(--color-lime); border-color: var(--color-lime); }
+  input[type='checkbox']:indeterminate::before { content: ''; width: .58rem; height: 2px; background: var(--color-bg); }
+  input[type='radio']:checked::before { content: ''; width: .48rem; height: .48rem; border-radius: 50%; background: var(--color-bg); }
+  :where(input[type='checkbox'], input[type='radio']):disabled { opacity: .45; cursor: not-allowed; }
   input[type='range'] {
+    appearance: none;
     min-width: 0;
+    height: 1.75rem;
+    background: transparent;
+    cursor: pointer;
     touch-action: pan-y;
   }
-
-  input:disabled, select:disabled, textarea:disabled { cursor: not-allowed; }
+  input[type='range']::-webkit-slider-runnable-track { height: .35rem; background: var(--color-line); border-radius: 999px; }
+  input[type='range']::-webkit-slider-thumb { appearance: none; width: 1.125rem; height: 1.125rem; margin-top: -.3875rem; background: var(--color-lime); border: 2px solid var(--color-bg); border-radius: 50%; }
+  input[type='range']::-moz-range-track { height: .35rem; background: var(--color-line); border-radius: 999px; }
+  input[type='range']::-moz-range-thumb { width: 1rem; height: 1rem; background: var(--color-lime); border: 2px solid var(--color-bg); border-radius: 50%; }
+  input[type='range']:disabled { cursor: not-allowed; opacity: .4; }
   [role='dialog'] { overscroll-behavior: contain; }
-
   @media (max-width: 767px) {
     html { scrollbar-gutter: auto; }
-    body { min-width: 0; }
-    /* Keep numeric/text fields at 16px on iOS even when utility classes use text-sm. */
-    .ui-control input:not([type='checkbox']):not([type='radio']):not([type='range']),
-    .ui-control:is(select, textarea) { font-size: 16px !important; }
+    :where(input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='color']):not([type='file']), textarea, select) { font-size: 16px !important; }
     [role='tablist'] { scroll-padding-inline: .5rem; }
+  }
+  @media (forced-colors: active) {
+    input[type='checkbox'], input[type='radio'], input[type='range'] { appearance: auto; }
+    input[type='checkbox']::before, input[type='radio']::before { display: none; }
   }
 }
 
 @layer components {
-  .ui-card, .ui-panel { min-width: 0; }
-  .ui-control[data-field-disabled='true'], .ui-control:disabled {
-    opacity: .7;
-    border-color: var(--color-line);
-  }
-  .ui-control:focus-within { border-color: var(--color-lime); box-shadow: var(--ui-focus); }
-  .ui-nav-item[aria-current='page'], .ui-nav-item[aria-selected='true'] {
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-lime) 15%, transparent);
-  }
+  .ui-card, .ui-panel { min-width: 0; border-color: color-mix(in srgb, var(--color-line) 88%, transparent); }
+  .ui-card { box-shadow: 0 2px 12px rgb(0 0 0 / 12%); }
+  .ui-control { min-width: 0; }
+  .ui-control[data-field-disabled='true'], .ui-control:disabled { opacity: .65; border-color: var(--color-line); }
+  .ui-control:focus-within, .ui-control:focus-visible, .ui-control[aria-expanded='true'] { border-color: var(--color-lime); box-shadow: var(--ui-focus); outline: none; }
+  .ui-control[data-invalid='true'] { border-color: var(--color-bad); }
+  .ui-control[data-invalid='true']:focus-within { box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-bad) 19%, transparent); }
   .ui-control input:focus-visible { outline: none; }
+  .ui-button { font-weight: 700; transition: background-color var(--ui-transition), border-color var(--ui-transition), box-shadow var(--ui-transition), transform var(--ui-transition); }
+  .ui-button:not(:disabled):active { transform: translateY(1px); }
+  .ui-button:disabled { filter: none; }
+  .ui-nav-item { border: 1px solid transparent; }
+  .ui-nav-item[aria-current='page'], .ui-nav-item[aria-selected='true'] {
+    background: color-mix(in srgb, var(--color-lime) 8%, var(--color-panel));
+    border-color: color-mix(in srgb, var(--color-lime) 28%, var(--color-line));
+    color: var(--color-lime);
+  }
+  .ui-category-nav .ui-nav-item { min-height: 2.5rem; }
+  .ui-page-input[aria-invalid='true'] { border-color: var(--color-bad); }
+  .ui-pager { min-height: 2.75rem; }
+  .ui-dialog { box-shadow: var(--ui-shadow); }
+  .ui-dialog-body { scrollbar-width: thin; scrollbar-color: var(--color-line) transparent; }
+  .ui-floating { scrollbar-width: thin; scrollbar-color: var(--color-line) transparent; }
+  .ui-product { transition: background-color var(--ui-transition), border-color var(--ui-transition), box-shadow var(--ui-transition); }
+  .ui-product:hover { box-shadow: 0 4px 16px rgb(0 0 0 / 20%); }
   .ui-card img, .ui-panel img { max-width: 100%; }
+  .ui-quantity:focus-within { box-shadow: var(--ui-focus); }
+}
+
+@media (max-width: 639px) {
+  .ui-dialog { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+  .ui-toolbar .ui-pager { justify-content: space-between; }
+  .ui-pager .ui-page-input { font-size: 16px !important; }
+}
+
+@layer components {
+  .ui-toolbar > * { min-width: 0; }
+  .ui-toolbar .ui-pager > div { flex-shrink: 0; }
+  .ui-dialog header > h2 { overflow-wrap: anywhere; }
+  .ui-select[aria-expanded='true'] { color: var(--color-fg); }
 }

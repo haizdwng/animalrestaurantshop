@@ -8,11 +8,11 @@ export default function ShopSkeleton() {
       <ShopToolbarSkeleton />
       <div className='mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-panel px-3 py-2.5'>
         <Skeleton className='h-3 w-52 max-w-full' />
-        <Skeleton className='h-8 w-36' />
+        <Skeleton className='h-9 w-40' />
       </div>
       <ul className='grid gap-3 grid-cols-[repeat(auto-fill,minmax(min(100%,17rem),1fr))]'>
         {Array.from({ length: PAGE_SIZE }, (_, index) => (
-          <li key={index} className='ui-panel flex min-h-32 flex-col gap-3 p-3'>
+          <li key={index} className='ui-panel ui-product flex h-full min-h-36 flex-col gap-3 p-3.5'>
             <div className='flex min-w-0 flex-1 items-start gap-3'>
               <Skeleton className='size-12 shrink-0 rounded-xl' />
               <div className='min-w-0 flex-1 space-y-2'>
@@ -23,7 +23,7 @@ export default function ShopSkeleton() {
             </div>
             <div className='flex items-center justify-between border-t border-line/70 pt-2'>
               <Skeleton className='h-4 w-24' />
-              <Skeleton className='size-8' />
+              <Skeleton className='size-9' />
             </div>
           </li>
         ))}

@@ -21,7 +21,7 @@ export default function CartDialog({
     && Number.isSafeInteger(total) && entries.length <= 5000;
 
   return (
-    <Dialog open={open} title='Giỏ hàng' onClose={onClose}>
+    <Dialog open={open} title='Giỏ hàng' onClose={onClose} size='lg'>
       <div className='space-y-3'>
         <div className='flex flex-wrap items-center justify-between gap-3'>
           <p className='text-[11px] text-mute'>{formatNumber(entries.length)} dòng · {formatNumber(cartCount(entries))} vật phẩm</p>

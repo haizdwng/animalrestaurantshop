@@ -1,5 +1,5 @@
 import '@/styles/upgrade.css';
-import { lazy, Suspense, useEffect, useSyncExternalStore } from 'react';
+import { lazy, Suspense, useEffect, useState, useSyncExternalStore } from 'react';
 import { Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { Toaster } from '@/shared/components/ui';
 import { getPendingCoinRequestCount, getPendingRequestCount, isAdmin, subscribeToRequests } from '@/shared/library/api';
@@ -8,6 +8,7 @@ import { DEFAULT_TAB, getNavigationItemsForRole, getLoginDestination, getRequest
 import AppHeader from '@/shared/components/layout/AppHeader';
 import BottomNav from '@/shared/components/layout/BottomNav';
 import BootScreen from '@/shared/components/layout/BootScreen';
+import CommandDialog from '@/shared/components/layout/CommandDialog';
 import useSession from '@/shared/hooks/useSession';
 import useShop from '@/shared/hooks/useShop';
 import useCheckin from '@/shared/hooks/useCheckin';
@@ -42,6 +43,7 @@ function AdminPlayerRoute() {
 
 function AppContent() {
   const session = useSession();
+  const [commandOpen, setCommandOpen] = useState(false);
   const { status, user, setUser, refreshUser } = session;
   const location = useLocation();
   const navigate = useNavigate();
@@ -64,6 +66,20 @@ function AppContent() {
     document.addEventListener('submit', preventDuplicateSubmit, true);
     return () => document.removeEventListener('submit', preventDuplicateSubmit, true);
   }, []);
+
+  useEffect(() => {
+    if (status !== 'authed') { setCommandOpen(false); return; }
+    const keyDown = (event) => {
+      if (!(event.ctrlKey || event.metaKey) || event.altKey || event.key.toLowerCase() !== 'k' || event.repeat || event.target.closest?.('.monaco-editor')) return;
+      if (document.querySelector('[data-dialog-layer]')) return;
+      event.preventDefault();
+      setCommandOpen(true);
+    };
+    document.addEventListener('keydown', keyDown);
+    return () => document.removeEventListener('keydown', keyDown);
+  }, [status]);
+
+  useEffect(() => setCommandOpen(false), [location.pathname]);
 
   if (status === 'checking') {
     return (
@@ -106,13 +122,15 @@ function AppContent() {
         nav={navigationItems}
         current={activeTab}
         onNavigate={(next) => navigate(`/${next}`)}
+        onCommand={() => setCommandOpen(true)}
         coins={user.coins}
         syncing={pendingRequestCount > 0}
         coinSyncing={pendingCoinRequestCount > 0}
         onRefresh={() => refreshUser({ coin: true })}
         badgeKeys={checkin.showBadge ? ['user'] : []}
       />
-      <main className='mx-auto w-full max-w-6xl'>
+      <a href='#main-content' onClick={(event) => { event.preventDefault(); document.getElementById('main-content')?.focus(); }} className='sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-40 focus:rounded-lg focus:bg-lime focus:p-3 focus:text-bg'>Bỏ qua điều hướng</a>
+      <main id='main-content' tabIndex={-1} className='mx-auto w-full max-w-7xl outline-none'>
         <RouteBoundary resetKey={location.pathname}>
           <Suspense fallback={<PageLoading />}>
             <Routes>
@@ -154,6 +172,7 @@ function AppContent() {
           </Suspense>
         </RouteBoundary>
       </main>
+      <CommandDialog open={commandOpen} nav={navigationItems} tabs={shop.tabs || []} current={location.pathname} onClose={() => setCommandOpen(false)} onNavigate={navigate} />
       <BottomNav
         nav={navigationItems}
         current={activeTab}

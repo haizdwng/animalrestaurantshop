@@ -1,7 +1,7 @@
 import { useId, useState } from 'react';
 import { IconEye, IconEyeOff } from '@tabler/icons-react';
 
-export default function Field({ label, right, error, hint, className = '', type = 'text', ...props }) {
+export default function Field({ label, right, error, hint, className = '', type = 'text', inputClassName = '', ...props }) {
   const generatedId = useId();
   const id = props.id || `input-${generatedId}`;
   const [visible, setVisible] = useState(false);
@@ -12,11 +12,11 @@ export default function Field({ label, right, error, hint, className = '', type 
     <div className={`min-w-0 ${className}`}>
       {(label || hint) && (
         <div className='mb-1.5 flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1'>
-          {label && <label htmlFor={id} className='text-xs font-semibold text-fg'>{label}</label>}
+          {label && <label htmlFor={id} className='text-xs font-semibold text-fg'>{label}{props.required && <span aria-hidden='true' className='ml-1 text-lime'>*</span>}</label>}
           {hint && <span id={`${id}-hint`} className='min-w-0 wrap-break-word text-[11px] text-mute'>{hint}</span>}
         </div>
       )}
-      <div className={`ui-control flex min-w-0 items-center ${error ? 'border-bad! focus-within:shadow-none' : ''}`} data-field-disabled={props.disabled || undefined}>
+      <div className={`ui-control flex min-w-0 items-center ${error ? 'border-bad! focus-within:shadow-none' : ''}`} data-field-disabled={props.disabled || undefined} data-invalid={Boolean(error) || undefined}>
         <input
           {...props}
           id={id}
@@ -24,7 +24,7 @@ export default function Field({ label, right, error, hint, className = '', type 
           type={password && visible ? 'text' : type}
           aria-invalid={Boolean(error) || props['aria-invalid'] || undefined}
           aria-describedby={description}
-          className='min-h-11 w-0 min-w-0 flex-1 rounded-lg bg-transparent px-3 py-2.5 text-sm leading-snug outline-none placeholder:text-mute/60'
+          className={`min-h-11 w-0 min-w-0 flex-1 rounded-lg bg-transparent px-3 py-2.5 text-sm leading-snug outline-none placeholder:text-mute/60 ${inputClassName}`}
         />
         {password && (
           <button

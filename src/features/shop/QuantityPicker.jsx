@@ -22,7 +22,7 @@ export default function QuantityPicker({ value, label = 'Số lượng', min = 1
   return (
     <div className='min-w-0'>
       {!compact && <p className='mb-1.5 text-[11px] font-medium text-mute'>{label}{unit ? ` (${unit})` : ''} · Tối thiểu {format(min)} · Bước {format(step)} · Tối đa {format(max)}</p>}
-      <div className={`flex items-stretch overflow-hidden rounded-lg border bg-bg focus-within:border-lime ${invalid ? 'border-bad' : 'border-line'} ${compact ? 'h-10' : 'h-12'}`}>
+      <div className={`ui-quantity flex items-stretch overflow-hidden rounded-lg border bg-bg focus-within:border-lime ${invalid ? 'border-bad' : 'border-line'} ${compact ? 'h-10' : 'h-12'}`}>
         <button
           type='button'
           aria-label='Giảm số lượng'
@@ -78,6 +78,7 @@ export default function QuantityPicker({ value, label = 'Số lượng', min = 1
           value={clampCartQuantity(value, max, min, step)}
           disabled={locked}
           onChange={(event) => change(event.target.value)}
+          aria-valuetext={`${value}${unit ? ` ${unit}` : ''}`}
           className='mt-3 w-full cursor-pointer accent-lime'
         />
       )}

@@ -1,37 +1,21 @@
-import { Sn as __toESM, en as Button, hn as require_jsx_runtime, xn as require_react } from "./index.js";
+import { Cn as require_jsx_runtime } from "./index.js";
 // src/features/administration/Head.jsx
-var import_react = /* @__PURE__ */ __toESM(require_react(), 1);
 var import_jsx_runtime = require_jsx_runtime();
-function renderIconActions(element) {
-	if (!(0, import_react.isValidElement)(element)) return element;
-	if (element.type === Button) {
-		const icon = import_react.Children.toArray(element.props.children).find(import_react.isValidElement);
-		const label = element.props["aria-label"];
-		if (!icon || !label) return element;
-		return (0, import_react.cloneElement)(element, {
-			title: element.props.title || label,
-			className: "size-9! shrink-0 p-0!",
-			children: icon
-		});
-	}
-	if (element.props.children === void 0) return element;
-	return (0, import_react.cloneElement)(element, void 0, import_react.Children.map(element.props.children, renderIconActions));
-}
 function Head({ title, sub, children }) {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", {
-		className: "flex min-w-0 items-center justify-between gap-3",
+		className: "flex min-w-0 flex-wrap items-start justify-between gap-3",
 		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			className: "min-w-0 flex-1 space-y-1",
+			className: "min-w-0 flex-[1_1_12rem] space-y-1",
 			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
-				className: "ui-heading",
+				className: "ui-heading wrap-break-word",
 				children: title
 			}), sub && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-				className: "ui-description",
+				className: "ui-description wrap-break-word",
 				children: sub
 			})]
 		}), children && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-			className: "flex shrink-0 items-center gap-2",
-			children: renderIconActions(children)
+			className: "flex min-w-0 flex-wrap items-center gap-2",
+			children
 		})]
 	});
 }

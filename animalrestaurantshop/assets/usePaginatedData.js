@@ -1,4 +1,4 @@
-import { Sn as __toESM, Wt as Pager, hn as require_jsx_runtime, pn as createReactComponent, xn as require_react } from "./index.js";
+import { An as __toESM, Cn as require_jsx_runtime, Jt as pageBounds, kn as require_react, qt as Pager, xn as createReactComponent } from "./index.js";
 /**
 * @license @tabler/icons-react v3.55.0 - MIT
 *
@@ -20,15 +20,14 @@ function usePaginatedData(list, resetKey) {
 		key: resetKey,
 		page: 1
 	});
-	const total = list?.length || 0;
-	const pages = Math.max(1, Math.ceil(total / 10));
-	const page = state.key === resetKey ? Math.min(state.page, pages) : 1;
-	if (state.key !== resetKey || state.page !== page) setState({
+	const data = Array.isArray(list) ? list : [];
+	const { page, pages, start, end, total } = pageBounds(data.length, 10, Object.is(state.key, resetKey) ? state.page : 1);
+	if (!Object.is(state.key, resetKey) || state.page !== page) setState({
 		key: resetKey,
 		page
 	});
 	return {
-		rows: list?.slice((page - 1) * 10, page * 10) ?? [],
+		rows: data.slice(start, end),
 		pager: total > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Pager, {
 			page,
 			pages,
@@ -36,9 +35,12 @@ function usePaginatedData(list, resetKey) {
 			total,
 			onPage: (next) => setState({
 				key: resetKey,
-				page: Math.max(1, Math.min(next, pages))
+				page: pageBounds(total, 10, next).page
 			})
-		})
+		}),
+		page,
+		pages,
+		total
 	};
 }
 export { IconPencil as n, usePaginatedData as t };

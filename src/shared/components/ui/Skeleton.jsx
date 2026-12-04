@@ -25,7 +25,7 @@ export function RowSkeleton({ kind = 'list', w = 'w-2/5', lead = true, trail = n
         </div>
         <Skeleton className={`h-2.5 ${giftcode ? 'w-4/5' : 'w-3/5'}`} />
         {friend && <Skeleton className='h-2.5 w-20' />}
-        {user && <Skeleton className='h-3 w-16 sm:hidden' />}
+        {(user || giftcode) && <Skeleton className='h-3 w-16 sm:hidden' />}
       </div>
       {(user || giftcode) && <div className='hidden shrink-0 items-center gap-1.5 sm:flex'><Skeleton className='size-3.5 rounded-sm' /><Skeleton className='h-3.5 w-16' /></div>}
       {trail}
@@ -36,12 +36,14 @@ export function RowSkeleton({ kind = 'list', w = 'w-2/5', lead = true, trail = n
 
 export function PagerSkeleton() {
   return (
-    <nav aria-hidden='true' className='flex flex-wrap items-center justify-between gap-2 text-xs'>
-      <Skeleton className='h-3 w-24' />
-      <div className='flex items-center gap-1.5'>
-        <Skeleton className='size-9 rounded-lg' />
-        <Skeleton className='h-3 w-14' />
-        <Skeleton className='size-9 rounded-lg' />
+    <nav aria-hidden='true' className='ui-pager flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-1'>
+      <Skeleton className='h-3 w-20' />
+      <div className='flex items-center gap-0.5 rounded-lg border border-line bg-panel p-0.5'>
+        <Skeleton className='hidden size-9 sm:block' />
+        <Skeleton className='size-9' />
+        <Skeleton className='mx-1 h-6 w-16' />
+        <Skeleton className='size-9' />
+        <Skeleton className='hidden size-9 sm:block' />
       </div>
     </nav>
   );

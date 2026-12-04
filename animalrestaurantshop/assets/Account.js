@@ -1,5 +1,5 @@
-const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/Avatar.js","assets/index.js","assets/index.css","assets/IconCheck.js","assets/IconTrash.js","assets/clipboard.js"])))=>i.map(i=>d[i]);
-import { $t as Field, B as changeOpenid, Bt as Skeleton, Ft as SearchInput, G as submitInvite, H as getFriendLink, Ht as Spinner, I as getTransaction, Jt as Menu, Kt as Select, L as getTransactions, Nt as Coin, P as cancelTransaction, Qt as toastError, Rt as PagerSkeleton, Sn as __toESM, U as openidOtp, V as getBuffetLink, Vt as ErrorState, W as redeemGiftCode, Xt as OtpButton, Yt as Dialog, Zt as toast, a as formatNumber, an as IconX, en as Button, hn as require_jsx_runtime, mn as Badge, n as compareByTime, nn as getPendingRequestCount, o as formatShortDateTime, pn as createReactComponent, q as updateUser, qt as SortSelect, r as formatDate, s as formatVietnameseDong, sn as IconRefresh, t as __vitePreload, xn as require_react, zt as RowSkeleton } from "./index.js";
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/Avatar.js","assets/index.js","assets/index.css","assets/IconTrash.js","assets/clipboard.js"])))=>i.map(i=>d[i]);
+import { An as __toESM, B as getTransactions, Cn as require_jsx_runtime, G as getFriendLink, Gt as Spinner, Ht as RowSkeleton, It as Coin, J as submitInvite, K as openidOtp, L as cancelTransaction, Qt as Menu, Rt as SearchInput, Sn as Badge, U as changeOpenid, Ut as Skeleton, Vt as PagerSkeleton, W as getBuffetLink, Wt as ErrorState, X as updateUser, Xt as Select, Zt as SortSelect, a as compareByTime, an as Button, c as formatNumber, en as Dialog, fn as IconRefresh, in as Field, kn as require_react, l as formatShortDateTime, nn as toast, o as formatDate, q as redeemGiftCode, rn as toastError, sn as getPendingRequestCount, t as __vitePreload, tn as OtpButton, u as formatVietnameseDong, un as IconX, xn as createReactComponent, z as getTransaction } from "./index.js";
 import { n as IconLock, r as IconCopy, t as copyText } from "./clipboard.js";
 import { i as validate, n as hasErrors, t as cleanOtp } from "./validate.js";
 import { t as StrengthBar } from "./StrengthBar.js";
@@ -591,40 +591,42 @@ var TX_SORTS = [
 	]
 ];
 // src/features/account/TransactionFilters.jsx
-function TransactionFilters({ list, statuses, q, onQ, status, onStatus, sort, onSort }) {
+function TransactionFilters({ list, statuses, q, onQ, status, onStatus, sort, onSort, pager, reload }) {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: "grid grid-cols-2 gap-2 border-b border-line p-3 sm:px-5",
+		className: "ui-toolbar flex flex-wrap items-center gap-2 border-b border-line p-3 sm:px-5",
 		children: [
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SearchInput, {
 				label: "Tìm giao dịch",
 				placeholder: "Tìm theo mã giao dịch…",
 				value: q,
 				onChange: onQ,
-				className: "col-span-2"
+				className: "min-w-0 flex-[1_1_12rem]"
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Select, {
 				label: "Lọc trạng thái",
 				Icon: IconFilter,
 				value: status,
 				onChange: onStatus,
+				className: "min-w-0 flex-[1_1_9rem] lg:max-w-44",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
 					value: "all",
 					children: "Tất cả trạng thái"
-				}), statuses.map((key) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("option", {
+				}), statuses.map((key) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
 					value: key,
-					children: [
-						STATUS[key]?.label || key,
-						" (",
-						(list || []).filter((transaction) => transaction.status === key).length,
-						")"
-					]
+					children: `${STATUS[key]?.label || key} (${(list || []).filter((transaction) => transaction.status === key).length})`
 				}, key))]
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SortSelect, {
 				sorts: TX_SORTS,
 				value: sort,
-				onChange: onSort
-			})
+				onChange: onSort,
+				className: "min-w-0 flex-[1_1_9rem] lg:max-w-40"
+			}),
+			pager && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "min-w-0",
+				children: pager
+			}),
+			reload
 		]
 	});
 }
@@ -812,7 +814,7 @@ function Transactions({ onPaid }) {
 	};
 	const emptyText = list?.length ? "Không tìm thấy giao dịch phù hợp" : "Chưa có giao dịch mua xu nào";
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-		className: "rounded-2xl border border-line bg-panel",
+		className: "ui-card",
 		children: [
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h3", {
 				className: "flex items-center gap-2 border-b border-line px-4 py-3 text-xs font-bold sm:px-5",
@@ -825,20 +827,10 @@ function Transactions({ onPaid }) {
 					list?.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 						className: "rounded bg-raise px-1.5 text-[10px] text-mute tabular-nums",
 						children: list.length
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
-						variant: "quiet",
-						size: "sm",
-						onClick: load,
-						requestAction: true,
-						disabled: loading,
-						"aria-label": "Làm mới",
-						className: "ml-auto size-9! px-2!",
-						children: loading ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Spinner, { size: 14 }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(IconRefresh, { size: 14 })
 					})
 				]
 			}),
-			(list?.length > 0 || !list && loading) && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TransactionFilters, {
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TransactionFilters, {
 				list,
 				statuses,
 				q,
@@ -846,7 +838,18 @@ function Transactions({ onPaid }) {
 				status,
 				onStatus: setStatus,
 				sort,
-				onSort: setSort
+				onSort: setSort,
+				pager: !list && loading ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PagerSkeleton, {}) : pager,
+				reload: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
+					variant: "ghost",
+					className: "size-11! p-0!",
+					onClick: load,
+					requestAction: true,
+					disabled: loading,
+					"aria-label": "Làm mới",
+					title: "Làm mới",
+					children: loading ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Spinner, { size: 17 }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(IconRefresh, { size: 17 })
+				})
 			}),
 			error && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 				role: "alert",
@@ -862,17 +865,14 @@ function Transactions({ onPaid }) {
 					children: "Thử lại"
 				})]
 			}),
-			!list && loading ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
+			!list && loading ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
 				"aria-busy": "true",
 				className: "divide-y divide-line",
 				children: Array.from({ length: 10 }, (_, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RowSkeleton, {
 					kind: "transaction",
 					w: SKELETON_WIDTHS[index % 3]
 				}, index))
-			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				className: "border-t border-line px-4 py-2.5 sm:px-5",
-				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PagerSkeleton, {})
-			})] }) : shown?.length ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
+			}) : shown?.length ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
 				className: "divide-y divide-line",
 				"aria-busy": loading,
 				children: rows.map((tx, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TransactionRow, {
@@ -885,10 +885,6 @@ function Transactions({ onPaid }) {
 			}) : !error && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 				className: "p-8 text-center text-xs text-mute",
 				children: emptyText
-			}),
-			pager && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				className: "border-t border-line px-4 py-2.5 sm:px-5",
-				children: pager
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ConfirmCancel, {
 				tx: confirm,
@@ -1342,7 +1338,31 @@ function LinkDialog({ request, title, open, onClose }) {
 	});
 }
 // src/features/account/Account.jsx
-var AvatarEditorDialog = (0, import_react.lazy)(() => __vitePreload(() => import("./Avatar.js"), __vite__mapDeps([0,1,2,3,4,5])));
+var AvatarEditorDialog = (0, import_react.lazy)(() => __vitePreload(() => import("./Avatar.js"), __vite__mapDeps([0,1,2,3,4])));
+function AvatarLoading({ onClose }) {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Dialog, {
+		open: true,
+		title: "Chỉnh sửa ảnh đại diện",
+		size: "full",
+		fullHeight: true,
+		onClose,
+		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			"aria-busy": "true",
+			"aria-label": "Đang tải trình chỉnh sửa ảnh",
+			className: "grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]",
+			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "space-y-3",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "mx-auto aspect-square w-full max-w-sm rounded-2xl" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "h-11 w-full" })]
+			}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "space-y-3",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "h-11 w-full" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "grid grid-cols-4 gap-2",
+					children: Array.from({ length: 12 }, (_, i) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "aspect-square w-full rounded-xl" }, i))
+				})]
+			})]
+		})
+	});
+}
 function Account({ user, onUser, onLogout, onRefresh, checkin }) {
 	const form = useProfileForm(onUser);
 	const { show } = form;
@@ -1357,61 +1377,76 @@ function Account({ user, onUser, onLogout, onRefresh, checkin }) {
 		onRefresh();
 	}, [onRefresh]);
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: "app-screen grid gap-4 md:grid-cols-[300px_1fr] md:gap-6",
+		className: "app-screen space-y-5",
 		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
+				className: "ui-heading",
+				children: "Tài khoản"
+			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				className: "ui-description mt-1",
+				children: "Thông tin cá nhân, điểm danh và lịch sử giao dịch."
+			})] }),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "space-y-4 md:sticky md:top-20 md:self-start",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ProfileCard, {
-					user,
-					onEditAvatar: () => setAvatarOpen(true),
-					onLogout: () => show("logout"),
-					onRedeemGiftCode: () => show("giftcode"),
-					onRedeemInvite: () => show("invite"),
-					onFriendLink: () => openLink("friend", "Liên kết kết bạn", getFriendLink),
-					onBuffetLink: () => openLink("buffet", "Liên kết làm thêm", getBuffetLink)
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoginStreak, {
-					checkin,
-					onClaim: checkin?.claim,
-					onUser
+				className: "grid min-w-0 gap-4 md:grid-cols-[minmax(240px,300px)_minmax(0,1fr)] md:gap-6",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "min-w-0 space-y-4 md:self-start lg:sticky lg:top-20",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ProfileCard, {
+						user,
+						onEditAvatar: () => setAvatarOpen(true),
+						onLogout: () => show("logout"),
+						onRedeemGiftCode: () => show("giftcode"),
+						onRedeemInvite: () => show("invite"),
+						onFriendLink: () => openLink("friend", "Liên kết kết bạn", getFriendLink),
+						onBuffetLink: () => openLink("buffet", "Liên kết làm thêm", getBuffetLink)
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoginStreak, {
+						checkin,
+						onClaim: checkin?.claim,
+						onUser
+					})]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "min-w-0 space-y-4",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+						className: "ui-card overflow-hidden",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+							className: "border-b border-line px-4 py-3 text-xs font-bold sm:px-5",
+							children: "Thông tin đăng nhập"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "divide-y divide-line",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FieldRow, {
+									Icon: IconAt,
+									label: "Tên đăng nhập",
+									onEdit: () => show("username", { value: user.username }),
+									children: user.username
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FieldRow, {
+									Icon: IconId,
+									label: "Tên người chơi",
+									onEdit: () => show("playerName", { value: user.playerName }),
+									children: user.playerName
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FieldRow, {
+									Icon: IconLock,
+									label: "Mật khẩu",
+									onEdit: () => show("password"),
+									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "tracking-widest",
+										children: "••••••••"
+									})
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FieldRow, {
+									Icon: IconFingerprint,
+									label: "Mã người chơi",
+									onEdit: () => show("openid"),
+									children: user.openid
+								})
+							]
+						})]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Transactions, { onPaid: onRefresh })]
 				})]
 			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "min-w-0 space-y-4",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "divide-y divide-line rounded-2xl border border-line bg-panel",
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FieldRow, {
-							Icon: IconAt,
-							label: "Tên đăng nhập",
-							onEdit: () => show("username", { value: user.username }),
-							children: user.username
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FieldRow, {
-							Icon: IconId,
-							label: "Tên người chơi",
-							onEdit: () => show("playerName", { value: user.playerName }),
-							children: user.playerName
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FieldRow, {
-							Icon: IconLock,
-							label: "Mật khẩu",
-							onEdit: () => show("password"),
-							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: "tracking-widest",
-								children: "••••••••"
-							})
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FieldRow, {
-							Icon: IconFingerprint,
-							label: "Mã người chơi",
-							onEdit: () => show("openid"),
-							children: user.openid
-						})
-					]
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Transactions, { onPaid: onRefresh })]
-			}),
 			avatarOpen && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_react.Suspense, {
-				fallback: null,
+				fallback: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AvatarLoading, { onClose: () => setAvatarOpen(false) }),
 				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AvatarEditorDialog, {
 					onUser,
 					onClose: () => setAvatarOpen(false)

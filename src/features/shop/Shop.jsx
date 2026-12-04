@@ -276,7 +276,7 @@ export default function Shop({ user, onUser, shop, cartState, onReload, onRefres
                 cartQuantity={quantities.get(quantityId(current.id, product.key)) || 0}
                 maxQuantity={maxQuantity}
                 now={now}
-                onBuy={() => !buying && setEditing({ item: product, category: current, line: null })}
+                onBuy={() => setEditing({ item: product, category: current, line: null })}
               />
             ))}
           </ul>
@@ -288,7 +288,7 @@ export default function Shop({ user, onUser, shop, cartState, onReload, onRefres
   // Nạp xu không phụ thuộc việc người chơi đã sao lưu dữ liệu game hay chưa.
   const showNav = shop.ready !== false || topup;
   return (
-    <div className={showNav ? 'md:grid md:grid-cols-[220px_minmax(0,1fr)] md:gap-6 md:px-6 md:py-6' : 'md:px-6 md:py-6'}>
+    <div className={showNav ? 'md:grid md:grid-cols-[200px_minmax(0,1fr)] lg:grid-cols-[224px_minmax(0,1fr)] md:gap-6 md:px-6 md:py-6' : 'md:px-6 md:py-6'}>
       {showNav && <CategoryNav tabs={shop.tabs} tabId={tabId} hits={hits} onSelect={selectTab} />}
       <section className={`app-screen min-w-0 md:p-0 ${cart.length ? 'pb-28 md:pb-24' : ''}`}>
         {topup ? <TopUp user={user} onPaid={onRefresh} /> : renderCatalogue()}

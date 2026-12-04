@@ -18,17 +18,17 @@ export default function ProductItem({ p, poor, cartQuantity = 0, onBuy, maxQuant
   const name = p.name || p.key;
 
   return (
-    <li className='min-w-0'>
+    <li className='min-w-0 h-full'>
       <button
         type='button'
         onClick={onBuy}
         title={name}
-        className='ui-panel group flex min-h-32 w-full min-w-0 cursor-pointer flex-col gap-3 p-3 text-left transition-colors hover:border-mute/70 hover:bg-raise focus-visible:outline-2 focus-visible:outline-lime'
+        className='ui-panel ui-product group flex h-full min-h-36 w-full min-w-0 cursor-pointer flex-col gap-3 p-3.5 text-left transition-colors hover:border-mute/70 hover:bg-raise focus-visible:outline-2 focus-visible:outline-lime'
       >
         <span className='flex min-w-0 flex-1 items-start gap-3'>
           <Tile p={p} />
           <span className='min-w-0 flex-1'>
-            <span className='line-clamp-2 break-words text-sm font-bold leading-snug'>{name}</span>
+            <span className='line-clamp-2 wrap-break-word text-sm font-bold leading-snug'>{name}</span>
             <span className='mt-1 block truncate font-mono text-[10px] text-mute'>{p.key}</span>
             {typeof p.description === 'string' && p.description.trim() && <span className='mt-1 block line-clamp-1 text-[11px] text-mute'>{p.description}</span>}
             {owned && !(status.kind === 'owned' && p.owned === true) && (
@@ -52,7 +52,7 @@ export default function ProductItem({ p, poor, cartQuantity = 0, onBuy, maxQuant
             )}
             {cartQuantity > 0 && <Badge Icon={IconShoppingCart} tone='accent'>{formatNumber(cartQuantity)} trong giỏ</Badge>}
           </span>
-          <span aria-hidden='true' className='grid size-8 shrink-0 place-items-center rounded-lg bg-raise text-mute group-hover:bg-line group-hover:text-fg'>
+          <span aria-hidden='true' className='grid size-9 shrink-0 place-items-center rounded-lg bg-raise text-mute group-hover:bg-line group-hover:text-fg'>
             <ActionIcon size={16} />
           </span>
         </span>

@@ -1,5 +1,5 @@
-import { $ as fileToAvatar, $t as Field, A as adminUpdatePlayerAvatar, Bt as Skeleton, D as adminRecord, E as adminPlayers, Ft as SearchInput, Gt as Tabs, Ht as Spinner, It as JsonEditor, Jt as Menu, Kt as Select, Lt as Line, Qt as toastError, Rt as PagerSkeleton, S as adminEncryptRecordValue, Sn as __toESM, T as adminPlayerFriends, Vt as ErrorState, Yt as Dialog, Zt as toast, _ as adminDeletePlayerFriend, a as formatNumber, b as adminEditPlayer, cn as IconInfoCircle, d as adminAddPlayerStar, en as Button, h as adminDecryptRecordValue, hn as require_jsx_runtime, k as adminSaveRecord, l as adminAddPlayerFriend, on as IconSearch, pn as createReactComponent, sn as IconRefresh, u as adminAddPlayerLike, vn as useNavigate, w as adminPlayer, xn as require_react, yn as useParams, zt as RowSkeleton } from "./index.js";
-import { n as IconArrowLeft, t as IconArrowRight } from "./IconArrowRight.js";
+import { A as adminRecord, An as __toESM, Bt as Line, C as adminEditPlayer, Cn as require_jsx_runtime, D as adminPlayer, Dn as useParams, En as useNavigate, Gt as Spinner, Ht as RowSkeleton, M as adminSaveRecord, N as adminUpdatePlayerAvatar, O as adminPlayerFriends, Qt as Menu, Rt as SearchInput, T as adminEncryptRecordValue, Ut as Skeleton, Vt as PagerSkeleton, Wt as ErrorState, Xt as Select, Yt as Tabs, an as Button, b as adminDeletePlayerFriend, c as formatNumber, dn as IconSearch, en as Dialog, f as adminAddPlayerFriend, fn as IconRefresh, in as Field, k as adminPlayers, kn as require_react, m as adminAddPlayerStar, nn as toast, nt as fileToAvatar, p as adminAddPlayerLike, pn as IconInfoCircle, rn as toastError, sn as getPendingRequestCount, v as adminDecryptRecordValue, xn as createReactComponent, yn as IconArrowRight, zt as JsonEditor } from "./index.js";
+import { t as IconArrowLeft } from "./IconArrowLeft.js";
 import { a as PLAYER_TABS } from "./config.js";
 import { t as IconStarFilled } from "./IconStarFilled.js";
 import { t as IconUser } from "./IconUser.js";
@@ -290,6 +290,7 @@ function PlayerFriends({ openid }) {
 	const [removeTarget, setRemoveTarget] = (0, import_react.useState)(null);
 	const [removing, setRemoving] = (0, import_react.useState)(false);
 	const requestId = (0, import_react.useRef)(0);
+	const running = (0, import_react.useRef)(false);
 	const activeOpenid = (0, import_react.useRef)(openid);
 	activeOpenid.current = openid;
 	const loadFriends = (0, import_react.useCallback)(async () => {
@@ -319,12 +320,13 @@ function PlayerFriends({ openid }) {
 		const search = query.trim().toLowerCase();
 		return !search || `${friend.nickName || ""} ${friend.openid || ""}`.toLowerCase().includes(search);
 	}), [friends, query]);
-	const { rows, pager } = usePaginatedData(filtered, `${openid}|${query}`);
+	const { rows, pager } = usePaginatedData(filtered, JSON.stringify([openid, query]));
 	const addFriend = async (event) => {
 		event.preventDefault();
 		const id = friendId.trim();
-		if (!id) return;
+		if (!id || running.current || getPendingRequestCount() > 0) return;
 		if (id === openid) return toast("Không thể thêm chính người chơi này", "err");
+		running.current = true;
 		setAdding(true);
 		try {
 			const response = await adminAddPlayerFriend(openid, id);
@@ -336,11 +338,13 @@ function PlayerFriends({ openid }) {
 		} catch (failure) {
 			toastError(failure);
 		} finally {
+			running.current = false;
 			setAdding(false);
 		}
 	};
 	const deleteFriend = async () => {
-		if (!removeTarget?.openid) return;
+		if (!removeTarget?.openid || running.current || getPendingRequestCount() > 0) return;
+		running.current = true;
 		setRemoving(true);
 		try {
 			const response = await adminDeletePlayerFriend(openid, removeTarget.openid);
@@ -351,50 +355,68 @@ function PlayerFriends({ openid }) {
 		} catch (failure) {
 			toastError(failure);
 		} finally {
+			running.current = false;
 			setRemoving(false);
 		}
 	};
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
 		className: "min-w-0 space-y-4",
 		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Head, {
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Head, {
 				title: "Danh sách bạn bè",
 				sub: friends ? `${friends.length.toLocaleString("vi-VN")} bạn bè` : "Đang tải danh sách…",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
-					variant: "ghost",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button, {
 					size: "sm",
-					className: "size-9! p-0!",
-					title: "Tải lại bạn bè",
-					"aria-label": "Tải lại bạn bè",
-					onClick: loadFriends,
-					requestAction: true,
-					disabled: loading,
-					children: loading ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Spinner, { size: 16 }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(IconRefresh, { size: 17 })
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
-					size: "sm",
-					className: "size-9! p-0!",
 					title: "Thêm bạn bè",
 					"aria-label": "Thêm bạn bè",
 					onClick: () => setAddOpen(true),
-					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(IconPlus, { size: 18 })
-				})]
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(IconPlus, { size: 18 }), " Thêm bạn bè"]
+				})
 			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SearchInput, {
-				label: "Tìm bạn bè",
-				placeholder: "Tìm tên hoặc mã bạn bè…",
-				value: query,
-				onChange: setQuery
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "ui-toolbar ui-panel flex min-w-0 flex-wrap items-center gap-2 p-2.5",
+				role: "group",
+				"aria-label": "Công cụ bạn bè",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SearchInput, {
+						label: "Tìm bạn bè",
+						placeholder: "Tìm tên hoặc mã bạn bè…",
+						value: query,
+						onChange: setQuery,
+						className: "min-w-0 flex-[1_1_12rem]"
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "min-w-0",
+						children: friends === null && loading ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PagerSkeleton, {}) : pager
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
+						variant: "ghost",
+						className: "size-11! p-0!",
+						title: "Tải lại bạn bè",
+						"aria-label": "Tải lại bạn bè",
+						onClick: loadFriends,
+						requestAction: true,
+						disabled: loading,
+						children: loading ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Spinner, { size: 17 }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(IconRefresh, { size: 17 })
+					})
+				]
 			}),
-			friends === null && loading ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
+			friends && error && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				role: "alert",
+				className: "ui-panel p-3 text-xs text-bad",
+				children: error
+			}),
+			friends === null && loading ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
 				"aria-busy": "true",
 				className: "divide-y divide-line overflow-hidden rounded-2xl border border-line bg-panel",
 				children: Array.from({ length: 10 }, (_, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RowSkeleton, { kind: "friend" }, index))
-			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PagerSkeleton, {})] }) : error ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ErrorState, {
+			}) : friends === null && error ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ErrorState, {
 				message: error,
 				onRetry: loadFriends,
 				loading
 			}) : filtered.length ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
-				className: `divide-y divide-line overflow-hidden rounded-2xl border border-line bg-panel transition-opacity ${loading ? "opacity-60" : ""}`,
+				"aria-busy": loading,
+				className: "divide-y divide-line overflow-hidden rounded-2xl border border-line bg-panel",
 				children: rows.map((friend) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
 					className: "flex min-w-0 items-center gap-3 p-3 sm:px-4",
 					children: [
@@ -446,11 +468,11 @@ function PlayerFriends({ openid }) {
 					children: query ? "Không tìm thấy bạn bè phù hợp" : "Chưa có bạn bè"
 				})]
 			}),
-			!error && filtered.length > 0 && pager,
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Dialog, {
 				open: addOpen,
 				title: "Thêm bạn bè",
 				onClose: () => !adding && setAddOpen(false),
+				closeDisabled: adding,
 				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
 					onSubmit: addFriend,
 					className: "space-y-4",
@@ -474,6 +496,7 @@ function PlayerFriends({ openid }) {
 				open: !!removeTarget,
 				title: "Xóa bạn bè",
 				onClose: () => !removing && setRemoveTarget(null),
+				closeDisabled: removing,
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
 					className: "text-xs leading-6 text-mute",
 					children: [
@@ -748,13 +771,15 @@ function AdminPlayers() {
 	const [input, setInput] = (0, import_react.useState)(openid || "");
 	const [player, setPlayer] = (0, import_react.useState)({
 		data: null,
-		loading: false,
+		loading: Boolean(openid),
 		error: ""
 	});
 	const [query, setQuery] = (0, import_react.useState)("");
 	const [dialog, setDialog] = (0, import_react.useState)(null);
 	const [busy, setBusy] = (0, import_react.useState)(false);
 	const [manualOpen, setManualOpen] = (0, import_react.useState)(false);
+	const requestId = (0, import_react.useRef)(0);
+	const running = (0, import_react.useRef)(false);
 	const currentSection = PLAYER_SECTIONS.includes(section) ? section : "player";
 	const shown = (0, import_react.useMemo)(() => {
 		const needle = query.trim().toLowerCase();
@@ -763,24 +788,25 @@ function AdminPlayers() {
 	const { rows, pager } = usePaginatedData(shown, query);
 	const loadPlayer = (0, import_react.useCallback)(async (id) => {
 		if (!id) return;
-		setPlayer({
-			data: null,
+		const request = ++requestId.current;
+		setPlayer((previous) => ({
+			...previous,
 			loading: true,
 			error: ""
-		});
+		}));
 		try {
 			const response = await adminPlayer(id);
-			setPlayer({
+			if (request === requestId.current) setPlayer({
 				data: response.player ?? response,
 				loading: false,
 				error: ""
 			});
 		} catch (error) {
-			setPlayer({
-				data: null,
+			if (request === requestId.current) setPlayer((previous) => ({
+				...previous,
 				loading: false,
 				error: error.message
-			});
+			}));
 		}
 	}, []);
 	(0, import_react.useEffect)(() => {
@@ -794,15 +820,15 @@ function AdminPlayers() {
 			return;
 		}
 		setInput(openid);
-		if (section === "player") {
-			loadPlayer(openid);
-			return;
-		}
-		setPlayer({
+		if (section === "player") loadPlayer(openid);
+		else setPlayer({
 			data: null,
 			loading: false,
 			error: ""
 		});
+		return () => {
+			requestId.current += 1;
+		};
 	}, [
 		openid,
 		section,
@@ -826,52 +852,40 @@ function AdminPlayers() {
 		event.preventDefault();
 		openPlayer(input);
 	};
-	const addStar = async (star) => {
-		if (!dialog?.player) return;
-		const id = dialog.player.openid;
+	const run = async (task) => {
+		if (running.current || getPendingRequestCount() > 0 || !dialog?.player) return;
+		running.current = true;
 		setBusy(true);
 		try {
-			const response = await adminAddPlayerStar(id, star);
-			const add = (person) => ({
-				...person,
-				starSum: Number(person.starSum || 0) + star
-			});
-			setData((items) => (items || []).map((item) => item.openid === id ? add(item) : item));
-			if (openid === id) setPlayer((current) => ({
-				...current,
-				data: current.data && add(current.data)
-			}));
-			toast(response.message || `Đã thêm ${star} sao`);
+			await task(dialog.player.openid);
 			setDialog(null);
 		} catch (error) {
 			toastError(error);
 		} finally {
+			running.current = false;
 			setBusy(false);
 		}
 	};
-	const addLike = async (like) => {
-		if (!dialog?.player) return;
-		const id = dialog.player.openid;
-		setBusy(true);
-		try {
-			const response = await adminAddPlayerLike(id, like);
-			toast(response.message || `Đã thêm ${like} lượt thích`);
-			setDialog(null);
-		} catch (error) {
-			toastError(error);
-		} finally {
-			setBusy(false);
-		}
-	};
-	const savePlayer = async ({ nickName, avatar }) => {
-		if (!dialog?.player) return;
-		const id = dialog.player.openid;
-		if (!nickName && !avatar) {
-			toast("Chưa có thay đổi nào", "info");
-			return;
-		}
-		setBusy(true);
-		try {
+	const addStar = (star) => run(async (id) => {
+		const response = await adminAddPlayerStar(id, star);
+		const add = (person) => ({
+			...person,
+			starSum: Number(person.starSum || 0) + star
+		});
+		setData((items) => (items || []).map((item) => item.openid === id ? add(item) : item));
+		if (openid === id) setPlayer((current) => ({
+			...current,
+			data: current.data && add(current.data)
+		}));
+		toast(response.message || `Đã thêm ${star} sao`);
+	});
+	const addLike = (like) => run(async (id) => {
+		const response = await adminAddPlayerLike(id, like);
+		toast(response.message || `Đã thêm ${like} lượt thích`);
+	});
+	const savePlayer = ({ nickName, avatar }) => {
+		if (!nickName && !avatar) return toast("Chưa có thay đổi nào", "info");
+		return run(async (id) => {
 			if (nickName && nickName !== dialog.player.nickName) await adminEditPlayer(id, { nickName });
 			if (avatar) await adminUpdatePlayerAvatar(id, avatar);
 			const patch = {
@@ -890,63 +904,91 @@ function AdminPlayers() {
 				}
 			}));
 			toast("Đã cập nhật người chơi");
-			setDialog(null);
-		} catch (error) {
-			toastError(error);
-		} finally {
-			setBusy(false);
-		}
+		});
 	};
 	const selectSection = (next) => {
 		if (openid && PLAYER_SECTIONS.includes(next)) navigate(`/administrator/players/${encodeURIComponent(openid)}/${next}`);
 	};
+	const dialogs = /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PlayerDialogs, {
+			player: dialog?.player,
+			open: dialog?.kind,
+			busy,
+			onClose: () => !busy && setDialog(null),
+			onSave: savePlayer
+		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PlayerStarDialog, {
+			player: dialog?.player,
+			open: dialog?.kind,
+			busy,
+			onClose: () => !busy && setDialog(null),
+			onSubmit: addStar
+		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PlayerLikeDialog, {
+			player: dialog?.player,
+			open: dialog?.kind,
+			busy,
+			onClose: () => !busy && setDialog(null),
+			onSubmit: addLike
+		})
+	] });
 	if (!openid) return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 		className: "space-y-4",
 		children: [
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Head, {
 				title: "Người chơi",
 				sub: list ? `${list.length.toLocaleString("vi-VN")} người chơi` : "Đang tải danh sách…",
-				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "flex gap-2",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button, {
+					size: "sm",
+					onClick: () => setManualOpen(true),
+					"aria-label": "Mở tra cứu người chơi",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(IconSearch, { size: 14 }), " Mã người chơi"]
+				})
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "ui-toolbar ui-panel flex min-w-0 flex-wrap items-center gap-2 p-2.5",
+				role: "group",
+				"aria-label": "Công cụ người chơi",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SearchInput, {
+						label: "Tìm người chơi",
+						placeholder: "Tên hoặc mã người chơi…",
+						value: query,
+						onChange: setQuery,
+						className: "min-w-0 flex-[1_1_12rem]"
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "min-w-0",
+						children: !list && listLoading ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PagerSkeleton, {}) : pager
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
 						variant: "ghost",
-						size: "sm",
-						className: "size-8! p-0!",
+						className: "size-11! p-0!",
 						onClick: reload,
 						requestAction: true,
 						disabled: listLoading,
 						"aria-label": "Làm mới",
-						children: listLoading ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Spinner, { size: 14 }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(IconRefresh, { size: 14 })
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button, {
-						size: "sm",
-						onClick: () => setManualOpen(true),
-						"aria-label": "Mở tra cứu người chơi",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(IconSearch, { size: 14 }), " Mã người chơi"]
-					})]
-				})
+						title: "Làm mới",
+						children: listLoading ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Spinner, { size: 17 }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(IconRefresh, { size: 17 })
+					})
+				]
 			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-				className: "flex h-10 items-center gap-2 rounded-lg border border-line bg-panel px-3 focus-within:border-lime",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(IconSearch, {
-					size: 15,
-					className: "text-mute"
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-					value: query,
-					onChange: (event) => setQuery(event.target.value),
-					placeholder: "Tìm tên người chơi, mã người chơi…",
-					className: "min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-mute/50 sm:text-sm"
-				})]
-			}) }),
-			!list && listLoading ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
+			list && listError && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				role: "alert",
+				className: "ui-panel p-3 text-xs text-bad",
+				children: listError
+			}),
+			!list && listLoading ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
 				"aria-busy": "true",
 				className: "divide-y divide-line rounded-2xl border border-line bg-panel",
-				children: Array.from({ length: 10 }).map((_, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PlayerRowSkeleton, {}, index))
-			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PagerSkeleton, {})] }) : !list && listError ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ErrorState, {
+				children: Array.from({ length: 10 }, (_, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PlayerRowSkeleton, {}, index))
+			}) : !list && listError ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ErrorState, {
 				message: listError,
 				onRetry: reload,
 				loading: listLoading
 			}) : shown.length ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
-				className: `divide-y divide-line rounded-2xl border border-line bg-panel transition-opacity ${listLoading ? "opacity-50" : ""}`,
+				"aria-busy": listLoading,
+				className: "divide-y divide-line rounded-2xl border border-line bg-panel",
 				children: rows.map((person, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PlayerRow, {
 					player: person,
 					onAction: (kind) => kind === "info" ? openPlayer(person.openid) : setDialog({
@@ -958,7 +1000,6 @@ function AdminPlayers() {
 				className: "rounded-2xl border border-dashed border-line p-10 text-center text-xs text-mute",
 				children: query ? "Không tìm thấy người chơi phù hợp" : "Chưa có người chơi nào"
 			}),
-			pager,
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Dialog, {
 				open: manualOpen,
 				title: "Xem thông tin theo mã người chơi",
@@ -986,27 +1027,7 @@ function AdminPlayers() {
 					})]
 				})
 			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PlayerDialogs, {
-				player: dialog?.player,
-				open: dialog?.kind,
-				busy,
-				onClose: () => !busy && setDialog(null),
-				onSave: savePlayer
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PlayerStarDialog, {
-				player: dialog?.player,
-				open: dialog?.kind,
-				busy,
-				onClose: () => !busy && setDialog(null),
-				onSubmit: addStar
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PlayerLikeDialog, {
-				player: dialog?.player,
-				open: dialog?.kind,
-				busy,
-				onClose: () => !busy && setDialog(null),
-				onSubmit: addLike
-			})
+			dialogs
 		]
 	});
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -1018,23 +1039,28 @@ function AdminPlayers() {
 					className: "flex min-w-0 items-center gap-2",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
 						variant: "ghost",
-						size: "sm",
-						className: "size-8! shrink-0 p-0!",
+						className: "size-11! shrink-0 p-0!",
 						onClick: () => navigate("/administrator/players"),
 						"aria-label": "Quay lại danh sách người chơi",
-						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(IconArrowLeft, { size: 14 })
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(IconArrowLeft, { size: 17 })
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
 						"data-local-submit": true,
 						onSubmit: go,
-						className: "flex h-8 min-w-0 flex-1 items-center gap-2 rounded-lg border border-line bg-panel px-3 focus-within:border-lime",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(IconSearch, {
-							size: 14,
-							className: "text-mute"
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+						className: "flex min-w-0 flex-1 items-center gap-2",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Field, {
+							label: void 0,
+							"aria-label": "Mã người chơi khác",
+							className: "min-w-0 flex-1",
 							value: input,
 							onChange: (event) => setInput(event.target.value),
-							placeholder: "Mã người chơi khác…",
-							className: "min-w-0 flex-1 bg-transparent text-base outline-none sm:text-xs"
+							placeholder: "Mã người chơi khác…"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
+							type: "submit",
+							requestAction: false,
+							className: "shrink-0",
+							disabled: !input.trim(),
+							"aria-label": "Mở người chơi",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(IconArrowRight, { size: 17 })
 						})]
 					})]
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Tabs, {
@@ -1043,10 +1069,11 @@ function AdminPlayers() {
 					tabs: PLAYER_TABS
 				})]
 			}),
-			currentSection === "player" && (player.loading ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PlayerCardSkeleton, {}) : player.error ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ErrorState, {
+			currentSection === "player" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [player.error && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ErrorState, {
 				message: player.error,
-				onRetry: () => loadPlayer(openid)
-			}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PlayerCard, { player: player.data || { openid } })),
+				onRetry: () => loadPlayer(openid),
+				loading: player.loading
+			}), player.loading && !player.data ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PlayerCardSkeleton, {}) : player.data ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PlayerCard, { player: player.data }) : !player.error && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PlayerCardSkeleton, {})] }),
 			currentSection === "friends" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PlayerFriends, { openid }),
 			currentSection === "record" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 				className: "space-y-4",
@@ -1059,20 +1086,7 @@ function AdminPlayers() {
 					save: (value) => adminSaveRecord(openid, value)
 				}, openid)]
 			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PlayerDialogs, {
-				player: dialog?.player,
-				open: dialog?.kind,
-				busy,
-				onClose: () => !busy && setDialog(null),
-				onSave: savePlayer
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PlayerStarDialog, {
-				player: dialog?.player,
-				open: dialog?.kind,
-				busy,
-				onClose: () => !busy && setDialog(null),
-				onSubmit: addStar
-			})
+			dialogs
 		]
 	});
 }

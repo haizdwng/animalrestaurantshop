@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { IconDotsVertical } from '@tabler/icons-react';
 import useRequestPending from '@/shared/hooks/useRequestPending';
 import { getPendingRequestCount } from '@/shared/library/api/client';
+import { floatingPosition } from '@/shared/library/floating';
 
 export default function Menu({ items = [], label = 'Tùy chọn', disabled = false }) {
   const button = useRef(null);
@@ -37,7 +38,6 @@ export default function Menu({ items = [], label = 'Tùy chọn', disabled = fal
         return;
       };
       if (event.key === 'Tab') {
-        event.preventDefault();
         close(true);
         return;
       };
@@ -71,15 +71,7 @@ export default function Menu({ items = [], label = 'Tùy chọn', disabled = fal
     if (disabled || !shown.length || !button.current) return;
     if (open) return close(true);
     const rect = button.current.getBoundingClientRect();
-    const width = Math.min(240, Math.max(0, window.innerWidth - 24));
-    const desired = shown.length * 44 + 12;
-    const below = Math.max(0, window.innerHeight - rect.bottom - 18);
-    const above = Math.max(0, rect.top - 18);
-    const placeBelow = below >= desired || below >= above;
-    const maxHeight = Math.min(desired, placeBelow ? below : above);
-    const top = placeBelow ? rect.bottom + 6 : rect.top - maxHeight - 6;
-    const left = Math.max(12, Math.min(rect.right - width, window.innerWidth - width - 12));
-    setPosition({ top: Math.max(12, top), left, width, maxHeight });
+    setPosition(floatingPosition(rect, { width: window.innerWidth, height: window.innerHeight }, 260, shown.length * 44 + 12));
   };
 
   if (!shown.length) return null;
@@ -89,6 +81,7 @@ export default function Menu({ items = [], label = 'Tùy chọn', disabled = fal
         ref={button}
         type='button'
         onClick={toggle}
+        onKeyDown={(event) => { if (!open && ['ArrowDown', 'ArrowUp'].includes(event.key)) { event.preventDefault(); toggle(); } }}
         disabled={disabled}
         aria-label={label}
         aria-haspopup='menu'
@@ -107,7 +100,7 @@ export default function Menu({ items = [], label = 'Tùy chọn', disabled = fal
           aria-label={label}
           data-floating-menu=''
           style={position}
-          className='fixed z-[90] overflow-auto overscroll-contain rounded-xl border border-line bg-panel p-1.5 shadow-(--ui-shadow) animate-pop'
+          className='ui-floating fixed z-[90] overflow-auto overscroll-contain rounded-xl border border-line bg-panel p-1.5 shadow-(--ui-shadow) animate-pop'
         >
           {shown.map(({ id, label: itemLabel, Icon, onClick, danger, disabled: itemDisabled, requestAction = false }, index) => (
             <button
@@ -127,7 +120,7 @@ export default function Menu({ items = [], label = 'Tùy chọn', disabled = fal
               <span className='min-w-0 wrap-break-word'>{itemLabel}</span>
             </button>
           ))}
-        </div>, document.body
+        </div>, button.current?.closest('[data-dialog-layer]') || document.body
       )}
     </>
   );

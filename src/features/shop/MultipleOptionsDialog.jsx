@@ -20,6 +20,7 @@ import {
 } from '@/features/shop/cartUtils';
 import Tile from '@/features/shop/Tile';
 import QuantityPicker from '@/features/shop/QuantityPicker';
+import usePaginatedData from '@/shared/hooks/usePaginatedData';
 
 export default function MultipleOptionsDialog({ item, category, tabs, user, entries = [], maxQuantity = 100,
   now = Date.now(), ready = true, onAdd, onClose, onTopUp }) {
@@ -50,6 +51,7 @@ export default function MultipleOptionsDialog({ item, category, tabs, user, entr
   const needle = searchText(query);
   const visible = options.filter(({ child, available }) => (!onlyAvailable || available)
     && searchText(`${child.name || ''} ${child.key}`).includes(needle));
+  const { rows: optionRows, pager: optionPager } = usePaginatedData(visible, JSON.stringify([item.key, needle, onlyAvailable]));
   const selectable = visible.filter((option) => option.available);
   const chosen = options.filter((option) => option.available && selected.has(option.child.key));
   const lines = chosen.map(({ child, line }) => ({ ...line, amount: selected.get(child.key) }));
@@ -108,7 +110,7 @@ export default function MultipleOptionsDialog({ item, category, tabs, user, entr
   const canAdd = ready && chosen.length > 0 && !preview.error && Number.isSafeInteger(selectedTotal);
 
   return (
-    <Dialog open={Boolean(item)} title='Chọn vật phẩm' onClose={onClose}>
+    <Dialog open={Boolean(item)} title='Chọn vật phẩm' onClose={onClose} size='lg'>
       <div className='space-y-4'>
         <div className='flex min-w-0 items-start gap-3'>
           <Tile p={item} size='lg' />
@@ -135,8 +137,8 @@ export default function MultipleOptionsDialog({ item, category, tabs, user, entr
             </Button>
           </div>
         </div>
-        <div className='grid max-h-[min(44dvh,24rem)] gap-2 overflow-y-auto overscroll-contain rounded-lg sm:grid-cols-2'>
-          {visible.map((option) => {
+        <div className='grid gap-2 rounded-lg sm:grid-cols-2'>
+          {optionRows.map((option) => {
             const { child, status, inCart, available, price, info } = option;
             const checked = available && selected.has(child.key);
             const owned = ownedLabel(child);
@@ -194,6 +196,7 @@ export default function MultipleOptionsDialog({ item, category, tabs, user, entr
           })}
           {!visible.length && <p className='p-4 text-center text-xs text-mute sm:col-span-2'>Không có lựa chọn phù hợp.</p>}
         </div>
+        {optionPager}
         <div className='space-y-2 rounded-xl border border-line bg-bg p-3 text-xs'>
           <div className='flex flex-wrap items-center justify-between gap-2'>
             <span>Đã chọn {formatNumber(chosen.length)} lựa chọn</span>

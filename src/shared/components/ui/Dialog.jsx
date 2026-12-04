@@ -53,8 +53,8 @@ export default function Dialog({ open, title, onClose, children, size = 'md', cl
 
     const onKeyDown = (event) => {
       if (event.defaultPrevented || stack.at(-1) !== entry) return;
-      const floating = document.querySelector('[data-floating-menu]');
-      if (floating) return;
+      const floating = entry.layer?.querySelector('[data-floating-menu]');
+      if (floating && floating.contains(document.activeElement)) return;
       if (event.key === 'Escape') {
         // Let a nested editor/search control handle Escape before closing the modal.
         if (event.target.closest?.('.monaco-editor, .monaco-editor-overlaymessage')) return;
@@ -63,7 +63,7 @@ export default function Dialog({ open, title, onClose, children, size = 'md', cl
         return;
       };
       if (event.key !== 'Tab') return;
-      const elements = focusables(panel.current);
+      const elements = focusables(entry.layer);
       if (!elements.length) {
         event.preventDefault();
         panel.current?.focus({ preventScroll: true });
@@ -108,11 +108,12 @@ export default function Dialog({ open, title, onClose, children, size = 'md', cl
   return createPortal(
     <div
       ref={layer}
-      className='fixed inset-0 flex animate-fade items-end justify-center bg-black/75 backdrop-blur-sm sm:items-center sm:p-5'
+      data-dialog-layer=''
+      className='ui-dialog-layer fixed inset-0 flex animate-fade items-end justify-center bg-black/75 backdrop-blur-sm sm:items-center sm:p-5'
       style={{ zIndex: 50 + level }}
-      onPointerDown={(event) => { down.current = event.target === event.currentTarget; }}
+      onPointerDown={(event) => { down.current = event.button === 0 && event.target === event.currentTarget; }}
       onPointerUp={(event) => {
-        if (down.current && event.target === event.currentTarget) close();
+        if (event.button === 0 && down.current && event.target === event.currentTarget) close();
         down.current = false;
       }}
       onPointerCancel={() => { down.current = false; }}
@@ -123,7 +124,7 @@ export default function Dialog({ open, title, onClose, children, size = 'md', cl
         role='dialog'
         aria-modal='true'
         aria-labelledby={titleId}
-        className={`ui-card relative flex w-full min-w-0 animate-pop flex-col overflow-hidden rounded-b-none shadow-(--ui-shadow) outline-none sm:rounded-2xl ${height} ${sizes[size] || sizes.md}`}
+        className={`ui-dialog ui-card relative flex w-full min-w-0 animate-pop flex-col overflow-hidden rounded-b-none shadow-(--ui-shadow) outline-none sm:rounded-2xl ${height} ${sizes[size] || sizes.md}`}
       >
         {!fullHeight && <span aria-hidden='true' className='mx-auto mt-2 h-1 w-10 shrink-0 rounded-full bg-line sm:hidden' />}
         <header className='flex shrink-0 items-center justify-between gap-3 border-b border-line/70 px-4 py-3 sm:px-5 sm:py-4'>
@@ -136,7 +137,7 @@ export default function Dialog({ open, title, onClose, children, size = 'md', cl
             className='grid size-10 shrink-0 cursor-pointer place-items-center rounded-lg text-mute hover:bg-raise hover:text-fg focus-visible:outline-2 focus-visible:outline-lime disabled:opacity-50'
           ><IconX size={19} /></button>
         </header>
-        <div className={`min-h-0 min-w-0 ${fullHeight ? 'flex-1' : ''} overflow-y-auto overscroll-contain ${body}`}>{children}</div>
+        <div className={`ui-dialog-body min-h-0 min-w-0 ${fullHeight ? 'flex-1' : ''} overflow-y-auto overscroll-contain ${body}`}>{children}</div>
         {footer && <footer className='shrink-0 border-t border-line bg-panel px-4 py-3 pb-[max(.75rem,env(safe-area-inset-bottom))] sm:px-5'>{footer}</footer>}
       </section>
     </div>, document.body

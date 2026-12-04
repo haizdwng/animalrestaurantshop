@@ -1,18 +1,15 @@
 import { useEffect, useRef } from 'react';
 
-export default function Tabs({ tabs, value, onChange, label = 'Điều hướng danh mục', equal = false }) {
+export default function Tabs({ tabs = [], value, onChange, label = 'Điều hướng danh mục', equal = false }) {
   const containerRef = useRef(null);
   const selectedIndex = Math.max(0, tabs.findIndex(([key]) => key === value));
-
   useEffect(() => {
-    if (equal) return;
     const container = containerRef.current;
     const selected = container?.children[selectedIndex];
-    if (!container || !selected) return;
+    if (!container || !selected || equal) return;
     const target = container.scrollLeft + selected.getBoundingClientRect().left - container.getBoundingClientRect().left - (container.clientWidth - selected.clientWidth) / 2;
     container.scrollTo({ left: Math.max(0, target), behavior: 'auto' });
   }, [value, equal, selectedIndex, tabs.length]);
-
   const onKeyDown = (event) => {
     const index = [...(containerRef.current?.children || [])].indexOf(document.activeElement);
     if (index < 0 || !tabs.length) return;
@@ -26,25 +23,10 @@ export default function Tabs({ tabs, value, onChange, label = 'Điều hướng 
     containerRef.current.children[next]?.focus({ preventScroll: true });
     onChange(tabs[next][0]);
   };
-
   return (
-    <div
-      ref={containerRef}
-      role='tablist'
-      aria-label={label}
-      onKeyDown={onKeyDown}
-      className={`no-scrollbar w-full min-w-0 max-w-full gap-1 rounded-xl border border-line bg-panel p-1 ${equal ? 'grid grid-cols-2' : 'flex overflow-x-auto overscroll-x-contain'}`}
-    >
+    <div ref={containerRef} role='tablist' aria-label={label} onKeyDown={onKeyDown} className={`ui-tabs no-scrollbar w-full min-w-0 max-w-full gap-1 rounded-xl border border-line bg-panel p-1 ${equal ? 'grid' : 'flex overflow-x-auto overscroll-x-contain'}`} style={equal ? { gridTemplateColumns: `repeat(${Math.max(1, tabs.length)}, minmax(0, 1fr))` } : undefined}>
       {tabs.map(([key, title, Icon], index) => (
-        <button
-          key={key}
-          role='tab'
-          type='button'
-          tabIndex={selectedIndex === index ? 0 : -1}
-          aria-selected={value === key}
-          onClick={() => onChange(key)}
-          className={`ui-nav-item min-h-11 whitespace-nowrap ${equal ? 'min-w-0 w-full shrink justify-center' : 'shrink-0'} ${value === key ? 'bg-raise text-fg' : ''}`}
-        >
+        <button key={key} role='tab' type='button' tabIndex={selectedIndex === index ? 0 : -1} aria-selected={value === key} onClick={() => onChange(key)} className={`ui-nav-item min-h-11 whitespace-nowrap ${equal ? 'min-w-0 w-full shrink justify-center' : 'shrink-0'} ${value === key ? 'bg-raise text-fg' : ''}`}>
           {Icon && <Icon size={16} className='shrink-0' />}
           <span className={equal ? 'min-w-0 truncate' : ''}>{title}</span>
         </button>

@@ -32,11 +32,11 @@ export default function Button({ variant = 'solid', size = 'md', className = '',
       disabled={inactive}
       aria-busy={loading || undefined}
       data-request-action={sendsRequest ? '' : undefined}
-      className={`relative inline-flex min-w-0 max-w-full cursor-pointer items-center justify-center rounded-lg font-bold leading-tight transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime disabled:cursor-not-allowed disabled:opacity-50 ${block ? 'w-full' : ''} ${SIZES[size] || SIZES.md} ${VARIANTS[variant] || VARIANTS.solid} ${className}`}
+      className={`ui-button relative inline-flex min-w-0 max-w-full cursor-pointer items-center justify-center rounded-lg font-bold leading-tight transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime disabled:cursor-not-allowed disabled:opacity-50 ${block ? 'w-full' : ''} ${SIZES[size] || SIZES.md} ${VARIANTS[variant] || VARIANTS.solid} ${className}`}
     >
-      <span className={`inline-flex min-w-0 max-w-full items-center justify-center gap-2 [&>svg]:shrink-0 ${loading ? 'opacity-0' : ''}`}>{children}</span>
+      <span className={`inline-flex min-w-0 max-w-full items-center justify-center gap-2 whitespace-normal wrap-break-word [&>svg]:shrink-0 ${loading ? 'opacity-0' : ''}`}>{children}</span>
       {loading && (
-        <span className='pointer-events-none absolute inset-0 grid place-items-center'>
+        <span aria-live='polite' className='pointer-events-none absolute inset-0 grid place-items-center'>
           <IconLoader2 size={17} className='animate-spin' aria-hidden='true' />
           <span className='sr-only'>Đang xử lý</span>
         </span>
