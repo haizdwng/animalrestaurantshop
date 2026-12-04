@@ -16873,7 +16873,14 @@ function operationFor(action) {
 	const mode = action?.mode;
 	if (!object(action) || typeof action.type !== "string" || !action.type.trim() || !VALID_ACTION_MODES.has(mode) || !object(action.params)) fail("Action hoặc mode không hợp lệ");
 	if (action.type === "building" && (!own(action.params, "value") || !nonnegative(action.params.value) || typeof action.params.key !== "string" || !action.params.key.trim())) fail("Định danh action không hợp lệ");
+	if (own(action.params, "value") && action.params.value === void 0) fail("Giá trị action không hợp lệ");
 	return own(action.params, "value") ? "fixed" : mode;
+}
+function bundleMode(actions) {
+	if (!Array.isArray(actions) || !actions.length || actions.length > 5e3) fail("Vật phẩm phải có mảng actions hợp lệ");
+	const modes = new Set(actions.map(operationFor).filter((mode) => mode !== "fixed"));
+	if (modes.size > 1) fail("Các action thay đổi số lượng phải cùng mode");
+	return modes.values().next().value ?? "fixed";
 }
 var purchasedQuantity = (rules, amount) => rules?.mode === "target" ? amount - rules.current : amount;
 function subtotalFor(info, amount) {
@@ -16922,13 +16929,14 @@ var ownedValue = (v) => typeof v === "boolean" ? v : typeof v === "number" && Nu
 var ownedLabel = (v) => typeof v?.owned === "boolean" ? v.owned ? "Đã sở hữu" : "Chưa sở hữu" : typeof v?.owned === "number" && Number.isFinite(v.owned) ? `Đang có: ${v.owned.toLocaleString("vi-VN")}` : typeof v?.owned === "string" && v.owned.trim() ? `Đang sở hữu: ${v.owned}` : "";
 function normalizeNode(source, depth = 0) {
 	if (!object(source) || typeof source.key !== "string" || !source.key.trim() || depth > 62) fail("Cấu hình vật phẩm không hợp lệ");
+	if (own(source, "action")) fail("Schema chỉ hỗ trợ actions");
 	if (source.options != null && !Array.isArray(source.options)) fail("Options phải là mảng");
 	const kind = nodeType(source);
 	if (!kind || depth === 0 && source.type == null) fail("Type hoặc mode lựa chọn không hợp lệ");
 	if (kind === "default") {
 		if (source.options?.length) fail("Vật phẩm trực tiếp không được chứa options");
-		operationFor(source.action);
-	} else if (!source.options?.length || source.action != null) fail("Nhóm lựa chọn phải có options và không có action trực tiếp");
+		bundleMode(source.actions);
+	} else if (!source.options?.length || source.actions != null) fail("Nhóm lựa chọn phải có options và không có actions trực tiếp");
 	const node = {
 		...source,
 		options: (source.options ?? []).map((v) => normalizeNode(v, depth + 1))
@@ -17006,10 +17014,7 @@ function quantityRules(path, fallbackMax = 100) {
 		for (const f of ["min", "step"]) if (n[f] != null && !positive(n[f])) fail(`${f} không hợp lệ`);
 		for (const f of ["max", "limit"]) if (n[f] != null && !nonnegative(n[f])) fail(`${f} không hợp lệ`);
 	}
-	const action = leaf.action;
-	if (!object(action) || typeof action.type !== "string" || !action.type.trim() || !object(action.params)) fail("Vật phẩm chưa có action hợp lệ");
-	if (own(action.params, "value") && action.params.value === void 0) fail("Giá trị action không hợp lệ");
-	const mode = operationFor(action);
+	const mode = bundleMode(leaf.actions);
 	const fixed = mode === "fixed";
 	const priceStep = leaf.step ?? null;
 	if (fixed) return {
@@ -17109,7 +17114,7 @@ function inspectPath(path, accountLimit = 100, now = Date.now()) {
 			rules,
 			display,
 			price: display.price,
-			action: path.at(-1).action
+			actions: path.at(-1).actions
 		};
 		if (subtotalFor(info, rules.min) === null) fail("Thành tiền không hợp lệ");
 		return info;
@@ -17139,7 +17144,7 @@ function pathPurchaseStatus(path, accountLimit = 100, now = Date.now(), result =
 	if (path.some((node) => Array.isArray(node.conditions) && node.conditions.some((condition) => condition?.met === false))) return displayStatus("conditions", "Chưa đủ điều kiện", "Chưa đáp ứng đủ điều kiện mua vật phẩm.");
 	if (path.some((node) => node.max === 0 || node.limit === 0)) return displayStatus("limit", "Đã đạt giới hạn", "Không còn số lượng được phép mua.");
 	try {
-		const mode = operationFor(leaf.action);
+		const mode = bundleMode(leaf.actions);
 		const ceiling = Math.min(...path.map((node) => node.max ?? 1e400));
 		if (mode === "target" && nonnegative(leaf.owned) && nonnegative(ceiling) && leaf.owned >= ceiling) return displayStatus("limit", "Đã đạt mức tối đa", "Giá trị hiện tại đã đạt mức tối đa.");
 		const rules = quantityRules(path, accountLimit);
@@ -17172,7 +17177,10 @@ var createCartLine = (category, key, amount, path = []) => ({
 });
 function payloadFor(action, rules, amount) {
 	const params = { ...action.params };
-	if (!own(params, "value") && rules.quantity) params.value = amount;
+	if (!own(params, "value") && operationFor(action) !== "fixed") {
+		if (!rules.quantity) fail("Số lượng action không hợp lệ");
+		params.value = amount;
+	}
 	return {
 		type: action.type,
 		params
@@ -17180,7 +17188,7 @@ function payloadFor(action, rules, amount) {
 }
 var cartCount = (entries) => entries.reduce((s, e) => s + (e.purchased ?? 0), 0);
 var cartTotal = (entries) => entries.reduce((s, e) => s + (e.subtotal ?? 0), 0);
-var cartPayload = (entries) => entries.map((e) => e.payload);
+var cartPayload = (entries) => entries.flatMap((e) => e.payloads ?? []);
 function locate(tabs, line) {
 	const node = tabs?.find((t) => t.id === line.category)?.products.find((p) => p.key === line.key);
 	if (!node) return [];
@@ -17211,7 +17219,7 @@ function resolveCart(cart, tabs, accountLimit = 100, now = Date.now()) {
 			display: result.display,
 			invalid,
 			purchaseStatus: result.error ? pathPurchaseStatus(path, accountLimit, now, result) : null,
-			payload: result.action ? payloadFor(result.action, result.rules, line.amount) : null
+			payloads: !invalid ? result.actions.map((action) => payloadFor(action, result.rules, line.amount)) : []
 		};
 	});
 	const counts = /* @__PURE__ */ new Map();
@@ -17225,11 +17233,11 @@ function resolveCart(cart, tabs, accountLimit = 100, now = Date.now()) {
 			map.get(k).push(e);
 		};
 		add(identities, e.lineId);
-		if (e.payload) {
-			const base = { ...e.payload.params };
-			if (e.rules?.quantity) delete base.value;
-			add(actions, signature([e.payload.type, base]));
-			add(payloads, signature([e.payload.type, e.payload.params]));
+		for (const [i, payload] of e.payloads.entries()) {
+			const base = { ...payload.params };
+			if (operationFor(e.pathNodes.at(-1).actions[i]) !== "fixed") delete base.value;
+			add(actions, signature([payload.type, base]));
+			add(payloads, signature([payload.type, payload.params]));
 		}
 		for (const [i, [id, n]] of usageKeys(e.category, e.pathNodes).entries()) {
 			if (n.limit != null) add(counts, id);
@@ -17277,7 +17285,9 @@ function mergeCartLine(cart, line, tabs) {
 function putManyInCart(cart, lines, tabs, accountLimit = 100, now = Date.now()) {
 	const next = lines.reduce((current, line) => mergeCartLine(current, line, tabs), cart);
 	if (next.length > 5e3) fail("Đơn hàng vượt 5.000 dòng");
-	const bad = resolveCart(next, tabs, accountLimit, now).find((e) => e.invalid);
+	const checked = resolveCart(next, tabs, accountLimit, now);
+	if (cartPayload(checked).length > 5e3) fail("Đơn hàng vượt 5.000 action");
+	const bad = checked.find((e) => e.invalid);
 	if (bad) fail(bad.invalid);
 	return next;
 }
@@ -17297,7 +17307,13 @@ function addCategoryToCart(cart, category, products, tabs, accountLimit = 100, n
 		ids.add(node.key);
 	}
 	const checked = resolveCart([...cart, ...additions], tabs, accountLimit, now);
-	return [...cart, ...additions.filter((line, i) => !checked[cart.length + i].invalid)];
+	let count = checked.slice(0, cart.length).reduce((sum, entry) => sum + entry.payloads.length, 0);
+	return [...cart, ...additions.filter((line, i) => {
+		const entry = checked[cart.length + i];
+		if (entry.invalid || count + entry.payloads.length > 5e3) return false;
+		count += entry.payloads.length;
+		return true;
+	})];
 }
 // src/shared/library/api/normalize.js
 function normUser(user) {
