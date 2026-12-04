@@ -15467,11 +15467,11 @@ function Dialog({ open, title, onClose, children, size = "md", closeDisabled = f
 					})]
 				}),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					className: `ui-dialog-body min-h-0 min-w-0 ${fullHeight ? "flex-1" : ""} overflow-y-auto overscroll-contain ${body}`,
+					className: `ui-dialog-body min-h-0 min-w-0 ${fullHeight ? "flex-1" : footer ? "flex-auto" : ""} overflow-y-auto overscroll-contain ${body}`,
 					children
 				}),
 				footer && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("footer", {
-					className: "shrink-0 border-t border-line bg-panel px-4 py-3 pb-[max(.75rem,env(safe-area-inset-bottom))] sm:px-5",
+					className: "ui-dialog-footer max-h-[50dvh] shrink-0 overflow-y-auto overscroll-contain border-t border-line bg-panel px-4 py-3 pb-[max(.75rem,env(safe-area-inset-bottom))] sm:px-5",
 					children: footer
 				})
 			]
@@ -17513,6 +17513,21 @@ var displayStatus = (kind, label, message = label) => ({
 });
 var explicitlyOwned = (node) => node?.owned === true || typeof node?.owned === "string" && node.owned.trim().length > 0;
 var ownedStatus = () => displayStatus("owned", "Đã sở hữu", "Đã sở hữu vật phẩm này, hiện không thể mua thêm.");
+function purchaseConditions(path) {
+	const unique = /* @__PURE__ */ new Map();
+	for (const node of path) for (const condition of Array.isArray(node?.conditions) ? node.conditions : []) {
+		const met = condition?.met === true;
+		const name = typeof condition?.name === "string" ? condition.name.trim() : "";
+		if (!name && met) continue;
+		const label = name || "Máy chủ chưa cung cấp tên điều kiện";
+		const previous = unique.get(label);
+		unique.set(label, {
+			name: label,
+			met: met && (previous?.met ?? true)
+		});
+	}
+	return [...unique.values()];
+}
 function pathPurchaseStatus(path, accountLimit = 100, now = Date.now(), result = inspectPath(path, accountLimit, now)) {
 	if (!result.error) return displayStatus("available", "Có thể mua");
 	if (!path.length) return displayStatus("invalid", "Chưa chọn vật phẩm", result.error);
@@ -17524,7 +17539,7 @@ function pathPurchaseStatus(path, accountLimit = 100, now = Date.now(), result =
 		if (nonnegative(node.startTime) && now < node.startTime) return displayStatus("upcoming", "Chưa mở bán", "Chưa đến thời gian mở bán.");
 		if (nonnegative(node.endTime) && now >= node.endTime) return displayStatus("ended", "Hết thời gian bán", "Đã hết thời gian bán.");
 	}
-	if (path.some((node) => Array.isArray(node.conditions) && node.conditions.some((condition) => condition?.met === false))) return displayStatus("conditions", "Chưa đủ điều kiện", "Chưa đáp ứng đủ điều kiện mua vật phẩm.");
+	if (path.some((node) => Array.isArray(node.conditions) && node.conditions.some((condition) => condition?.met === false))) return displayStatus("conditions", "Chưa đủ điều kiện", purchaseConditions(path).filter((c) => !c.met).map((c) => c.name).join(" · "));
 	if (path.some((node) => node.max === 0 || node.limit === 0)) return displayStatus("limit", "Đã đạt giới hạn", "Không còn số lượng được phép mua.");
 	try {
 		const mode = bundleMode(leaf.actions);
@@ -17543,10 +17558,9 @@ function nodePurchaseStatus(node, accountLimit = 100, now = Date.now(), ancestor
 	if (statuses.some((status) => status.kind === "available")) return displayStatus("available", "Có thể mua");
 	if (node.available === false && explicitlyOwned(node)) return ownedStatus();
 	const first = statuses[0];
-	if (statuses.every((status) => status.kind === first.kind && status.label === first.label)) return first;
+	if (statuses.every((status) => status.kind === first.kind && status.message === first.message)) return first;
 	return displayStatus("locked", "Chưa thể mua", "Hiện không có lựa chọn nào có thể mua. Hãy xem chi tiết từng lựa chọn.");
 }
-var isDirectlyAvailable = (node, now = Date.now(), accountLimit = 100) => !hasOptions(node) && isAvailable(node, accountLimit, now);
 var cartLineId = (line) => signature([
 	line.category,
 	line.key,
@@ -17573,9 +17587,15 @@ var cartCount = (entries) => entries.reduce((s, e) => s + (e.purchased ?? 0), 0)
 var cartTotal = (entries) => entries.reduce((s, e) => s + (e.subtotal ?? 0), 0);
 var cartPayload = (entries) => entries.flatMap((e) => e.payloads ?? []);
 function locate(tabs, line) {
-	const node = tabs?.find((t) => t.id === line.category)?.products.find((p) => p.key === line.key);
+	const node = tabs?.find((tab) => tab.id === line.category)?.products.find((product) => product.key === line.key);
 	if (!node) return [];
-	return leafPaths(node).find((p) => signature(pathKeys(p).slice(1)) === signature(line.path ?? [])) ?? [];
+	const path = [node];
+	for (const key of line.path ?? []) {
+		const child = nodeOptions(path.at(-1)).find((option) => option.key === key);
+		if (!child) return [];
+		path.push(child);
+	}
+	return nodeType(path.at(-1)) === "default" && !hasOptions(path.at(-1)) ? path : [];
 }
 function usageKeys(category, path) {
 	return path.map((n, i) => [signature([category, ...pathKeys(path).slice(0, i + 1)]), n]);
@@ -17655,14 +17675,21 @@ function lineMaximum(entry, entries) {
 	return max < entry.rules.min ? 0 : entry.rules.min + Math.floor((max - entry.rules.min) / entry.rules.step) * entry.rules.step;
 }
 function mergeCartLine(cart, line, tabs) {
-	const existing = cart.filter((e) => cartLineId(e) !== cartLineId(line));
 	const selected = locate(tabs, line);
-	const next = existing.filter((e) => {
-		if (e.category !== line.category || e.key !== line.key) return true;
-		const p = locate(tabs, e);
-		return !selected.some((n, i) => nodeType(n) === "single" && signature(pathKeys(p).slice(0, i + 1)) === signature(pathKeys(selected).slice(0, i + 1)) && p[i + 1]?.key !== selected[i + 1]?.key);
-	});
-	next.push(line);
+	const id = cartLineId(line);
+	const next = [];
+	let index = -1;
+	for (const entry of cart) {
+		let replace = cartLineId(entry) === id;
+		if (!replace && entry.category === line.category && entry.key === line.key) {
+			const path = locate(tabs, entry);
+			replace = selected.some((node, i) => nodeType(node) === "single" && signature(pathKeys(path).slice(0, i + 1)) === signature(pathKeys(selected).slice(0, i + 1)) && path[i + 1]?.key !== selected[i + 1]?.key);
+		}
+		if (replace) {
+			if (index === -1) index = next.length;
+		} else next.push(entry);
+	}
+	next.splice(index === -1 ? next.length : index, 0, line);
 	return next;
 }
 function putManyInCart(cart, lines, tabs, accountLimit = 100, now = Date.now()) {
@@ -17670,8 +17697,12 @@ function putManyInCart(cart, lines, tabs, accountLimit = 100, now = Date.now()) 
 	if (next.length > 5e3) fail("Đơn hàng vượt 5.000 dòng");
 	const checked = resolveCart(next, tabs, accountLimit, now);
 	if (cartPayload(checked).length > 5e3) fail("Đơn hàng vượt 5.000 action");
-	const bad = checked.find((e) => e.invalid);
+	const changed = new Set(lines.map(cartLineId));
+	const old = checked.some((entry) => entry.invalid) ? new Map(resolveCart(cart, tabs, accountLimit, now).map((entry) => [entry.lineId, entry])) : /* @__PURE__ */ new Map();
+	const bad = checked.find((entry) => entry.invalid && (changed.has(entry.lineId) || old.get(entry.lineId)?.invalid !== entry.invalid || old.get(entry.lineId)?.amount !== entry.amount));
 	if (bad) fail(bad.invalid);
+	if (!nonnegative(cartTotal(checked))) fail("Tổng tiền không hợp lệ");
+	if (new TextEncoder().encode(JSON.stringify({ items: cartPayload(checked) })).byteLength > 1048576) fail("Đơn hàng vượt giới hạn 1 MiB");
 	return next;
 }
 function putInCart(cart, line, tabs, accountLimit = 100, now = Date.now()) {
@@ -17681,22 +17712,94 @@ function hasMultipleOptions(node) {
 	return nodeType(node) === "multiple" && hasOptions(node) && nodeOptions(node).every((child) => nodeType(child) === "default" && !hasOptions(child));
 }
 var removeCategoryFromCart = (cart, category) => cart.filter((e) => e.category !== category);
-function addCategoryToCart(cart, category, products, tabs, accountLimit = 100, now = Date.now()) {
-	const ids = new Set(cart.filter((e) => e.category === category).map((e) => e.key));
-	const additions = [];
-	for (const node of products) {
-		if (ids.has(node.key) || !isDirectlyAvailable(node, now, accountLimit) || cart.length + additions.length >= 5e3) continue;
-		additions.push(createCartLine(category, node.key, quantityRules([node], accountLimit).min));
-		ids.add(node.key);
+function planCategoryCart(cart, category, products, tabs, accountLimit = 100, now = Date.now()) {
+	const initial = resolveCart(cart, tabs, accountLimit, now);
+	if (initial.find((entry) => entry.invalid)) fail("Hãy sửa hoặc xóa dòng không hợp lệ trong giỏ trước khi thêm tất cả");
+	const lines = new Map(cart.map((line) => [cartLineId(line), line]));
+	const usage = /* @__PURE__ */ new Map();
+	const singles = /* @__PURE__ */ new Map();
+	const actionIds = /* @__PURE__ */ new Map();
+	const existing = new Map(initial.map((entry) => [entry.lineId, entry]));
+	let actionCount = 0;
+	let total = cartTotal(initial);
+	let added = 0, updated = 0, skipped = 0;
+	const keysFor = (path, cat) => usageKeys(cat, path);
+	const actionsFor = (actions, rules, amount) => actions.flatMap((action) => {
+		const payload = payloadFor(action, rules, amount);
+		return [.../* @__PURE__ */ new Set([signature([payload.type, operationFor(action) === "fixed" ? payload.params : action.params]), signature([payload.type, payload.params])])];
+	});
+	for (const entry of initial) {
+		for (const [i, [key, node]] of keysFor(entry.pathNodes, entry.category).entries()) {
+			usage.set(key, (usage.get(key) || 0) + entry.purchased);
+			if (nodeType(node) === "single") singles.set(key, entry.pathNodes[i + 1]?.key);
+		}
+		for (const key of actionsFor(entry.pathNodes.at(-1).actions, entry.rules, entry.amount)) actionIds.set(key, entry.lineId);
+		actionCount += entry.payloads.length;
 	}
-	const checked = resolveCart([...cart, ...additions], tabs, accountLimit, now);
-	let count = checked.slice(0, cart.length).reduce((sum, entry) => sum + entry.payloads.length, 0);
-	return [...cart, ...additions.filter((line, i) => {
-		const entry = checked[cart.length + i];
-		if (entry.invalid || count + entry.payloads.length > 5e3) return false;
-		count += entry.payloads.length;
-		return true;
-	})];
+	const candidates = products.flatMap(leafPaths).map((path) => {
+		const line = createCartLine(category, path[0].key, 1, pathKeys(path).slice(1));
+		return {
+			path,
+			line,
+			id: cartLineId(line)
+		};
+	});
+	candidates.sort((a, b) => Number(existing.has(b.id)) - Number(existing.has(a.id)));
+	for (const { path, line, id } of candidates) {
+		const info = inspectPath(path, accountLimit, now);
+		if (info.error) continue;
+		const previous = existing.get(id);
+		const keys = keysFor(path, category);
+		if (keys.some(([key, node], i) => nodeType(node) === "single" && singles.has(key) && singles.get(key) !== path[i + 1]?.key)) continue;
+		let max = info.rules.max;
+		for (const [key, node] of keys) if (node.limit != null) max = Math.min(max, info.rules.current + node.limit - (usage.get(key) || 0) + (previous?.purchased || 0));
+		if (max < info.rules.min) {
+			skipped++;
+			continue;
+		}
+		const amount = clampCartQuantity(max, max, info.rules.min, info.rules.step);
+		if (previous && amount <= previous.amount) continue;
+		const subtotal = subtotalFor(info, amount);
+		const nextTotal = total - (previous?.subtotal || 0) + subtotal;
+		if (subtotal == null || !nonnegative(nextTotal) || !previous && (lines.size >= 5e3 || actionCount + info.actions.length > 5e3)) {
+			skipped++;
+			continue;
+		}
+		const nextIds = actionsFor(info.actions, info.rules, amount);
+		if (new Set(nextIds).size !== nextIds.length || nextIds.some((key) => actionIds.has(key) && actionIds.get(key) !== id)) {
+			skipped++;
+			continue;
+		}
+		if (previous) for (const key of actionsFor(info.actions, info.rules, previous.amount)) actionIds.delete(key);
+		for (const key of nextIds) actionIds.set(key, id);
+		const delta = purchasedQuantity(info.rules, amount) - (previous?.purchased || 0);
+		for (const [i, [key, node]] of keys.entries()) {
+			usage.set(key, (usage.get(key) || 0) + delta);
+			if (nodeType(node) === "single") singles.set(key, path[i + 1]?.key);
+		}
+		if (previous) updated++;
+		else {
+			added++;
+			actionCount += info.actions.length;
+		}
+		total = nextTotal;
+		lines.set(id, {
+			...line,
+			amount
+		});
+	}
+	const next = [...lines.values()];
+	const checked = resolveCart(next, tabs, accountLimit, now);
+	const bad = checked.find((entry) => entry.invalid);
+	if (bad) fail(bad.invalid);
+	if (new TextEncoder().encode(JSON.stringify({ items: cartPayload(checked) })).byteLength > 1048576) fail("Đơn hàng vượt giới hạn 1 MiB");
+	return {
+		cart: next,
+		added,
+		updated,
+		skipped,
+		total: cartTotal(checked)
+	};
 }
 // src/shared/library/api/normalize.js
 function normUser(user) {
@@ -19199,4 +19302,4 @@ function App() {
 // src/main.jsx
 (0, import_disable_devtool_min.default)({ md5: "b750a6e2b3d860ae46efcc050e03db3b" });
 (0, import_client.createRoot)(document.getElementById("root")).render(/* @__PURE__ */ (0, import_jsx_runtime.jsx)(HashRouter, { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(App, {}) }));
-export { resetPassword as $, floatingPosition as $t, adminRecord as A, __toESM as An, putInCart as At, getTransactions as B, Line as Bt, adminEditPlayer as C, require_jsx_runtime as Cn, nodeType as Ct, adminPlayer as D, useParams as Dn, pathPurchaseStatus as Dt, adminGiftCodes as E, useNavigate as En, pathKeys as Et, MAX_DATA_FILE_BYTES as F, validAmount as Ft, getFriendLink as G, Spinner as Gt, buy as H, RowSkeleton as Ht, parseDataFile as I, Coin as It, submitInvite as J, pageBounds as Jt, openidOtp as K, Ft as Kt, cancelTransaction as L, Logo as Lt, adminSaveRecord as M, removeCategoryFromCart as Mt, adminUpdatePlayerAvatar as N, resolveCart as Nt, adminPlayerFriends as O, require_react_dom as On, priceUnitLabel as Ot, adminUsers as P, subtotalFor as Pt, passwordOtp as Q, Menu as Qt, createTransaction as R, SearchInput as Rt, adminEditGiftCode as S, Badge as Sn, nodePurchaseStatus as St, adminEncryptRecordValue as T, useLocation as Tn, ownedValue as Tt, changeOpenid as U, Skeleton as Ut, ADMIN_MAX_QTY as V, PagerSkeleton as Vt, getBuffetLink as W, ErrorState as Wt, updateUser as X, Select as Xt, updateAvatar as Y, Tabs as Yt, login as Z, SortSelect as Zt, adminData as _, IconChevronRight as _n, isDirectlyAvailable as _t, compareByTime as a, Button as an, cartCount as at, adminDeletePlayerFriend as b, IconAlertTriangle as bn, minimumSubtotal as bt, formatNumber as c, getSessionGeneration as cn, cartTotal as ct, adminAddCoin as d, IconSearch as dn, effectiveDisplay as dt, Dialog as en, signup as et, adminAddPlayerFriend as f, IconRefresh as fn, hasMultipleOptions as ft, adminCreateUser as g, IconCircleCheck as gn, isAvailable as gt, adminCreateGiftCode as h, IconCoins as hn, inspectPath as ht, searchText as i, Field as in, addCategoryToCart as it, adminSaveData as j, putManyInCart as jt, adminPlayers as k, require_react as kn, purchasedQuantity as kt, formatShortDateTime as l, API_BASE_URL as ln, clampCartQuantity as lt, adminAddPlayerStar as m, IconFileUpload as mn, hasValidPrice as mt, initials as n, toast as nn, fileToAvatar as nt, formatDate as o, useRequestPending as on, cartLineId as ot, adminAddPlayerLike as p, IconInfoCircle as pn, hasOptions as pt, redeemGiftCode as q, Pager as qt, matches as r, toastError as rn, isAdmin as rt, formatDateTime as s, getPendingRequestCount as sn, cartPayload as st, __vitePreload as t, OtpButton as tn, signupOtp as tt, formatVietnameseDong as u, IconX as un, createCartLine as ut, adminDecryptRecordValue as v, IconCheck as vn, leafPaths as vt, adminEditUser as w, Outlet as wn, ownedLabel as wt, adminDeleteUser as x, createReactComponent as xn, nodeOptions as xt, adminDeleteGiftCode as y, IconArrowRight as yn, lineMaximum as yt, getTransaction as z, JsonEditor as zt };
+export { resetPassword as $, floatingPosition as $t, adminRecord as A, __toESM as An, putInCart as At, getTransactions as B, Line as Bt, adminEditPlayer as C, require_jsx_runtime as Cn, ownedValue as Ct, adminPlayer as D, useParams as Dn, priceUnitLabel as Dt, adminGiftCodes as E, useNavigate as En, planCategoryCart as Et, MAX_DATA_FILE_BYTES as F, validAmount as Ft, getFriendLink as G, Spinner as Gt, buy as H, RowSkeleton as Ht, parseDataFile as I, Coin as It, submitInvite as J, pageBounds as Jt, openidOtp as K, Ft as Kt, cancelTransaction as L, Logo as Lt, adminSaveRecord as M, removeCategoryFromCart as Mt, adminUpdatePlayerAvatar as N, resolveCart as Nt, adminPlayerFriends as O, require_react_dom as On, purchaseConditions as Ot, adminUsers as P, subtotalFor as Pt, passwordOtp as Q, Menu as Qt, createTransaction as R, SearchInput as Rt, adminEditGiftCode as S, Badge as Sn, ownedLabel as St, adminEncryptRecordValue as T, useLocation as Tn, pathPurchaseStatus as Tt, changeOpenid as U, Skeleton as Ut, ADMIN_MAX_QTY as V, PagerSkeleton as Vt, getBuffetLink as W, ErrorState as Wt, updateUser as X, Select as Xt, updateAvatar as Y, Tabs as Yt, login as Z, SortSelect as Zt, adminData as _, IconChevronRight as _n, lineMaximum as _t, compareByTime as a, Button as an, cartLineId as at, adminDeletePlayerFriend as b, IconAlertTriangle as bn, nodePurchaseStatus as bt, formatNumber as c, getSessionGeneration as cn, clampCartQuantity as ct, adminAddCoin as d, IconSearch as dn, hasMultipleOptions as dt, Dialog as en, signup as et, adminAddPlayerFriend as f, IconRefresh as fn, hasOptions as ft, adminCreateUser as g, IconCircleCheck as gn, leafPaths as gt, adminCreateGiftCode as h, IconCoins as hn, isAvailable as ht, searchText as i, Field as in, cartCount as it, adminSaveData as j, putManyInCart as jt, adminPlayers as k, require_react as kn, purchasedQuantity as kt, formatShortDateTime as l, API_BASE_URL as ln, createCartLine as lt, adminAddPlayerStar as m, IconFileUpload as mn, inspectPath as mt, initials as n, toast as nn, fileToAvatar as nt, formatDate as o, useRequestPending as on, cartPayload as ot, adminAddPlayerLike as p, IconInfoCircle as pn, hasValidPrice as pt, redeemGiftCode as q, Pager as qt, matches as r, toastError as rn, isAdmin as rt, formatDateTime as s, getPendingRequestCount as sn, cartTotal as st, __vitePreload as t, OtpButton as tn, signupOtp as tt, formatVietnameseDong as u, IconX as un, effectiveDisplay as ut, adminDecryptRecordValue as v, IconCheck as vn, minimumSubtotal as vt, adminEditUser as w, Outlet as wn, pathKeys as wt, adminDeleteUser as x, createReactComponent as xn, nodeType as xt, adminDeleteGiftCode as y, IconArrowRight as yn, nodeOptions as yt, getTransaction as z, JsonEditor as zt };
