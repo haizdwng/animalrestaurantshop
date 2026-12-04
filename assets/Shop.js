@@ -1,11 +1,10 @@
-import { $t as Field, At as resolveCart, Bt as Skeleton, Ct as pathKeys, Dt as putInCart, Et as purchasedQuantity, F as createTransaction, Ft as SearchInput, Ht as Spinner, Kt as Select, Mt as validAmount, Nt as Coin, Ot as putManyInCart, Qt as toastError, R as ADMIN_MAX_QTY, Sn as __toESM, St as ownedValue, Tt as priceUnitLabel, Vt as ErrorState, Yt as Dialog, Zt as toast, _t as minimumSubtotal, a as formatNumber, an as IconX, at as cartTotal, bt as nodeType, ct as effectiveDisplay, dn as IconChevronRight, dt as hasValidPrice, en as Button, et as isAdmin, fn as IconAlertTriangle, ft as inspectPath, gt as lineMaximum, hn as require_jsx_runtime, ht as leafPaths, it as cartPayload, jt as subtotalFor, kt as removeCategoryFromCart, lt as hasMultipleOptions, mn as Badge, mt as isDirectlyAvailable, nn as getPendingRequestCount, nt as cartCount, ot as clampCartQuantity, pn as createReactComponent, pt as isAvailable, rt as cartLineId, s as formatVietnameseDong, sn as IconRefresh, st as createCartLine, tn as useRequestPending, tt as addCategoryToCart, un as IconCircleCheck, ut as hasOptions, vn as useNavigate, vt as nodeOptions, wt as pathPurchaseStatus, xn as require_react, xt as ownedLabel, yn as useParams, yt as nodePurchaseStatus, z as buy } from "./index.js";
+import { An as __toESM, At as putInCart, Cn as require_jsx_runtime, Ct as nodeType, Dn as useParams, Dt as pathPurchaseStatus, En as useNavigate, Et as pathKeys, Ft as validAmount, Gt as Spinner, H as buy, It as Coin, Mt as removeCategoryFromCart, Nt as resolveCart, Ot as priceUnitLabel, Pt as subtotalFor, R as createTransaction, Rt as SearchInput, Sn as Badge, St as nodePurchaseStatus, Tt as ownedValue, Ut as Skeleton, V as ADMIN_MAX_QTY, Vt as PagerSkeleton, Wt as ErrorState, Xt as Select, _n as IconChevronRight, _t as isDirectlyAvailable, an as Button, at as cartCount, bn as IconAlertTriangle, bt as minimumSubtotal, c as formatNumber, ct as cartTotal, dt as effectiveDisplay, en as Dialog, fn as IconRefresh, ft as hasMultipleOptions, gn as IconCircleCheck, gt as isAvailable, ht as inspectPath, i as searchText, in as Field, it as addCategoryToCart, jt as putManyInCart, kn as require_react, kt as purchasedQuantity, lt as clampCartQuantity, mt as hasValidPrice, nn as toast, on as useRequestPending, ot as cartLineId, pt as hasOptions, r as matches, rn as toastError, rt as isAdmin, sn as getPendingRequestCount, st as cartPayload, u as formatVietnameseDong, un as IconX, ut as createCartLine, vn as IconCheck, vt as leafPaths, wt as ownedLabel, xn as createReactComponent, xt as nodeOptions, yt as lineMaximum } from "./index.js";
 import { t as IconTrash } from "./IconTrash.js";
 import { n as IconPencil, t as usePaginatedData } from "./usePaginatedData.js";
 import { o as IconQrcode, s as IconClock, t as PaymentDialog } from "./PaymentDialog.js";
-import { n as matches, r as searchText, t as Tile } from "./Tile.js";
-import { t as IconCheck } from "./IconCheck.js";
 import { n as IconLock } from "./clipboard.js";
 import { t as IconPlus } from "./IconPlus.js";
+import { t as Tile } from "./Tile.js";
 import { t as CatalogIcon } from "./CatalogIcon.js";
 /**
 * @license @tabler/icons-react v3.55.0 - MIT
@@ -353,7 +352,7 @@ function QuantityPicker({ value, label = "Số lượng", min = 1, step = 1, max
 				]
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: `flex items-stretch overflow-hidden rounded-lg border bg-bg focus-within:border-lime ${invalid ? "border-bad" : "border-line"} ${compact ? "h-10" : "h-12"}`,
+				className: `ui-quantity flex items-stretch overflow-hidden rounded-lg border bg-bg focus-within:border-lime ${invalid ? "border-bad" : "border-line"} ${compact ? "h-10" : "h-12"}`,
 				children: [
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 						type: "button",
@@ -416,6 +415,7 @@ function QuantityPicker({ value, label = "Số lượng", min = 1, step = 1, max
 				value: clampCartQuantity(value, max, min, step),
 				disabled: locked,
 				onChange: (event) => change(event.target.value),
+				"aria-valuetext": `${value}${unit ? ` ${unit}` : ""}`,
 				className: "mt-3 w-full cursor-pointer accent-lime"
 			}),
 			!compact && validRange && max > min && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
@@ -522,6 +522,11 @@ function MultipleOptionsDialog({ item, category, tabs, user, entries = [], maxQu
 	]);
 	const needle = searchText(query);
 	const visible = options.filter(({ child, available }) => (!onlyAvailable || available) && searchText(`${child.name || ""} ${child.key}`).includes(needle));
+	const { rows: optionRows, pager: optionPager } = usePaginatedData(visible, JSON.stringify([
+		item.key,
+		needle,
+		onlyAvailable
+	]));
 	const selectable = visible.filter((option) => option.available);
 	const chosen = options.filter((option) => option.available && selected.has(option.child.key));
 	const lines = chosen.map(({ child, line }) => ({
@@ -585,6 +590,7 @@ function MultipleOptionsDialog({ item, category, tabs, user, entries = [], maxQu
 		open: Boolean(item),
 		title: "Chọn vật phẩm",
 		onClose,
+		size: "lg",
 		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 			className: "space-y-4",
 			children: [
@@ -643,8 +649,8 @@ function MultipleOptionsDialog({ item, category, tabs, user, entries = [], maxQu
 					})]
 				}),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "grid max-h-[min(44dvh,24rem)] gap-2 overflow-y-auto overscroll-contain rounded-lg sm:grid-cols-2",
-					children: [visible.map((option) => {
+					className: "grid gap-2 rounded-lg sm:grid-cols-2",
+					children: [optionRows.map((option) => {
 						const { child, status, inCart, available, price, info } = option;
 						const checked = available && selected.has(child.key);
 						const owned = ownedLabel(child);
@@ -745,6 +751,7 @@ function MultipleOptionsDialog({ item, category, tabs, user, entries = [], maxQu
 						children: "Không có lựa chọn phù hợp."
 					})]
 				}),
+				optionPager,
 				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 					className: "space-y-2 rounded-xl border border-line bg-bg p-3 text-xs",
 					children: [
@@ -1097,6 +1104,7 @@ function CartDialog({ open, entries, coins, ready, buying, uncertain = false, on
 		open,
 		title: "Giỏ hàng",
 		onClose,
+		size: "lg",
 		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 			className: "space-y-3",
 			children: [
@@ -1337,7 +1345,7 @@ function CategoryButton({ id, name, svg, count, active, featured, onSelect }) {
 				behavior: "auto"
 			});
 		},
-		className: `ui-nav-item relative w-auto max-w-full shrink-0 justify-start text-left md:w-full ${active && featured ? "border-coin/30! bg-coin/10! text-coin!" : ""}`,
+		className: `ui-nav-item min-h-10 relative w-auto max-w-full shrink-0 justify-start text-left md:w-full ${active && featured ? "border-coin/30! bg-coin/10! text-coin!" : ""}`,
 		children: [
 			featured ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Coin, { size: 17 }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CatalogIcon, {
 				svg,
@@ -1356,14 +1364,22 @@ function CategoryButton({ id, name, svg, count, active, featured, onSelect }) {
 	});
 }
 function CategoryNav({ tabs, tabId, hits, onSelect }) {
+	const nav = (0, import_react.useRef)(null);
+	(0, import_react.useEffect)(() => {
+		const element = nav.current;
+		const selected = element?.querySelector("[aria-current=\"page\"]");
+		if (!element || !selected || !window.matchMedia("(max-width: 767px)").matches) return;
+		element.scrollLeft += selected.getBoundingClientRect().left - element.getBoundingClientRect().left - (element.clientWidth - selected.clientWidth) / 2;
+	}, [tabId, tabs]);
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("aside", {
 		className: "sticky top-(--app-header-h) z-20 min-w-0 border-b border-line bg-bg/95 backdrop-blur-xl md:top-[calc(var(--app-header-h)+1rem)] md:max-h-[calc(100dvh-var(--app-header-h)-2rem)] md:self-start md:overflow-y-auto md:border-0 md:bg-transparent md:backdrop-blur-none",
 		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 			className: "hidden px-3 pb-2 text-[11px] font-bold tracking-wider text-mute uppercase md:block",
 			children: "Danh mục"
 		}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("nav", {
+			ref: nav,
 			"aria-label": "Danh mục cửa hàng",
-			className: "no-scrollbar flex w-full min-w-0 max-w-full gap-1 overflow-x-auto overscroll-x-contain px-3 py-2 md:flex-col md:overflow-visible md:p-0",
+			className: "ui-category-nav no-scrollbar flex w-full min-w-0 max-w-full gap-1 overflow-x-auto overscroll-x-contain px-3 py-2 md:flex-col md:overflow-visible md:p-0",
 			children: [
 				tabs ? tabs.map(({ id, name, icon }) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CategoryButton, {
 					id,
@@ -1374,7 +1390,7 @@ function CategoryNav({ tabs, tabId, hits, onSelect }) {
 					onSelect
 				}, id)) : Array.from({ length: 17 }, (_, i) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 					"aria-hidden": "true",
-					className: "ui-nav-item flex h-9 w-27 max-w-full shrink-0 items-center gap-2 md:w-full",
+					className: "ui-nav-item flex h-10 w-27 max-w-full shrink-0 items-center gap-2 md:w-full",
 					children: [
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "size-4.25 shrink-0 rounded-sm" }),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "h-3 min-w-0 flex-1" }),
@@ -1443,19 +1459,19 @@ function ProductItem({ p, poor, cartQuantity = 0, onBuy, maxQuantity = 100, now 
 	const ActionIcon = grouped ? IconChevronRight : available ? IconPlus : StatusIcon;
 	const name = p.name || p.key;
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", {
-		className: "min-w-0",
+		className: "min-w-0 h-full",
 		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 			type: "button",
 			onClick: onBuy,
 			title: name,
-			className: "ui-panel group flex min-h-32 w-full min-w-0 cursor-pointer flex-col gap-3 p-3 text-left transition-colors hover:border-mute/70 hover:bg-raise focus-visible:outline-2 focus-visible:outline-lime",
+			className: "ui-panel ui-product group flex h-full min-h-36 w-full min-w-0 cursor-pointer flex-col gap-3 p-3.5 text-left transition-colors hover:border-mute/70 hover:bg-raise focus-visible:outline-2 focus-visible:outline-lime",
 			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
 				className: "flex min-w-0 flex-1 items-start gap-3",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Tile, { p }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
 					className: "min-w-0 flex-1",
 					children: [
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-							className: "line-clamp-2 break-words text-sm font-bold leading-snug",
+							className: "line-clamp-2 wrap-break-word text-sm font-bold leading-snug",
 							children: name
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
@@ -1502,7 +1518,7 @@ function ProductItem({ p, poor, cartQuantity = 0, onBuy, maxQuantity = 100, now 
 					})]
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 					"aria-hidden": "true",
-					className: "grid size-8 shrink-0 place-items-center rounded-lg bg-raise text-mute group-hover:bg-line group-hover:text-fg",
+					className: "grid size-9 shrink-0 place-items-center rounded-lg bg-raise text-mute group-hover:bg-line group-hover:text-fg",
 					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ActionIcon, { size: 16 })
 				})]
 			})]
@@ -1512,30 +1528,30 @@ function ProductItem({ p, poor, cartQuantity = 0, onBuy, maxQuantity = 100, now 
 // src/features/shop/ShopToolbar.jsx
 function ShopToolbarLayout({ title, description, search, filter, pager, reload }) {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", {
-		className: "mb-4 space-y-3",
+		className: "mb-4 space-y-4",
 		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 			className: "min-w-0",
 			children: [title, description]
 		}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 			role: "group",
 			"aria-label": "Công cụ cửa hàng",
-			className: "flex min-w-0 flex-wrap items-center gap-2",
+			className: "ui-toolbar ui-panel grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 p-2.5 lg:flex lg:flex-wrap",
 			children: [
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					className: "min-w-0 flex-[1_1_12rem]",
+					className: "min-w-0 lg:flex-[1_1_10rem]",
 					children: search
 				}),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					className: "min-w-0 flex-[1_1_10rem] sm:max-w-48",
+					className: "col-span-2 row-start-2 min-w-0 lg:flex-[0_1_10rem]",
 					children: filter
 				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					className: "shrink-0",
-					children: reload
-				}),
 				pager && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					className: "min-w-0 flex-[1_1_14rem]",
+					className: "col-span-2 min-w-0 lg:flex-[0_0_auto]",
 					children: pager
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "col-start-2 row-start-1 justify-self-end lg:shrink-0",
+					children: reload
 				})
 			]
 		})]
@@ -1550,17 +1566,7 @@ function ShopToolbarSkeleton() {
 		}),
 		search: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "h-11 w-full rounded-lg" }),
 		filter: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "h-11 w-full rounded-lg" }),
-		pager: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			className: "flex min-h-11 items-center justify-between gap-2",
-			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "h-3 w-18 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "flex items-center gap-2",
-				children: [
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "size-9" }),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "h-3 w-12" }),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "size-9" })
-				]
-			})]
-		}),
+		pager: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PagerSkeleton, {}),
 		reload: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "size-11 rounded-lg" })
 	});
 }
@@ -1618,12 +1624,12 @@ function ShopSkeleton() {
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ShopToolbarSkeleton, {}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 				className: "mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-panel px-3 py-2.5",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "h-3 w-52 max-w-full" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "h-8 w-36" })]
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "h-3 w-52 max-w-full" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "h-9 w-40" })]
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
 				className: "grid gap-3 grid-cols-[repeat(auto-fill,minmax(min(100%,17rem),1fr))]",
 				children: Array.from({ length: 10 }, (_, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
-					className: "ui-panel flex min-h-32 flex-col gap-3 p-3",
+					className: "ui-panel ui-product flex h-full min-h-36 flex-col gap-3 p-3.5",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 						className: "flex min-w-0 flex-1 items-start gap-3",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "size-12 shrink-0 rounded-xl" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -1636,7 +1642,7 @@ function ShopSkeleton() {
 						})]
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 						className: "flex items-center justify-between border-t border-line/70 pt-2",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "h-4 w-24" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "size-8" })]
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "h-4 w-24" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Skeleton, { className: "size-9" })]
 					})]
 				}, index))
 			})
@@ -2038,7 +2044,7 @@ function Shop({ user, onUser, shop, cartState, onReload, onRefresh, onPurchase }
 					cartQuantity: quantities.get(quantityId(current.id, product.key)) || 0,
 					maxQuantity,
 					now,
-					onBuy: () => !buying && setEditing({
+					onBuy: () => setEditing({
 						item: product,
 						category: current,
 						line: null
@@ -2049,7 +2055,7 @@ function Shop({ user, onUser, shop, cartState, onReload, onRefresh, onPurchase }
 	};
 	const showNav = shop.ready !== false || topup;
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: showNav ? "md:grid md:grid-cols-[220px_minmax(0,1fr)] md:gap-6 md:px-6 md:py-6" : "md:px-6 md:py-6",
+		className: showNav ? "md:grid md:grid-cols-[200px_minmax(0,1fr)] lg:grid-cols-[224px_minmax(0,1fr)] md:gap-6 md:px-6 md:py-6" : "md:px-6 md:py-6",
 		children: [
 			showNav && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CategoryNav, {
 				tabs: shop.tabs,

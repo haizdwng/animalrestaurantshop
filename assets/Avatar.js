@@ -1,5 +1,4 @@
-import { Bt as Skeleton, Gt as Tabs, Ht as Spinner, K as updateAvatar, Qt as toastError, Sn as __toESM, Yt as Dialog, Zt as toast, an as IconX, bn as require_react_dom, en as Button, hn as require_jsx_runtime, nn as getPendingRequestCount, pn as createReactComponent, rn as getSessionGeneration, sn as IconRefresh, xn as require_react } from "./index.js";
-import { t as IconCheck } from "./IconCheck.js";
+import { $t as floatingPosition, An as __toESM, Cn as require_jsx_runtime, Gt as Spinner, On as require_react_dom, Ut as Skeleton, Y as updateAvatar, Yt as Tabs, an as Button, cn as getSessionGeneration, en as Dialog, fn as IconRefresh, kn as require_react, nn as toast, rn as toastError, sn as getPendingRequestCount, un as IconX, vn as IconCheck, xn as createReactComponent } from "./index.js";
 import { t as IconTrash } from "./IconTrash.js";
 import { r as IconCopy } from "./clipboard.js";
 /**
@@ -1245,7 +1244,7 @@ function RangeControl({ label, value, min, max, suffix, onChange }) {
 			max,
 			value,
 			onChange: (event) => onChange(Number(event.target.value)),
-			className: "block h-6 w-full cursor-pointer accent-lime"
+			className: "block h-7 w-full cursor-pointer"
 		})]
 	});
 }
@@ -1258,49 +1257,47 @@ function DrawingTools({ tool, onTool, brush, onBrush, eraserSize, onEraserSize, 
 	(0, import_react.useLayoutEffect)(() => {
 		if (!openTool || !panel.current || !buttons.current[openTool]) return;
 		const anchor = buttons.current[openTool].getBoundingClientRect();
-		const bounds = panel.current.getBoundingClientRect();
-		const below = anchor.bottom + 8;
-		const top = below + bounds.height + 8 <= window.innerHeight ? below : Math.max(8, anchor.top - bounds.height - 8);
-		const left = Math.max(8, Math.min(anchor.left, window.innerWidth - bounds.width - 8));
-		setPosition({
-			left,
-			top
-		});
+		const height = panel.current.scrollHeight;
+		setPosition(floatingPosition(anchor, {
+			width: window.innerWidth,
+			height: window.innerHeight
+		}, 288, height, "start"));
 	}, [openTool]);
 	(0, import_react.useEffect)(() => {
+		if (!openTool || !position) return;
+		panel.current?.querySelector("button")?.focus({ preventScroll: true });
+	}, [openTool, Boolean(position)]);
+	(0, import_react.useEffect)(() => {
 		if (!openTool) return;
-		const onOutside = (event) => {
+		const outside = (event) => {
 			if (panel.current?.contains(event.target) || buttons.current[openTool]?.contains(event.target)) return;
 			setOpenTool(null);
 		};
-		const onKeyDown = (event) => {
-			if (event.key !== "Escape") return;
+		const keyDown = (event) => {
+			if (event.key !== "Escape" || !panel.current?.contains(document.activeElement) && document.activeElement !== buttons.current[openTool]) return;
 			event.preventDefault();
 			event.stopPropagation();
 			setOpenTool(null);
 			buttons.current[openTool]?.focus({ preventScroll: true });
 		};
-		const onScroll = (event) => {
+		const scroll = (event) => {
 			if (!panel.current?.contains(event.target)) setOpenTool(null);
 		};
-		const onResize = () => setOpenTool(null);
-		document.addEventListener("pointerdown", onOutside, true);
-		document.addEventListener("keydown", onKeyDown, true);
-		window.addEventListener("scroll", onScroll, true);
-		window.addEventListener("resize", onResize);
+		const resize = () => setOpenTool(null);
+		document.addEventListener("pointerdown", outside, true);
+		document.addEventListener("keydown", keyDown, true);
+		window.addEventListener("scroll", scroll, true);
+		window.addEventListener("resize", resize);
 		return () => {
-			document.removeEventListener("pointerdown", onOutside, true);
-			document.removeEventListener("keydown", onKeyDown, true);
-			window.removeEventListener("scroll", onScroll, true);
-			window.removeEventListener("resize", onResize);
+			document.removeEventListener("pointerdown", outside, true);
+			document.removeEventListener("keydown", keyDown, true);
+			window.removeEventListener("scroll", scroll, true);
+			window.removeEventListener("resize", resize);
 		};
 	}, [openTool]);
 	const choose = (key) => {
 		setPosition(null);
-		if (key === "select") {
-			setOpenTool(null);
-			onTool(key);
-		} else if (tool !== key) {
+		if (key === "select" || tool !== key) {
 			setOpenTool(null);
 			onTool(key);
 		} else setOpenTool((current) => current === key ? null : key);
@@ -1311,9 +1308,7 @@ function DrawingTools({ tool, onTool, brush, onBrush, eraserSize, onEraserSize, 
 		buttons.current[current]?.focus({ preventScroll: true });
 	};
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [TOOLS.map(([key, label, Icon]) => {
-		const active = tool === key;
-		const expanded = openTool === key;
-		const editable = key !== "select";
+		const active = tool === key, expanded = openTool === key, editable = key !== "select";
 		const hint = expanded ? "Nhấn lại để đóng tùy chỉnh" : active && editable ? "Nhấn thêm lần nữa để mở tùy chỉnh" : "Nhấn để chọn công cụ";
 		return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 			ref: (element) => {
@@ -1328,7 +1323,7 @@ function DrawingTools({ tool, onTool, brush, onBrush, eraserSize, onEraserSize, 
 			"aria-expanded": editable ? expanded : void 0,
 			"aria-controls": expanded ? panelId : void 0,
 			onClick: () => choose(key),
-			className: `relative grid h-10 w-full cursor-pointer place-items-center rounded-lg border transition-[background-color,border-color,color,box-shadow,transform] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime active:scale-[.96] ${expanded ? "border-lime bg-lime text-bg ring-2 ring-lime/30" : active ? "border-lime bg-lime/15 text-lime ring-1 ring-inset ring-lime/50" : "border-line bg-raise text-mute hover:border-mute hover:text-fg"}`,
+			className: `relative grid h-11 w-full cursor-pointer place-items-center rounded-lg border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime ${expanded ? "border-lime bg-lime text-bg" : active ? "border-lime bg-lime/15 text-lime" : "border-line bg-raise text-mute hover:border-mute hover:text-fg"}`,
 			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { size: 19 }), active && editable && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 				"aria-hidden": "true",
 				className: `absolute -right-1 -bottom-1 grid size-4 place-items-center rounded-full border border-panel ${expanded ? "bg-bg text-lime" : "bg-lime text-bg"}`,
@@ -1341,16 +1336,14 @@ function DrawingTools({ tool, onTool, brush, onBrush, eraserSize, onEraserSize, 
 		role: "dialog",
 		"aria-modal": "false",
 		"aria-label": openTool === "brush" ? "Tùy chỉnh bút vẽ" : "Tùy chỉnh bút tẩy",
-		style: {
-			...position || {
-				left: 8,
-				top: 8
-			},
-			width: "min(18rem, calc(100vw - 16px))",
-			maxHeight: "calc(100dvh - 16px)",
-			visibility: position ? "visible" : "hidden"
+		"data-dialog-extension": "",
+		style: position || {
+			left: 12,
+			top: 12,
+			width: "min(18rem, calc(100vw - 24px))",
+			visibility: "hidden"
 		},
-		className: "fixed z-60 overflow-y-auto rounded-xl border border-lime/35 bg-panel p-3 shadow-2xl shadow-black/60 animate-pop",
+		className: "ui-floating fixed z-[90] overflow-y-auto overscroll-contain rounded-xl border border-lime/35 bg-panel p-3 shadow-(--ui-shadow)",
 		children: [
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", {
 				className: "mb-3 flex items-center gap-2 border-b border-line pb-2",
@@ -1368,7 +1361,7 @@ function DrawingTools({ tool, onTool, brush, onBrush, eraserSize, onEraserSize, 
 						onClick: close,
 						title: "Đóng tùy chỉnh",
 						"aria-label": "Đóng tùy chỉnh",
-						className: "grid size-7 cursor-pointer place-items-center rounded-md text-mute hover:bg-raise hover:text-fg",
+						className: "grid size-9 cursor-pointer place-items-center rounded-md text-mute hover:bg-raise hover:text-fg",
 						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(IconX, { size: 16 })
 					})
 				]
@@ -1445,7 +1438,7 @@ function DrawingTools({ tool, onTool, brush, onBrush, eraserSize, onEraserSize, 
 				children: "Nhấn lại nút công cụ để đóng bảng tùy chỉnh."
 			})
 		]
-	}), document.body)] });
+	}), buttons.current[openTool]?.closest("[data-dialog-layer]") || document.body)] });
 }
 // src/features/avatar/AvatarToolbar.jsx
 var MAX_CODE_LENGTH = 16777216;

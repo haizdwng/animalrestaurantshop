@@ -1,4 +1,4 @@
-import { hn as require_jsx_runtime, pn as createReactComponent } from "./index.js";
+import { Cn as require_jsx_runtime, xn as createReactComponent } from "./index.js";
 /**
 * @license @tabler/icons-react v3.55.0 - MIT
 *

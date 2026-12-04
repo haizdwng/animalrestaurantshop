@@ -1,4 +1,4 @@
-import { $t as Field, Ht as Spinner, Jt as Menu, Nt as Coin, Qt as toastError, Rt as PagerSkeleton, Sn as __toESM, Vt as ErrorState, Yt as Dialog, Zt as toast, a as formatNumber, c as adminAddCoin, en as Button, et as isAdmin, hn as require_jsx_runtime, i as formatDateTime, j as adminUsers, mn as Badge, on as IconSearch, p as adminCreateUser, pn as createReactComponent, qt as SortSelect, sn as IconRefresh, v as adminDeleteUser, x as adminEditUser, xn as require_react, zt as RowSkeleton } from "./index.js";
+import { An as __toESM, Cn as require_jsx_runtime, Gt as Spinner, Ht as RowSkeleton, It as Coin, P as adminUsers, Qt as Menu, Rt as SearchInput, Sn as Badge, Vt as PagerSkeleton, Wt as ErrorState, Zt as SortSelect, an as Button, c as formatNumber, d as adminAddCoin, en as Dialog, fn as IconRefresh, g as adminCreateUser, hn as IconCoins, in as Field, kn as require_react, nn as toast, rn as toastError, rt as isAdmin, s as formatDateTime, sn as getPendingRequestCount, w as adminEditUser, x as adminDeleteUser } from "./index.js";
 import { t as IconUserPlus } from "./IconUserPlus.js";
 import { i as EMPTY_USER_FORM, n as COIN_PRESETS, o as USER_SORTS } from "./config.js";
 import { i as validate } from "./validate.js";
@@ -6,34 +6,6 @@ import { n as IconPencil, t as usePaginatedData } from "./usePaginatedData.js";
 import { t as useRemoteResource } from "./useRemoteResource.js";
 import { t as Head } from "./Head.js";
 import { t as IconTrash } from "./IconTrash.js";
-/**
-* @license @tabler/icons-react v3.55.0 - MIT
-*
-* This source code is licensed under the MIT license.
-* See the LICENSE file in the root directory of this source tree.
-*/
-var IconCoins = /* @__PURE__ */ createReactComponent("outline", "coins", "Coins", [
-	["path", {
-		"d": "M9 14c0 1.657 2.686 3 6 3s6 -1.343 6 -3s-2.686 -3 -6 -3s-6 1.343 -6 3",
-		"key": "svg-0"
-	}],
-	["path", {
-		"d": "M9 14v4c0 1.656 2.686 3 6 3s6 -1.344 6 -3v-4",
-		"key": "svg-1"
-	}],
-	["path", {
-		"d": "M3 6c0 1.072 1.144 2.062 3 2.598s4.144 .536 6 0c1.856 -.536 3 -1.526 3 -2.598c0 -1.072 -1.144 -2.062 -3 -2.598s-4.144 -.536 -6 0c-1.856 .536 -3 1.526 -3 2.598",
-		"key": "svg-2"
-	}],
-	["path", {
-		"d": "M3 6v10c0 .888 .772 1.45 2 2",
-		"key": "svg-3"
-	}],
-	["path", {
-		"d": "M3 11c0 .888 .772 1.45 2 2",
-		"key": "svg-4"
-	}]
-]);
 // src/features/administration/UserDialogs.jsx
 var import_react = /* @__PURE__ */ __toESM(require_react(), 1);
 var import_jsx_runtime = require_jsx_runtime();
@@ -293,6 +265,7 @@ function AdminUsers() {
 	const [dlg, setDlg] = (0, import_react.useState)(null);
 	const [f, setF] = (0, import_react.useState)(EMPTY_USER_FORM);
 	const [busy, setBusy] = (0, import_react.useState)(false);
+	const running = (0, import_react.useRef)(false);
 	const shown = (0, import_react.useMemo)(() => {
 		const s = q.trim().toLowerCase();
 		const hit = !s ? list : list?.filter((u) => SEARCH_FIELDS.some((k) => String(u[k] ?? "").toLowerCase().includes(s)));
@@ -303,7 +276,7 @@ function AdminUsers() {
 		q,
 		sort
 	]);
-	const { rows, pager } = usePaginatedData(shown, q + sort);
+	const { rows, pager } = usePaginatedData(shown, JSON.stringify([q, sort]));
 	const open = (kind, user) => {
 		setF(kind === "edit" ? {
 			...EMPTY_USER_FORM,
@@ -317,6 +290,8 @@ function AdminUsers() {
 	};
 	const close = () => !busy && setDlg(null);
 	const run = async (fn, msg) => {
+		if (running.current || getPendingRequestCount() > 0) return;
+		running.current = true;
 		setBusy(true);
 		try {
 			const r = await fn();
@@ -326,6 +301,7 @@ function AdminUsers() {
 		} catch (e) {
 			toastError(e);
 		} finally {
+			running.current = false;
 			setBusy(false);
 		}
 	};
@@ -364,63 +340,71 @@ function AdminUsers() {
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Head, {
 				title: "Người dùng",
 				sub: list ? `${list.length.toLocaleString("vi-VN")} tài khoản` : "Đang tải danh sách…",
-				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "flex gap-2",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button, {
+					size: "sm",
+					onClick: () => open("create"),
+					"aria-label": "Thêm người dùng",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(IconUserPlus, { size: 15 }), " Thêm người dùng"]
+				})
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				role: "group",
+				"aria-label": "Công cụ người dùng",
+				className: "ui-toolbar ui-panel flex min-w-0 flex-wrap items-center gap-2 p-2.5",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SearchInput, {
+						label: "Tìm người dùng",
+						placeholder: "Tên đăng nhập, mã người chơi…",
+						value: q,
+						onChange: setQ,
+						className: "min-w-0 flex-[1_1_12rem]"
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SortSelect, {
+						sorts: USER_SORTS,
+						value: sort,
+						onChange: setSort,
+						className: "min-w-0 flex-[1_1_9rem] sm:max-w-48"
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "min-w-0 flex-[0_1_auto]",
+						children: !list && loading ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PagerSkeleton, {}) : pager
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
 						variant: "ghost",
-						size: "sm",
-						className: "size-8! p-0!",
+						className: "size-11! p-0!",
 						onClick: load,
 						requestAction: true,
 						disabled: loading,
 						"aria-label": "Làm mới",
-						children: loading ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Spinner, { size: 14 }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(IconRefresh, { size: 14 })
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Button, {
-						size: "sm",
-						onClick: () => open("create"),
-						"aria-label": "Thêm người dùng",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(IconUserPlus, { size: 15 }), " Thêm người dùng"]
-					})]
-				})
+						title: "Làm mới",
+						children: loading ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Spinner, { size: 17 }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(IconRefresh, { size: 17 })
+					})
+				]
 			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto]",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-					className: "flex h-10 items-center gap-2 rounded-lg border border-line bg-panel px-3 focus-within:border-lime",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(IconSearch, {
-						size: 15,
-						className: "text-mute"
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-						value: q,
-						onChange: (e) => setQ(e.target.value),
-						placeholder: "Tìm tên đăng nhập, mã người chơi,…",
-						className: "min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-mute/50 sm:text-sm"
-					})]
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SortSelect, {
-					sorts: USER_SORTS,
-					value: sort,
-					onChange: setSort
-				})]
+			error && list && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				role: "alert",
+				className: "ui-panel p-3 text-xs text-bad",
+				children: error
 			}),
-			!list && loading ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
+			!list && loading ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
 				"aria-busy": "true",
 				className: "divide-y divide-line rounded-2xl border border-line bg-panel",
-				children: Array.from({ length: 10 }).map((_, i) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RowSkeleton, {
+				children: Array.from({ length: 10 }, (_, i) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RowSkeleton, {
 					kind: "user",
 					w: SKELETON_WIDTHS[i % 3]
 				}, i))
-			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PagerSkeleton, {})] }) : !list && error ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ErrorState, {
+			}) : !list && error ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ErrorState, {
 				message: error,
 				onRetry: load,
 				loading
 			}) : shown?.length ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
-				className: `divide-y divide-line rounded-2xl border border-line bg-panel transition-opacity ${loading ? "opacity-50" : ""}`,
+				"aria-busy": loading,
+				className: "divide-y divide-line rounded-2xl border border-line bg-panel",
 				children: rows.map((u, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(UserRow, {
 					user: u,
 					onAction: (kind) => open(kind, u)
 				}, `${u.id || u.openid || "user"}-${index}`))
 			}) : null,
-			pager,
 			list && !shown?.length && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 				className: "rounded-2xl border border-dashed border-line p-10 text-center text-xs text-mute",
 				children: q ? "Không tìm thấy người dùng phù hợp" : "Chưa có người dùng nào"

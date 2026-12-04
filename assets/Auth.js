@@ -1,7 +1,7 @@
-import { $t as Field, Gt as Tabs, J as login, Pt as Logo, Q as signupOtp, Qt as toastError, Sn as __toESM, X as resetPassword, Xt as OtpButton, Y as passwordOtp, Z as signup, Zt as toast, _n as useLocation, en as Button, fn as IconAlertTriangle, hn as require_jsx_runtime, nn as getPendingRequestCount, pn as createReactComponent, vn as useNavigate, xn as require_react } from "./index.js";
-import { n as IconArrowLeft, t as IconArrowRight } from "./IconArrowRight.js";
+import { $ as resetPassword, An as __toESM, Cn as require_jsx_runtime, En as useNavigate, Lt as Logo, Q as passwordOtp, Tn as useLocation, Yt as Tabs, Z as login, an as Button, bn as IconAlertTriangle, et as signup, in as Field, kn as require_react, nn as toast, rn as toastError, sn as getPendingRequestCount, tn as OtpButton, tt as signupOtp, xn as createReactComponent, yn as IconArrowRight } from "./index.js";
 import { i as validate, n as hasErrors, t as cleanOtp } from "./validate.js";
 import { t as StrengthBar } from "./StrengthBar.js";
+import { t as IconArrowLeft } from "./IconArrowLeft.js";
 /**
 * @license @tabler/icons-react v3.55.0 - MIT
 *
@@ -67,26 +67,26 @@ function AuthHeader({ mode, onMode }) {
 }
 // src/features/authentication/AuthLayout.jsx
 function AuthLayout({ children }) {
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: "relative grid min-h-dvh place-items-center px-4 py-10",
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("main", {
+		className: "relative grid min-h-dvh place-items-center px-4 py-[max(2rem,env(safe-area-inset-top))] sm:py-10",
 		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-			"aria-hidden": true,
-			className: "pointer-events-none absolute inset-x-0 top-0 h-60 bg-[radial-gradient(ellipse_at_top,color-mix(in_srgb,var(--color-lime)_9%,transparent),transparent_70%)]"
+			"aria-hidden": "true",
+			className: "pointer-events-none absolute inset-x-0 top-0 h-72 bg-[radial-gradient(ellipse_at_top,color-mix(in_srgb,var(--color-lime)_12%,transparent),transparent_70%)]"
 		}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 			className: "relative w-full max-w-md animate-rise",
 			children: [
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "mb-7 flex flex-col items-center gap-3 text-center",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", {
+					className: "mb-6 flex flex-col items-center gap-3 text-center",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Logo, {}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 						className: "ui-description",
-						children: "Quản lý tài khoản · mua vật phẩm · nạp xu"
+						children: "Quản lý tài khoản · Mua vật phẩm · Nạp xu"
 					})]
 				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					className: "ui-card p-5 shadow-(--ui-shadow) sm:p-7",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("section", {
+					className: "ui-card space-y-4 p-4 shadow-(--ui-shadow) sm:p-7",
 					children
 				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("footer", {
 					className: "mt-5 text-center text-[11px] text-mute",
 					children: "Animal Restaurant Shop"
 				})
