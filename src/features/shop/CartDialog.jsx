@@ -4,11 +4,11 @@ import { Button, Coin, Dialog } from '@/shared/components/ui';
 import usePaginatedData from '@/shared/hooks/usePaginatedData';
 import Tile from '@/features/shop/Tile';
 import QuantityPicker from '@/features/shop/QuantityPicker';
-import { cartCount, cartTotal, lineMaximum, priceUnitLabel } from '@/features/shop/cartUtils';
+import { cartCount, cartTotal, lineMaximum, priceUnitLabel, cartPayload } from '@/features/shop/cartUtils';
 
 export default function CartDialog({
   open, entries, coins, ready, buying, uncertain = false, onReconcile,
-  requestPending = false, accountLimit = 100, onClose, onQuantity, onEdit,
+  requestPending = false, accountLimit = 100, tabs = [], onClose, onQuantity, onEdit,
   onRemove, onClear, onBuy, onTopUp
 }) {
   const { rows, pager } = usePaginatedData(entries, open);
@@ -16,12 +16,33 @@ export default function CartDialog({
   const validBalance = Number.isSafeInteger(coins) && coins >= 0;
   const shortage = validBalance ? Math.max(0, total - coins) : null;
   const invalid = entries.filter((entry) => entry.invalid);
+  const payload = cartPayload(entries);
+  const overLimit = payload.length > 5000 || new TextEncoder().encode(JSON.stringify({ items: payload })).byteLength > 1024 * 1024;
   const canBuy = entries.length > 0 && ready && !buying && !requestPending && !uncertain
     && invalid.length === 0 && validBalance && shortage === 0
-    && Number.isSafeInteger(total) && entries.length <= 5000;
+    && Number.isSafeInteger(total) && entries.length <= 5000 && !overLimit;
+
+  const footer = entries.length > 0 ? (
+    <div className='space-y-2'>
+      <dl className='space-y-2 rounded-lg bg-bg p-2.5 text-xs'>
+        <div className='flex items-center justify-between gap-2 text-mute'><dt>Số dư hiện tại</dt><dd>{formatNumber(coins)}</dd></div>
+        <div className='flex items-center justify-between gap-2 text-mute'><dt>Sau khi mua</dt><dd className={shortage > 0 ? 'text-bad' : ''}>{!validBalance || invalid.length || !ready ? '—' : shortage ? `Thiếu ${formatNumber(shortage)}` : formatNumber(coins - total)}</dd></div>
+        <div className='flex items-center justify-between gap-2 border-t border-line pt-2.5'>
+          <dt className='font-extrabold'>Tổng thanh toán</dt>
+          <dd className='flex items-center gap-1 text-lg font-extrabold text-coin'><Coin size={18} />{invalid.length || !ready ? '—' : formatNumber(total)}</dd>
+        </div>
+      </dl>
+      {invalid.length > 0 && <p className='flex items-start gap-2 text-[11px] text-bad'><IconAlertTriangle size={16} className='shrink-0' />{invalid.length} dòng không hợp lệ. Hãy chỉnh sửa hoặc xóa trước khi mua.</p>}
+      {overLimit && <p role='alert' className='text-[11px] text-bad'>Đơn hàng vượt 5.000 action hoặc 1 MiB. Hãy chia nhỏ giỏ hàng.</p>}
+      {!ready && !buying && <p role='status' className='text-[11px] text-mute'>Chưa thể thanh toán. Chờ dữ liệu cửa hàng được xác nhận.</p>}
+      {!validBalance && <p className='text-xs text-mute'>Chưa xác nhận được số dư tài khoản.</p>}
+      {shortage > 0 && ready && !invalid.length && <Button variant='ghost' disabled={buying} onClick={onTopUp} className='w-full text-coin!'>Thiếu {formatNumber(shortage)} xu · Mua thêm</Button>}
+      <Button requestAction className='w-full' loading={buying} disabled={!canBuy} onClick={onBuy}><IconShoppingCart size={17} /> Mua tất cả · {formatNumber(entries.length)} dòng</Button>
+    </div>
+  ) : null;
 
   return (
-    <Dialog open={open} title='Giỏ hàng' onClose={onClose} size='lg'>
+    <Dialog open={open} title='Giỏ hàng' onClose={onClose} size='lg' footer={footer}>
       <div className='space-y-3'>
         <div className='flex flex-wrap items-center justify-between gap-3'>
           <p className='text-[11px] text-mute'>{formatNumber(entries.length)} dòng · {formatNumber(cartCount(entries))} vật phẩm</p>
@@ -48,7 +69,7 @@ export default function CartDialog({
                   <div className='flex items-start gap-3'>
                     <Tile p={entry.display || entry.node} />
                     <div className='min-w-0 flex-1'>
-                      <p className='truncate text-[10px] text-mute'>{entry.category}</p>
+                      <p className='truncate text-[10px] text-mute'>{tabs?.find(tab => tab.id === entry.category)?.name || entry.category}</p>
                       <p className='break-words text-xs font-bold'>{entry.node?.name || entry.key}</p>
                       {entry.rules?.mode === 'target' && <p className='mt-1 text-[11px] text-mute'>Hiện tại {formatNumber(entry.rules.current)} → {formatNumber(entry.amount)} · +{formatNumber(entry.purchased)}{entry.display?.unit ? ` ${entry.display.unit}` : ''}</p>}
                       {entry.labels.length > 0 && <p className='mt-1 break-words text-[11px] text-mute'>{entry.labels.join(' · ')}</p>}
@@ -80,7 +101,7 @@ export default function CartDialog({
                             min={entry.rules.min}
                             step={entry.rules.step}
                             max={max}
-                            disabled={buying || max < entry.rules.min}
+                            disabled={buying || !ready || max < entry.rules.min}
                             onChange={(amount) => onQuantity(entry.lineId, amount)}
                           />
                         </div>
@@ -99,22 +120,6 @@ export default function CartDialog({
           </ul>
         )}
         {pager}
-        {entries.length > 0 && (
-          <>
-            <dl className='space-y-2 rounded-xl border border-line bg-bg p-3.5 text-xs'>
-              <div className='flex items-center justify-between gap-2 text-mute'><dt>Số dư hiện tại</dt><dd>{formatNumber(coins)}</dd></div>
-              <div className='flex items-center justify-between gap-2 text-mute'><dt>Sau khi mua</dt><dd className={shortage > 0 ? 'text-bad' : ''}>{!validBalance || invalid.length || !ready ? '—' : shortage ? `Thiếu ${formatNumber(shortage)}` : formatNumber(coins - total)}</dd></div>
-              <div className='flex items-center justify-between gap-2 border-t border-line pt-2.5'>
-                <dt className='font-extrabold'>Tổng thanh toán</dt>
-                <dd className='flex items-center gap-1 text-lg font-extrabold text-coin'><Coin size={18} />{invalid.length || !ready ? '—' : formatNumber(total)}</dd>
-              </div>
-            </dl>
-            {invalid.length > 0 && <p className='flex items-start gap-2 text-[11px] text-bad'><IconAlertTriangle size={16} className='shrink-0' />{invalid.length} dòng không hợp lệ. Hãy chỉnh sửa hoặc xóa trước khi mua.</p>}
-            {!validBalance && <p className='text-xs text-mute'>Chưa xác nhận được số dư tài khoản.</p>}
-            {shortage > 0 && ready && !invalid.length && <Button variant='ghost' disabled={buying} onClick={onTopUp} className='w-full text-coin!'>Thiếu {formatNumber(shortage)} xu · Mua thêm</Button>}
-            <Button requestAction className='w-full' loading={buying} disabled={!canBuy} onClick={onBuy}><IconShoppingCart size={17} /> Mua tất cả · {formatNumber(entries.length)} dòng</Button>
-          </>
-        )}
       </div>
     </Dialog>
   );

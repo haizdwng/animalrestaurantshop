@@ -79,7 +79,6 @@
     --container-lg: 32rem;
     --container-2xl: 42rem;
     --container-5xl: 64rem;
-    --container-6xl: 72rem;
     --container-7xl: 80rem;
     --text-xs: .75rem;
     --text-xs--line-height: calc(1 / .75);
@@ -1048,6 +1047,10 @@
     max-height: calc(var(--spacing) * 40);
   }
 
+  .max-h-\[50dvh\] {
+    max-height: 50dvh;
+  }
+
   .max-h-\[60dvh\] {
     max-height: 60dvh;
   }
@@ -1082,6 +1085,10 @@
 
   .min-h-4 {
     min-height: calc(var(--spacing) * 4);
+  }
+
+  .min-h-7 {
+    min-height: calc(var(--spacing) * 7);
   }
 
   .min-h-9 {
@@ -1260,6 +1267,10 @@
     width: calc(var(--spacing) * 60);
   }
 
+  .w-64 {
+    width: calc(var(--spacing) * 64);
+  }
+
   .w-\[3\.5ch\] {
     width: 3.5ch;
   }
@@ -1334,6 +1345,10 @@
 
   .flex-\[1_1_12rem\] {
     flex: 12rem;
+  }
+
+  .flex-auto {
+    flex: auto;
   }
 
   .shrink {
@@ -3032,6 +3047,10 @@
       left: auto;
     }
 
+    .md\:col-span-2 {
+      grid-column: span 2 / span 2;
+    }
+
     .md\:mx-0 {
       margin-inline: 0;
     }
@@ -3086,6 +3105,10 @@
 
     .md\:flex-none {
       flex: none;
+    }
+
+    .md\:grid-cols-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
     .md\:grid-cols-8 {

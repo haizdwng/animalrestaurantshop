@@ -7,7 +7,7 @@ export default function ShopSkeleton() {
     <section aria-busy='true' aria-label='Đang tải cửa hàng'>
       <ShopToolbarSkeleton />
       <div className='mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-panel px-3 py-2.5'>
-        <Skeleton className='h-3 w-52 max-w-full' />
+        <div className='min-w-0 flex-1 space-y-2'><Skeleton className='h-3 w-52 max-w-full' /><Skeleton className='h-3 w-64 max-w-full' /></div>
         <Skeleton className='h-9 w-40' />
       </div>
       <ul className='grid gap-3 grid-cols-[repeat(auto-fill,minmax(min(100%,17rem),1fr))]'>

@@ -11,12 +11,12 @@ import TopUp from '@/shared/components/payment/TopUp';
 import { TOPUP } from '@/features/shop/config';
 import { matches, searchText } from '@/features/shop/shopUtilities';
 import {
-  addCategoryToCart,
+  planCategoryCart,
   cartLineId,
   cartPayload,
   cartTotal,
   createCartLine,
-  isDirectlyAvailable,
+  isAvailable,
   minimumSubtotal,
   putManyInCart,
   removeCategoryFromCart,
@@ -102,16 +102,17 @@ export default function Shop({ user, onUser, shop, cartState, onReload, onRefres
   const { rows: productRows, pager: productPager } = usePaginatedData(products, JSON.stringify([tabId, needle, filter]));
   const categoryProducts = current?.products || EMPTY;
   const ownedCount = useMemo(() => categoryProducts.filter((product) => ownershipStatus(product) === true).length, [categoryProducts]);
-  const eligible = useMemo(() => categoryProducts.filter((node) => isDirectlyAvailable(node, now, maxQuantity)), [categoryProducts, now, maxQuantity]);
-  const addedKeys = useMemo(() => new Set(cart.filter((line) => line.category === tabId && line.path.length === 0).map((line) => line.key)), [cart, tabId]);
-  const categoryAdded = eligible.filter((node) => addedKeys.has(node.key)).length;
-  const allCategoryAdded = eligible.length > 0 && categoryAdded === eligible.length;
+  const eligible = useMemo(() => categoryProducts.filter(node => isAvailable(node, maxQuantity, now)), [categoryProducts, now, maxQuantity]);
+  const addedKeys = useMemo(() => new Set(cart.filter(line => line.category === tabId).map(line => line.key)), [cart, tabId]);
+  const categoryAdded = eligible.filter(node => addedKeys.has(node.key)).length;
+  const categoryLines = cart.filter(line => line.category === tabId).length;
   const catalogReady = shop.ready === true && !shop.loading && !shop.error && Array.isArray(shop.tabs);
   const cartReady = catalogReady && !uncertain;
   const validBalance = Number.isSafeInteger(user.coins) && user.coins >= 0;
   const canPurchase = cartReady && entries.length > 0 && entries.length <= 5000
     && entries.every((entry) => !entry.invalid) && Number.isSafeInteger(total)
-    && validBalance && total <= user.coins && !requestPending;
+    && validBalance && total <= user.coins && cartPayload(entries).length <= 5000
+    && new TextEncoder().encode(JSON.stringify({ items: cartPayload(entries) })).byteLength <= 1024 * 1024 && !requestPending;
 
   const addToCart = (selection, replaceLineId = null) => {
     if (buying || !catalogReady) return;
@@ -119,52 +120,67 @@ export default function Shop({ user, onUser, shop, cartState, onReload, onRefres
       const baseline = replaceLineId ? cart.filter((entry) => cartLineId(entry) !== replaceLineId) : cart;
       const lines = Array.isArray(selection) ? selection : [selection];
       const next = putManyInCart(baseline, lines, shop.tabs, maxQuantity, Date.now());
+      if (replaceLineId && lines.length === 1) {
+        const original = cart.findIndex(entry => cartLineId(entry) === replaceLineId);
+        const replacement = next.findIndex(entry => cartLineId(entry) === cartLineId(lines[0]));
+        if (original >= 0 && replacement >= 0 && original !== replacement) {
+          const [updated] = next.splice(replacement, 1);
+          next.splice(Math.min(original, next.length), 0, updated);
+        };
+      };
       setCart(next);
       setEditing(null);
+      if (editing?.line) setCartOpen(true);
       toast('Đã cập nhật giỏ hàng');
     } catch (error) {
       toastError(error);
     };
   };
 
-  const toggleCategoryCart = () => {
+  const addAllCategory = () => {
     if (!current || !catalogReady || buying || !eligible.length) return;
-    if (allCategoryAdded) {
-      setCart(removeCategoryFromCart(cart, current.id));
-      toast('Đã xóa vật phẩm thuộc danh mục khỏi giỏ');
-      return;
-    };
     try {
-      const next = addCategoryToCart(cart, current.id, categoryProducts, shop.tabs, maxQuantity, Date.now());
-      setCart(next);
-      toast(next.length === cart.length ? 'Không có vật phẩm hợp lệ để thêm' : `Đã thêm ${next.length - cart.length} loại vật phẩm vào giỏ`, next.length === cart.length ? 'info' : 'ok');
+      const plan = planCategoryCart(cart, current.id, categoryProducts, shop.tabs, maxQuantity, Date.now());
+      setCart(plan.cart);
+      const changes = plan.added + plan.updated;
+      toast(changes ? `Đã thêm ${plan.added}, cập nhật tối đa ${plan.updated} dòng${plan.skipped ? ` · Bỏ qua ${plan.skipped} do giới hạn` : ''}` : 'Các lựa chọn hợp lệ đã đạt mức tối đa', changes ? 'ok' : 'info');
     } catch (error) {
       toastError(error);
     };
+  };
+
+  const clearCategory = () => {
+    if (buying || !current) return;
+    setCart(removeCategoryFromCart(cart, current.id));
+    toast('Đã xóa vật phẩm thuộc danh mục khỏi giỏ');
   };
 
   const removeFromCart = (id) => {
     if (buying) return;
     const next = cart.filter((entry) => cartLineId(entry) !== id);
     setCart(next);
-    if (!next.length) setCartOpen(false);
+    // Keep the cart open so its empty state is visible after removing the last line.
   };
 
   const clearCart = () => {
     if (buying) return;
     setCart([]);
-    setCartOpen(false);
   };
 
   const updateAmount = (id, amount) => {
     if (buying) return;
-    setCart((previous) => previous.map((entry) => cartLineId(entry) === id ? { ...entry, amount } : entry));
+    const line = cart.find(entry => cartLineId(entry) === id);
+    if (!line || !catalogReady) return;
+    try {
+      setCart(putManyInCart(cart, [{ ...line, amount }], shop.tabs, maxQuantity, Date.now()));
+    } catch (error) {
+      toastError(error);
+    };
   };
 
   const editEntry = (entry) => {
     const category = tabs.find((tab) => tab.id === entry.category);
     if (buying || !category || !entry.node) return;
-    setCartOpen(false);
     setEditing({ item: entry.node, category, line: entry });
   };
 
@@ -181,15 +197,16 @@ export default function Shop({ user, onUser, shop, cartState, onReload, onRefres
   const purchase = async () => {
     if (!canPurchase || buying || api.getPendingRequestCount() > 0) return;
     const fresh = resolveCart(cart, shop.tabs, maxQuantity, Date.now());
+    const payload = cartPayload(fresh);
     const freshTotal = cartTotal(fresh);
-    if (fresh.some((entry) => entry.invalid) || !Number.isSafeInteger(freshTotal) || freshTotal > user.coins || freshTotal !== total) {
+    if (fresh.some((entry) => entry.invalid) || !Number.isSafeInteger(freshTotal) || freshTotal > user.coins || freshTotal !== total || payload.length > 5000 || new TextEncoder().encode(JSON.stringify({ items: payload })).byteLength > 1024 * 1024) {
       setNow(Date.now());
       toast('Giỏ hàng đã thay đổi; hãy kiểm tra lại', 'err');
       return;
     };
     setBuying(true);
     try {
-      const response = await api.buy(cartPayload(fresh));
+      const response = await api.buy(payload);
       if (Number.isSafeInteger(response.coin) && response.coin >= 0) onUser({ coin: response.coin, coins: response.coin });
       setCart([]);
       setUncertain(false);
@@ -230,6 +247,7 @@ export default function Shop({ user, onUser, shop, cartState, onReload, onRefres
         <ShopToolbar
           title={current?.name}
           count={products.length}
+          totalCount={categoryProducts.length}
           ownedCount={ownedCount}
           query={query}
           onQuery={setQuery}
@@ -248,17 +266,16 @@ export default function Shop({ user, onUser, shop, cartState, onReload, onRefres
           </div>
         )}
         <div className='mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-panel px-3 py-2.5'>
-          <p className='min-w-0 text-[11px] text-mute'>Trong danh mục: <strong className='text-fg'>{formatNumber(categoryAdded)} / {formatNumber(eligible.length)}</strong> vật phẩm thông thường đã thêm<span className='hidden sm:inline'> · Sản phẩm có tùy chọn cần chọn riêng</span></p>
-          <Button
-            size='sm'
-            variant={allCategoryAdded ? 'ghost' : 'solid'}
-            className={allCategoryAdded ? 'text-bad!' : ''}
-            disabled={!catalogReady || buying || !eligible.length}
-            onClick={toggleCategoryCart}
-          >
-            {allCategoryAdded ? <IconTrash size={15} /> : <IconShoppingCart size={15} />}
-            {allCategoryAdded ? 'Xóa tất cả' : 'Thêm tất cả vào giỏ'}
-          </Button>
+          <div className='min-w-0 flex-1'>
+            <p className='text-xs font-bold'>{formatNumber(categoryAdded)} / {formatNumber(eligible.length)} nhóm hoặc vật phẩm có thể mua đã có trong giỏ</p>
+            <p className='mt-1 text-[11px] text-mute'>Thêm tối đa toàn danh mục, kể cả lựa chọn single và multiple.</p>
+          </div>
+          <div className='flex flex-wrap items-center gap-2'>
+            {categoryLines > 0 && <Button size='sm' variant='ghost' className='text-bad!' disabled={buying} onClick={clearCategory}><IconTrash size={15} /> Xóa danh mục</Button>}
+            <Button size='sm' disabled={!catalogReady || buying || !eligible.length} onClick={addAllCategory}>
+              <IconShoppingCart size={15} /> Thêm tất cả (tối đa)
+            </Button>
+          </div>
         </div>
         {!products.length ? (
           <EmptyProducts searching={!!needle || filter !== 'all'} tabs={tabs} hits={hits} onSelect={selectTab} />
@@ -309,24 +326,9 @@ export default function Shop({ user, onUser, shop, cartState, onReload, onRefres
           </button>
         </div>
       )}
-      <BuyDialog
-        key={JSON.stringify([editing?.category?.id, editing?.item?.key, editing?.line?.lineId])}
-        item={editingItem}
-        category={editingCategory}
-        tabs={shop.tabs}
-        user={user}
-        entries={entries}
-        editLine={editing?.line}
-        maxQuantity={maxQuantity}
-        now={now}
-        ready={catalogReady && !buying}
-        onAdd={addToCart}
-        onRemove={removeFromCart}
-        onClose={() => setEditing(null)}
-        onTopUp={() => { setEditing(null); selectTab(TOPUP); }}
-      />
       <CartDialog
         open={cartOpen}
+        tabs={tabs}
         entries={entries}
         coins={user.coins}
         ready={cartReady}
@@ -342,6 +344,22 @@ export default function Shop({ user, onUser, shop, cartState, onReload, onRefres
         onClear={clearCart}
         onBuy={purchase}
         onTopUp={() => { setCartOpen(false); selectTab(TOPUP); }}
+      />
+      <BuyDialog
+        key={JSON.stringify([editing?.category?.id, editing?.item?.key, editing?.line?.lineId])}
+        item={editingItem}
+        category={editingCategory}
+        tabs={shop.tabs}
+        user={user}
+        entries={entries}
+        editLine={editing?.line}
+        maxQuantity={maxQuantity}
+        now={now}
+        ready={catalogReady && !buying}
+        onAdd={addToCart}
+        onRemove={removeFromCart}
+        onClose={() => setEditing(null)}
+        onTopUp={() => { setEditing(null); setCartOpen(false); selectTab(TOPUP); }}
       />
       <PurchaseDoneDialog open={done} onClose={() => setDone(false)} />
       <GuideVideoDialog open={guide} src={START_VIDEO} onClose={() => setGuide(false)} />

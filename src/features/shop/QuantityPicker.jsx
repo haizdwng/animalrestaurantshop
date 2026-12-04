@@ -67,6 +67,7 @@ export default function QuantityPicker({ value, label = 'Số lượng', min = 1
           className={`${buttonClass} ${compact ? 'w-10' : 'w-12'}`}
         ><IconPlus size={16} /></button>
       </div>
+      {compact && validRange && max > min && <div className='mt-1 flex items-center justify-between gap-2 text-[10px] text-mute'><span className='min-w-0 wrap-break-word'>Tối đa {format(max)}{unit ? ` ${unit}` : ''}</span><button type='button' disabled={locked || value === max} onClick={() => change(max)} className='min-h-7 shrink-0 rounded-md border border-line bg-raise px-2 font-bold text-fg hover:border-lime disabled:opacity-40'>Tối đa</button></div>}
       {invalid && <p role='status' className='mt-1 text-[10px] text-bad'>Nhập đúng mốc số lượng hợp lệ.</p>}
       {!compact && validRange && max > min && (max - min) / step <= 1000 && (
         <input

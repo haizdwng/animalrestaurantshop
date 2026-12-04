@@ -343,6 +343,19 @@ const explicitlyOwned = (node) => node?.owned === true
 
 const ownedStatus = () => displayStatus('owned', 'Đã sở hữu', 'Đã sở hữu vật phẩm này, hiện không thể mua thêm.');
 
+export function purchaseConditions(path) {
+  const unique = new Map();
+  for (const node of path) for (const condition of Array.isArray(node?.conditions) ? node.conditions : []) {
+    const met = condition?.met === true;
+    const name = typeof condition?.name === 'string' ? condition.name.trim() : '';
+    if (!name && met) continue;
+    const label = name || 'Máy chủ chưa cung cấp tên điều kiện';
+    const previous = unique.get(label);
+    unique.set(label, { name: label, met: met && (previous?.met ?? true) });
+  };
+  return [...unique.values()];
+};
+
 export function pathPurchaseStatus(path, accountLimit = 100, now = Date.now(), result = inspectPath(path, accountLimit, now)) {
   if (!result.error) return displayStatus('available', 'Có thể mua');
   if (!path.length) return displayStatus('invalid', 'Chưa chọn vật phẩm', result.error);
@@ -366,7 +379,7 @@ export function pathPurchaseStatus(path, accountLimit = 100, now = Date.now(), r
   };
 
   if (path.some(node => Array.isArray(node.conditions) && node.conditions.some(condition => condition?.met === false))) {
-    return displayStatus('conditions', 'Chưa đủ điều kiện', 'Chưa đáp ứng đủ điều kiện mua vật phẩm.');
+    return displayStatus('conditions', 'Chưa đủ điều kiện', purchaseConditions(path).filter(c => !c.met).map(c => c.name).join(' · '));
   };
 
   if (path.some(node => node.max === 0 || node.limit === 0)) {
@@ -402,7 +415,7 @@ export function nodePurchaseStatus(node, accountLimit = 100, now = Date.now(), a
   if (node.available === false && explicitlyOwned(node)) return ownedStatus();
 
   const first = statuses[0];
-  if (statuses.every(status => status.kind === first.kind && status.label === first.label)) return first;
+  if (statuses.every(status => status.kind === first.kind && status.message === first.message)) return first;
 
   return displayStatus('locked', 'Chưa thể mua', 'Hiện không có lựa chọn nào có thể mua. Hãy xem chi tiết từng lựa chọn.');
 };
@@ -433,10 +446,15 @@ export const cartTotal = (entries) => entries.reduce((s, e) => s + (e.subtotal ?
 export const cartPayload = (entries) => entries.flatMap(e => e.payloads ?? []);
 
 function locate(tabs, line) {
-  const node = tabs?.find(t => t.id === line.category)?.products.find(p => p.key === line.key);
+  const node = tabs?.find(tab => tab.id === line.category)?.products.find(product => product.key === line.key);
   if (!node) return [];
-
-  return leafPaths(node).find(p => signature(pathKeys(p).slice(1)) === signature(line.path ?? [])) ?? [];
+  const path = [node];
+  for (const key of line.path ?? []) {
+    const child = nodeOptions(path.at(-1)).find(option => option.key === key);
+    if (!child) return [];
+    path.push(child);
+  };
+  return nodeType(path.at(-1)) === 'default' && !hasOptions(path.at(-1)) ? path : [];
 };
 
 function usageKeys(category, path) {
@@ -529,18 +547,23 @@ export function lineMaximum(entry, entries) {
 };
 
 function mergeCartLine(cart, line, tabs) {
-  const existing = cart.filter(e => cartLineId(e) !== cartLineId(line));
   const selected = locate(tabs, line);
-  const next = existing.filter(e => {
-    if (e.category !== line.category || e.key !== line.key) return true;
-    const p = locate(tabs, e);
-
-    return !selected.some((n, i) => nodeType(n) === 'single'
-      && signature(pathKeys(p).slice(0, i + 1)) === signature(pathKeys(selected).slice(0, i + 1))
-      && p[i + 1]?.key !== selected[i + 1]?.key);
-  });
-  next.push(line);
-
+  const id = cartLineId(line);
+  const next = [];
+  let index = -1;
+  for (const entry of cart) {
+    let replace = cartLineId(entry) === id;
+    if (!replace && entry.category === line.category && entry.key === line.key) {
+      const path = locate(tabs, entry);
+      replace = selected.some((node, i) => nodeType(node) === 'single'
+        && signature(pathKeys(path).slice(0, i + 1)) === signature(pathKeys(selected).slice(0, i + 1))
+        && path[i + 1]?.key !== selected[i + 1]?.key);
+    };
+    if (replace) {
+      if (index === -1) index = next.length;
+    } else next.push(entry);
+  };
+  next.splice(index === -1 ? next.length : index, 0, line);
   return next;
 };
 
@@ -549,8 +572,13 @@ export function putManyInCart(cart, lines, tabs, accountLimit = 100, now = Date.
   if (next.length > 5000) fail('Đơn hàng vượt 5.000 dòng');
   const checked = resolveCart(next, tabs, accountLimit, now);
   if (cartPayload(checked).length > 5000) fail('Đơn hàng vượt 5.000 action');
-  const bad = checked.find(e => e.invalid);
+  const changed = new Set(lines.map(cartLineId));
+  const old = checked.some(entry => entry.invalid) ? new Map(resolveCart(cart, tabs, accountLimit, now).map(entry => [entry.lineId, entry])) : new Map();
+  const bad = checked.find(entry => entry.invalid && (changed.has(entry.lineId)
+    || old.get(entry.lineId)?.invalid !== entry.invalid || old.get(entry.lineId)?.amount !== entry.amount));
   if (bad) fail(bad.invalid);
+  if (!nonnegative(cartTotal(checked))) fail('Tổng tiền không hợp lệ');
+  if (new TextEncoder().encode(JSON.stringify({ items: cartPayload(checked) })).byteLength > 1024 * 1024) fail('Đơn hàng vượt giới hạn 1 MiB');
 
   return next;
 };
@@ -566,25 +594,85 @@ export function hasMultipleOptions(node) {
 
 export const removeCategoryFromCart = (cart, category) => cart.filter(e => e.category !== category);
 
-export function addCategoryToCart(cart, category, products, tabs, accountLimit = 100, now = Date.now()) {
-  const ids = new Set(cart.filter(e => e.category === category).map(e => e.key));
-  const additions = [];
+// Maximise each eligible leaf without replacing a selected single choice.
+// A shared limit is allocated in catalogue order; existing valid lines take priority.
+export function planCategoryCart(cart, category, products, tabs, accountLimit = 100, now = Date.now()) {
+  const initial = resolveCart(cart, tabs, accountLimit, now);
+  const invalid = initial.find(entry => entry.invalid);
+  if (invalid) fail('Hãy sửa hoặc xóa dòng không hợp lệ trong giỏ trước khi thêm tất cả');
 
-  for (const node of products) {
-    if (ids.has(node.key) || !isDirectlyAvailable(node, now, accountLimit)
-      || cart.length + additions.length >= 5000) continue;
-    additions.push(createCartLine(category, node.key, quantityRules([node], accountLimit).min));
-    ids.add(node.key);
+  const lines = new Map(cart.map(line => [cartLineId(line), line]));
+  const usage = new Map();
+  const singles = new Map();
+  const actionIds = new Map();
+  const existing = new Map(initial.map(entry => [entry.lineId, entry]));
+  let actionCount = 0;
+  let total = cartTotal(initial);
+  let added = 0, updated = 0, skipped = 0;
+  const keysFor = (path, cat) => usageKeys(cat, path);
+  const actionsFor = (actions, rules, amount) => actions.flatMap(action => {
+    const payload = payloadFor(action, rules, amount);
+    return [...new Set([
+      signature([payload.type, operationFor(action) === 'fixed' ? payload.params : action.params]),
+      signature([payload.type, payload.params])
+    ])];
+  });
+  for (const entry of initial) {
+    for (const [i, [key, node]] of keysFor(entry.pathNodes, entry.category).entries()) {
+      usage.set(key, (usage.get(key) || 0) + entry.purchased);
+      if (nodeType(node) === 'single') singles.set(key, entry.pathNodes[i + 1]?.key);
+    };
+    for (const key of actionsFor(entry.pathNodes.at(-1).actions, entry.rules, entry.amount)) actionIds.set(key, entry.lineId);
+    actionCount += entry.payloads.length;
   };
-  const checked = resolveCart([...cart, ...additions], tabs, accountLimit, now);
 
-  let count = checked.slice(0, cart.length).reduce((sum, entry) => sum + entry.payloads.length, 0);
-  return [...cart, ...additions.filter((line, i) => {
-    const entry = checked[cart.length + i];
-    if (entry.invalid || count + entry.payloads.length > 5000) return false;
-    count += entry.payloads.length;
-    return true;
-  })];
+  const paths = products.flatMap(leafPaths);
+  // Existing choices first, so increasing quantities never steals their capacity.
+  const candidates = paths.map(path => {
+    const line = createCartLine(category, path[0].key, 1, pathKeys(path).slice(1));
+    return { path, line, id: cartLineId(line) };
+  });
+  candidates.sort((a, b) => Number(existing.has(b.id)) - Number(existing.has(a.id)));
+  for (const { path, line, id } of candidates) {
+    const info = inspectPath(path, accountLimit, now);
+    if (info.error) continue;
+    const previous = existing.get(id);
+    const keys = keysFor(path, category);
+    if (keys.some(([key, node], i) => nodeType(node) === 'single' && singles.has(key) && singles.get(key) !== path[i + 1]?.key)) continue;
+    let max = info.rules.max;
+    for (const [key, node] of keys) if (node.limit != null) {
+      max = Math.min(max, info.rules.current + node.limit - (usage.get(key) || 0) + (previous?.purchased || 0));
+    };
+    if (max < info.rules.min) { skipped++; continue; };
+    const amount = clampCartQuantity(max, max, info.rules.min, info.rules.step);
+    if (previous && amount <= previous.amount) continue;
+    const subtotal = subtotalFor(info, amount);
+    const nextTotal = total - (previous?.subtotal || 0) + subtotal;
+    if (subtotal == null || !nonnegative(nextTotal) || (!previous && (lines.size >= 5000 || actionCount + info.actions.length > 5000))) { skipped++; continue; };
+    const nextIds = actionsFor(info.actions, info.rules, amount);
+    if (new Set(nextIds).size !== nextIds.length || nextIds.some(key => actionIds.has(key) && actionIds.get(key) !== id)) { skipped++; continue; };
+    if (previous) for (const key of actionsFor(info.actions, info.rules, previous.amount)) actionIds.delete(key);
+    for (const key of nextIds) actionIds.set(key, id);
+    const delta = purchasedQuantity(info.rules, amount) - (previous?.purchased || 0);
+    for (const [i, [key, node]] of keys.entries()) {
+      usage.set(key, (usage.get(key) || 0) + delta);
+      if (nodeType(node) === 'single') singles.set(key, path[i + 1]?.key);
+    };
+    if (previous) updated++;
+    else { added++; actionCount += info.actions.length; };
+    total = nextTotal;
+    lines.set(id, { ...line, amount });
+  };
+  const next = [...lines.values()];
+  const checked = resolveCart(next, tabs, accountLimit, now);
+  const bad = checked.find(entry => entry.invalid);
+  if (bad) fail(bad.invalid);
+  if (new TextEncoder().encode(JSON.stringify({ items: cartPayload(checked) })).byteLength > 1024 * 1024) fail('Đơn hàng vượt giới hạn 1 MiB');
+  return { cart: next, added, updated, skipped, total: cartTotal(checked) };
+};
+
+export function addCategoryToCart(cart, category, products, tabs, accountLimit = 100, now = Date.now()) {
+  return planCategoryCart(cart, category, products, tabs, accountLimit, now).cart;
 };
 
 const TIMESTAMP_MAX_AGE = 15 * 60 * 1000;

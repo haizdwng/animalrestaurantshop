@@ -137,8 +137,8 @@ export default function Dialog({ open, title, onClose, children, size = 'md', cl
             className='grid size-10 shrink-0 cursor-pointer place-items-center rounded-lg text-mute hover:bg-raise hover:text-fg focus-visible:outline-2 focus-visible:outline-lime disabled:opacity-50'
           ><IconX size={19} /></button>
         </header>
-        <div className={`ui-dialog-body min-h-0 min-w-0 ${fullHeight ? 'flex-1' : ''} overflow-y-auto overscroll-contain ${body}`}>{children}</div>
-        {footer && <footer className='shrink-0 border-t border-line bg-panel px-4 py-3 pb-[max(.75rem,env(safe-area-inset-bottom))] sm:px-5'>{footer}</footer>}
+        <div className={`ui-dialog-body min-h-0 min-w-0 ${fullHeight ? 'flex-1' : footer ? 'flex-auto' : ''} overflow-y-auto overscroll-contain ${body}`}>{children}</div>
+        {footer && <footer className='ui-dialog-footer max-h-[50dvh] shrink-0 overflow-y-auto overscroll-contain border-t border-line bg-panel px-4 py-3 pb-[max(.75rem,env(safe-area-inset-bottom))] sm:px-5'>{footer}</footer>}
       </section>
     </div>, document.body
   );
