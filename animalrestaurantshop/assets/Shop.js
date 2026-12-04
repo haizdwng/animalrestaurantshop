@@ -1372,7 +1372,7 @@ function CategoryNav({ tabs, tabId, hits, onSelect }) {
 					count: hits[id],
 					active: tabId === id,
 					onSelect
-				}, id)) : Array.from({ length: 13 }, (_, i) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				}, id)) : Array.from({ length: 17 }, (_, i) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 					"aria-hidden": "true",
 					className: "ui-nav-item flex h-9 w-27 max-w-full shrink-0 items-center gap-2 md:w-full",
 					children: [

@@ -19,7 +19,17 @@ export function operationFor(action) {
     || typeof action.params.key !== 'string'
     || !action.params.key.trim())) fail('Định danh action không hợp lệ');
 
+  if (own(action.params, 'value') && action.params.value === undefined) fail('Giá trị action không hợp lệ');
+
   return own(action.params, 'value') ? 'fixed' : mode;
+};
+
+function bundleMode(actions) {
+  if (!Array.isArray(actions) || !actions.length || actions.length > 5000) fail('Vật phẩm phải có mảng actions hợp lệ');
+  const modes = new Set(actions.map(operationFor).filter(mode => mode !== 'fixed'));
+  if (modes.size > 1) fail('Các action thay đổi số lượng phải cùng mode');
+
+  return modes.values().next().value ?? 'fixed';
 };
 
 export const purchasedQuantity = (rules, amount) => rules?.mode === 'target' ? amount - rules.current : amount;
@@ -97,14 +107,15 @@ export const ownedLabel = (v) => typeof v?.owned === 'boolean'
 
 function normalizeNode(source, depth = 0) {
   if (!object(source) || typeof source.key !== 'string' || !source.key.trim() || depth > 62) fail('Cấu hình vật phẩm không hợp lệ');
+  if (own(source, 'action')) fail('Schema chỉ hỗ trợ actions');
   if (source.options != null && !Array.isArray(source.options)) fail('Options phải là mảng');
   const kind = nodeType(source);
   if (!kind || (depth === 0 && source.type == null)) fail('Type hoặc mode lựa chọn không hợp lệ');
   if (kind === 'default') {
     if (source.options?.length) fail('Vật phẩm trực tiếp không được chứa options');
-    operationFor(source.action);
-  } else if (!source.options?.length || source.action != null) {
-    fail('Nhóm lựa chọn phải có options và không có action trực tiếp');
+    bundleMode(source.actions);
+  } else if (!source.options?.length || source.actions != null) {
+    fail('Nhóm lựa chọn phải có options và không có actions trực tiếp');
   };
   const node = { ...source, options: (source.options ?? []).map(v => normalizeNode(v, depth + 1)) };
   const unique = new Map();
@@ -195,11 +206,7 @@ export function quantityRules(path, fallbackMax = 100) {
 
     for (const f of ['max', 'limit']) if (n[f] != null && !nonnegative(n[f])) fail(`${f} không hợp lệ`);
   };
-  const action = leaf.action;
-  if (!object(action) || typeof action.type !== 'string' || !action.type.trim()
-    || !object(action.params)) fail('Vật phẩm chưa có action hợp lệ');
-  if (own(action.params, 'value') && action.params.value === undefined) fail('Giá trị action không hợp lệ');
-  const mode = operationFor(action);
+  const mode = bundleMode(leaf.actions);
   const fixed = mode === 'fixed';
   const priceStep = leaf.step ?? null;
   if (fixed) {
@@ -317,7 +324,7 @@ export function inspectPath(path, accountLimit = 100, now = Date.now()) {
       rules,
       display,
       price: display.price,
-      action: path.at(-1).action
+      actions: path.at(-1).actions
     };
     if (subtotalFor(info, rules.min) === null) fail('Thành tiền không hợp lệ');
 
@@ -367,7 +374,7 @@ export function pathPurchaseStatus(path, accountLimit = 100, now = Date.now(), r
   };
 
   try {
-    const mode = operationFor(leaf.action);
+    const mode = bundleMode(leaf.actions);
     const ceiling = Math.min(...path.map(node => node.max ?? Infinity));
     if (mode === 'target' && nonnegative(leaf.owned) && nonnegative(ceiling) && leaf.owned >= ceiling) {
       return displayStatus('limit', 'Đã đạt mức tối đa', 'Giá trị hiện tại đã đạt mức tối đa.');
@@ -413,14 +420,17 @@ export const createCartLine = (category, key, amount, path = []) => ({
 
 export function payloadFor(action, rules, amount) {
   const params = { ...action.params };
-  if (!own(params, 'value') && rules.quantity) params.value = amount;
+  if (!own(params, 'value') && operationFor(action) !== 'fixed') {
+    if (!rules.quantity) fail('Số lượng action không hợp lệ');
+    params.value = amount;
+  };
 
   return { type: action.type, params };
 };
 
 export const cartCount = (entries) => entries.reduce((s, e) => s + (e.purchased ?? 0), 0);
 export const cartTotal = (entries) => entries.reduce((s, e) => s + (e.subtotal ?? 0), 0);
-export const cartPayload = (entries) => entries.map(e => e.payload);
+export const cartPayload = (entries) => entries.flatMap(e => e.payloads ?? []);
 
 function locate(tabs, line) {
   const node = tabs?.find(t => t.id === line.category)?.products.find(p => p.key === line.key);
@@ -456,7 +466,7 @@ export function resolveCart(cart, tabs, accountLimit = 100, now = Date.now()) {
       display: result.display,
       invalid,
       purchaseStatus: result.error ? pathPurchaseStatus(path, accountLimit, now, result) : null,
-      payload: result.action ? payloadFor(result.action, result.rules, line.amount) : null
+      payloads: !invalid ? result.actions.map(action => payloadFor(action, result.rules, line.amount)) : []
     };
   });
   const counts = new Map();
@@ -472,11 +482,11 @@ export function resolveCart(cart, tabs, accountLimit = 100, now = Date.now()) {
     };
     add(identities, e.lineId);
 
-    if (e.payload) {
-      const base = { ...e.payload.params };
-      if (e.rules?.quantity) delete base.value;
-      add(actions, signature([e.payload.type, base]));
-      add(payloads, signature([e.payload.type, e.payload.params]));
+    for (const [i, payload] of e.payloads.entries()) {
+      const base = { ...payload.params };
+      if (operationFor(e.pathNodes.at(-1).actions[i]) !== 'fixed') delete base.value;
+      add(actions, signature([payload.type, base]));
+      add(payloads, signature([payload.type, payload.params]));
     };
 
     for (const [i, [id, n]] of usageKeys(e.category, e.pathNodes).entries()) {
@@ -538,6 +548,7 @@ export function putManyInCart(cart, lines, tabs, accountLimit = 100, now = Date.
   const next = lines.reduce((current, line) => mergeCartLine(current, line, tabs), cart);
   if (next.length > 5000) fail('Đơn hàng vượt 5.000 dòng');
   const checked = resolveCart(next, tabs, accountLimit, now);
+  if (cartPayload(checked).length > 5000) fail('Đơn hàng vượt 5.000 action');
   const bad = checked.find(e => e.invalid);
   if (bad) fail(bad.invalid);
 
@@ -567,49 +578,94 @@ export function addCategoryToCart(cart, category, products, tabs, accountLimit =
   };
   const checked = resolveCart([...cart, ...additions], tabs, accountLimit, now);
 
-  return [...cart, ...additions.filter((line, i) => !checked[cart.length + i].invalid)];
+  let count = checked.slice(0, cart.length).reduce((sum, entry) => sum + entry.payloads.length, 0);
+  return [...cart, ...additions.filter((line, i) => {
+    const entry = checked[cart.length + i];
+    if (entry.invalid || count + entry.payloads.length > 5000) return false;
+    count += entry.payloads.length;
+    return true;
+  })];
+};
+
+const TIMESTAMP_MAX_AGE = 15 * 60 * 1000;
+
+function isGeneratedHedwigAction(action) {
+  return action.type === 'set_data'
+    && action.params.key === 'pigeon_endTime'
+    && own(action.params, 'value')
+    && nonnegative(action.params.value);
+};
+
+function actionIndexKey(action, stripValue = false) {
+  const params = { ...action.params };
+  if (stripValue) delete params.value;
+  return signature([action.type, params]);
+};
+
+function matchBundle(match, items, offset, now) {
+  const { actions, rules } = match;
+  if (offset + actions.length > items.length) return null;
+  let amount = rules.quantity ? null : 1;
+
+  for (const [i, action] of actions.entries()) {
+    const item = items[offset + i];
+    if (item.type !== action.type) return null;
+    const dynamic = operationFor(action) !== 'fixed';
+    if (dynamic) {
+      if (!own(item.params, 'value') || !validAmount(item.params.value, rules)
+        || actionIndexKey(item, true) !== actionIndexKey(action, true)) return null;
+      if (amount !== null && amount !== item.params.value) return null;
+      amount = item.params.value;
+    } else if (actionIndexKey(item) !== actionIndexKey(action)) {
+      const value = item.params.value;
+      if (!isGeneratedHedwigAction(action) || !nonnegative(value)
+        || value > action.params.value || value > now || now - value > TIMESTAMP_MAX_AGE
+        || actionIndexKey(item, true) !== actionIndexKey(action, true)) return null;
+    };
+  };
+
+  return validAmount(amount, rules) ? amount : null;
 };
 
 export function validateActionOrder(tabs, items, accountLimit = 100, now = Date.now()) {
   if (!Array.isArray(items) || !items.length || items.length > 5000) fail('Đơn hàng không hợp lệ');
+  for (const item of items) {
+    if (!object(item) || Object.keys(item).length !== 2 || typeof item.type !== 'string'
+      || !item.type.trim() || !object(item.params)) fail('Đơn hàng không hợp lệ');
+  };
   const index = new Map();
+  const add = (key, match) => {
+    if (!index.has(key)) index.set(key, []);
+    index.get(key).push(match);
+  };
 
   for (const tab of tabs) for (const node of tab.products) for (const path of leafPaths(node)) {
     const result = inspectPath(path, accountLimit, now);
     if (result.error) continue;
-    const { action, rules } = result;
-    const base = { ...action.params };
-    if (rules.quantity) delete base.value;
-    const key = signature([action.type, base]);
-    if (!index.has(key)) index.set(key, []);
-    index.get(key).push({
-      tab,
-      node,
-      path,
-      rules,
-      action
-    });
+    const { actions, rules } = result;
+    const first = actions[0];
+    const dynamic = operationFor(first) !== 'fixed';
+    const match = { tab, node, path, rules, actions };
+    add(actionIndexKey(first, dynamic), match);
+    if (!dynamic && isGeneratedHedwigAction(first)) add(actionIndexKey(first, true), match);
   };
   const lines = [];
 
-  for (const item of items) {
-    if (!object(item) || Object.keys(item).length !== 2 || typeof item.type !== 'string' || !object(item.params)) fail('Đơn hàng không hợp lệ');
-    const params = { ...item.params }, candidates = [];
-
-    for (const match of index.get(signature([item.type, params])) ?? []) if (!match.rules.quantity) candidates.push({ ...match, amount: 1 });
-
-    if (own(params, 'value')) {
-      const { value: amount, ...dynamicParams } = params;
-
-      for (const match of index.get(signature([item.type, dynamicParams])) ?? []) {
-        if (match.rules.quantity && validAmount(amount, match.rules)) {
-          candidates.push({ ...match, amount });
-        };
-      };
+  for (let offset = 0; offset < items.length;) {
+    const item = items[offset];
+    const matches = new Set(index.get(actionIndexKey(item)) ?? []);
+    if (own(item.params, 'value')) {
+      for (const match of index.get(actionIndexKey(item, true)) ?? []) matches.add(match);
     };
-    if (candidates.length !== 1) fail('Vật phẩm hoặc action không hợp lệ / không duy nhất');
-    const { tab, node, path, amount } = candidates[0];
+    const candidates = [];
+    for (const match of matches) {
+      const amount = matchBundle(match, items, offset, now);
+      if (amount !== null) candidates.push({ ...match, amount });
+    };
+    if (candidates.length !== 1) fail('Vật phẩm hoặc chuỗi actions không hợp lệ / không duy nhất');
+    const { tab, node, path, amount, actions } = candidates[0];
     lines.push(createCartLine(tab.id, node.key, amount, pathKeys(path).slice(1)));
+    offset += actions.length;
   };
   const entries = resolveCart(lines, tabs, accountLimit, now);
   const bad = entries.find(e => e.invalid);
@@ -623,3 +679,4 @@ export function validateActionOrder(tabs, items, accountLimit = 100, now = Date.
     entries
   };
 };
+
